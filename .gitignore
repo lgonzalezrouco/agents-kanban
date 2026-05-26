@@ -10,16 +10,5 @@ coverage/
 .worktrees/
 .DS_Store
 
-# Database
-*.db
-*.db-wal
-*.db-shm
-
-# Cache
-cache/
-
-# Logs
-*.log
-
-# Hook markers
-.dirty
+# CodeGraph
+.codegraph/
