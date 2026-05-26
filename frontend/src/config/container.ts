@@ -1,7 +1,14 @@
 import { GetStatusService } from '../application/GetStatusService';
 import { createStatusFetcher } from '../infrastructure/api/StatusApiClient';
 
-const apiUrl = import.meta.env.VITE_API_URL ?? '';
+function normalizeApiUrl(url: string): string {
+  const trimmed = url.trim().replace(/\/$/, '');
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+const apiUrl = normalizeApiUrl(import.meta.env.VITE_API_URL ?? '');
 const apiKey = import.meta.env.VITE_DASHBOARD_SECRET ?? '';
 
 if (!apiKey) {
