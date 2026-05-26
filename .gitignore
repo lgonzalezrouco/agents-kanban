@@ -1,4 +1,12 @@
 .env
-.worktrees/
+.env.local
 node_modules/
 .pnpm-store/
+dist/
+coverage/
+.turbo/
+.vercel/
+.railway/
+.worktrees/
+*.log
+.DS_Store

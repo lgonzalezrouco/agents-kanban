@@ -34,7 +34,7 @@ Two packages, deployed independently:
 
 The brief specifies a **four-layer** style — UI → Application → Model → Infrastructure — with its own vocabulary. Do not relabel it as DDD, Hexagonal, Clean, or Onion; use the brief's terms.
 
-- **Model** (`src/model/`): pure TypeScript. No framework imports, no I/O, no `process.env`, no `fetch`, no `@cursor/sdk`, no `octokit`, no `react`, no `express`. Holds entities (`Job`, `Pipeline`), value types (`JobId`, `JobStatus`, `RepositoryUrl`, `NodeType`, `Branch`, `PullRequest`, `Plan`, `Review`), events, and storage *interfaces* (e.g. `JobRepository`).
+- **Model** (`src/model/`): pure TypeScript. No framework imports, no I/O, no `process.env`, no `fetch`, no `@cursor/sdk`, no `octokit`, no `react`, no `express`. Holds entities (`Job`, `Pipeline`), value types (`JobId`, `JobStatus`, `RepositoryUrl`, `NodeType`, `Branch`, `PullRequest`, `Plan`, `Review`), events, and storage _interfaces_ (e.g. `JobRepository`).
 - **Application** (`src/application/`): one service per use case (`CreateJobService`, `RunJobService`, `ApproveHumanGateService`, `CancelJobService`, `ListRepositoriesService`, `GetJobService`, `StreamJobEventsService`). Coordinates model objects; contains no business rules.
 - **Infrastructure** (`src/infrastructure/`): SDK wrappers (`CursorPlanService`, `CursorImplementService`, `AnthropicReviewService`, `GitHubRepositoryReader`), persistence (`InMemoryJobRepository` for v1, Postgres later), `NodeRunner` implementations (one file per `NodeType`), and the SSE event publisher. The only layer that talks to the outside world.
 - **UI** (`src/ui/`): Express controllers (backend) or React components (frontend). Validates input with zod, calls an application service, renders/serializes the result. No business rules.
@@ -52,7 +52,7 @@ Every identifier matches a term from the brief: **Job, Pipeline, Node, Plan, Imp
 - **Adding a new node type means adding a new `NodeRunner` file** and registering it. Never edit `PipelineRunner`.
 - One class per file, one responsibility. Functions ≤ 20 lines.
 - TypeScript `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`. No `any`, no `as` casts, no magic strings — use string-literal unions and enums.
-- Fallible operations return `Result<T, E>` from `shared/Result.ts`. Comments explain *why*, never *what*.
+- Fallible operations return `Result<T, E>` from `shared/Result.ts`. Comments explain _why_, never _what_.
 - `config/env.ts` is the only file allowed to read `process.env`; validate with zod.
 - `Job` is the **only** entry point for state changes. Illegal transitions throw. `Pipeline` rejects cycles and refuses to remove locked nodes (Plan and Implement are locked).
 - Plan and Implement runners share **one** Cursor cloud agent so plan-conversation history is available when implementing. (PR 2 spike confirms the exact wiring.)
