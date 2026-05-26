@@ -1,6 +1,7 @@
 packages:
   - 'backend'
   - 'frontend'
+  - 'spikes/*'
 allowBuilds:
   esbuild: true
   msw: false
