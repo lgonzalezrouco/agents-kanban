@@ -3,8 +3,7 @@ import { err, ok } from '../../shared/Result.js';
 import type { Result } from '../../shared/Result.js';
 import { ValueObject } from '../shared/ValueObject.js';
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export class JobId extends ValueObject<JobId> {
   private constructor(readonly value: string) {

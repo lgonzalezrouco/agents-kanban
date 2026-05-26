@@ -43,7 +43,10 @@ function makeReview(): Review {
 
 const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
 const withReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: { model: 'opus-4.7' } };
-const withGateAndReviewer: JobConfig = { humanGateAfterPlan: true, reviewer: { model: 'opus-4.7' } };
+const withGateAndReviewer: JobConfig = {
+  humanGateAfterPlan: true,
+  reviewer: { model: 'opus-4.7' },
+};
 const noGateNoReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: null };
 
 describe('Job', () => {
@@ -219,9 +222,9 @@ describe('Job', () => {
     it('throws when not Reviewing', () => {
       const job = Job.create('task', repo, makePipeline());
       job.start();
-      expect(() =>
-        job.recordReviewFailure({ message: 'x', code: 'ReviewerFailed' }),
-      ).toThrow(DomainError);
+      expect(() => job.recordReviewFailure({ message: 'x', code: 'ReviewerFailed' })).toThrow(
+        DomainError,
+      );
     });
   });
 

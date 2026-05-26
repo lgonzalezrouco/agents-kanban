@@ -52,9 +52,7 @@ export class PullRequest extends ValueObject<PullRequest> {
 
   equals(other: PullRequest): boolean {
     return (
-      this.number === other.number &&
-      this.url === other.url &&
-      this.branch.equals(other.branch)
+      this.number === other.number && this.url === other.url && this.branch.equals(other.branch)
     );
   }
 }

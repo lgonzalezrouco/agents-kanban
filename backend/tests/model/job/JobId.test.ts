@@ -5,9 +5,7 @@ import { DomainError } from '../../../src/shared/errors.js';
 describe('JobId', () => {
   it('generate() returns a valid UUID', () => {
     const id = JobId.generate();
-    expect(id.value).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-    );
+    expect(id.value).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
   });
 
   it('from() accepts a valid UUID', () => {

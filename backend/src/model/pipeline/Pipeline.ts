@@ -44,7 +44,10 @@ export class Pipeline extends ValueObject<Pipeline> {
 
   private hasCycle(): boolean {
     const adjacency = buildAdjacency(this.nodes, this.edges);
-    return detectCycle(adjacency, this.nodes.map((n) => n.id));
+    return detectCycle(
+      adjacency,
+      this.nodes.map((n) => n.id),
+    );
   }
 
   addNode(node: PipelineNode): Pipeline {

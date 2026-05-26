@@ -1,10 +1,4 @@
-type StatusName =
-  | 'Pending'
-  | 'Running'
-  | 'WaitingApproval'
-  | 'Reviewing'
-  | 'Done'
-  | 'Failed';
+type StatusName = 'Pending' | 'Running' | 'WaitingApproval' | 'Reviewing' | 'Done' | 'Failed';
 
 const TRANSITIONS: Readonly<Record<StatusName, readonly StatusName[]>> = {
   Pending: ['Running', 'Failed'],

@@ -43,9 +43,9 @@ describe('Pipeline', () => {
     });
 
     it('throws if an edge references an unknown node id', () => {
-      expect(() =>
-        Pipeline.create([planNode(), implementNode()], [['plan-1', 'unknown']]),
-      ).toThrow(DomainError);
+      expect(() => Pipeline.create([planNode(), implementNode()], [['plan-1', 'unknown']])).toThrow(
+        DomainError,
+      );
     });
 
     it('throws on duplicate node ids', () => {
@@ -122,10 +122,7 @@ describe('Pipeline', () => {
 
   describe('executionPlan().order()', () => {
     it('returns topological order: plan before implement', () => {
-      const p = Pipeline.create(
-        [planNode(), implementNode()],
-        [['plan-1', 'impl-1']],
-      );
+      const p = Pipeline.create([planNode(), implementNode()], [['plan-1', 'impl-1']]);
       const order = p.executionPlan().order();
       const ids = order.map((n) => n.id);
       expect(ids.indexOf('plan-1')).toBeLessThan(ids.indexOf('impl-1'));

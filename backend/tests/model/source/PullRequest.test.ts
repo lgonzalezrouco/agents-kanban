@@ -38,15 +38,15 @@ describe('PullRequest', () => {
     });
 
     it('returns err for invalid PR number', () => {
-      expect(
-        PullRequest.parse({ number: 0, url: 'https://example.com', branch: 'main' }).ok,
-      ).toBe(false);
+      expect(PullRequest.parse({ number: 0, url: 'https://example.com', branch: 'main' }).ok).toBe(
+        false,
+      );
     });
 
     it('returns err for invalid branch', () => {
-      expect(
-        PullRequest.parse({ number: 1, url: 'https://example.com', branch: '' }).ok,
-      ).toBe(false);
+      expect(PullRequest.parse({ number: 1, url: 'https://example.com', branch: '' }).ok).toBe(
+        false,
+      );
     });
   });
 

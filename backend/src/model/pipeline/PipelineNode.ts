@@ -12,9 +12,7 @@ export class PipelineNode extends ValueObject<PipelineNode> {
 
   equals(other: PipelineNode): boolean {
     return (
-      this.id === other.id &&
-      this.type === other.type &&
-      configsEqual(this.config, other.config)
+      this.id === other.id && this.type === other.type && configsEqual(this.config, other.config)
     );
   }
 }

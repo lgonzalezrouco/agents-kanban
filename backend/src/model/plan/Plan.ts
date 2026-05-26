@@ -13,6 +13,8 @@ export class Plan extends ValueObject<Plan> {
   }
 
   equals(other: Plan): boolean {
-    return this.markdown === other.markdown && this.producedAt.getTime() === other.producedAt.getTime();
+    return (
+      this.markdown === other.markdown && this.producedAt.getTime() === other.producedAt.getTime()
+    );
   }
 }
