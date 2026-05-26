@@ -36,9 +36,9 @@ Or run both:
 pnpm dev
 ```
 
-- Backend: http://localhost:3000/health (no auth)
-- Backend: http://localhost:3000/api/status (header `X-Api-Key: $DASHBOARD_SECRET`)
-- Frontend: http://localhost:5173 — Vite proxies `/api` to the backend
+- Backend: <http://localhost:3000/health> (no auth)
+- Backend: <http://localhost:3000/api/status> (header `X-Api-Key: $DASHBOARD_SECRET`)
+- Frontend: <http://localhost:5173> — Vite proxies `/api` to the backend
 
 ## Commands
 
