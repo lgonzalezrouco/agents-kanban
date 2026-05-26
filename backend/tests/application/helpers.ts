@@ -1,5 +1,21 @@
 import { Pipeline } from '../../src/model/pipeline/Pipeline.js';
 import { PipelineNode } from '../../src/model/pipeline/PipelineNode.js';
+import { Plan } from '../../src/model/plan/Plan.js';
+import { PullRequest } from '../../src/model/source/PullRequest.js';
+import { Branch } from '../../src/model/source/Branch.js';
+import { Review } from '../../src/model/review/Review.js';
+
+export function makePlan(): Plan {
+  return new Plan('## Plan\n\nStep 1', new Date());
+}
+
+export function makePR(): PullRequest {
+  return PullRequest.from(1, 'https://github.com/owner/repo/pull/1', Branch.from('feature/x'));
+}
+
+export function makeReview(): Review {
+  return new Review('LGTM', 'opus-4.7', new Date());
+}
 
 export function buildPipeline(includeReview = false): Pipeline {
   const nodes: PipelineNode[] = [

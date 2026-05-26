@@ -6,26 +6,15 @@ import { ApproveHumanGateService } from '../../src/application/ApproveHumanGateS
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { JobId } from '../../src/model/job/JobId.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
-import { Plan } from '../../src/model/plan/Plan.js';
-import { PullRequest } from '../../src/model/source/PullRequest.js';
-import { Branch } from '../../src/model/source/Branch.js';
 import type { JobConfig } from '../../src/model/job/JobConfig.js';
 import { FakePlanExecutor } from './fakes/FakePlanExecutor.js';
 import { FakeImplementExecutor } from './fakes/FakeImplementExecutor.js';
 import { FakeReviewExecutor } from './fakes/FakeReviewExecutor.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildRunner } from './buildRunner.js';
-import { buildPipeline, buildPipelineNoGate } from './helpers.js';
+import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
-
-function makePlan(): Plan {
-  return new Plan('## Plan\n\nStep 1', new Date());
-}
-
-function makePR(): PullRequest {
-  return PullRequest.from(1, 'https://github.com/owner/repo/pull/1', Branch.from('feature/x'));
-}
 
 const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
 const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
@@ -98,8 +87,10 @@ describe('ApproveHumanGateService', () => {
 
     // Manually start the job to get it to Running
     const loaded = await jobs.findById(job.id);
-    loaded!.start();
-    await jobs.save(loaded!);
+    expect(loaded).not.toBeNull();
+    if (loaded === null) throw new Error('test setup: job not found');
+    loaded.start();
+    await jobs.save(loaded);
 
     const result = await approveService.execute(job.id);
 

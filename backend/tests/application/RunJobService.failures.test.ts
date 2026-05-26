@@ -4,26 +4,15 @@ import { CreateJobService } from '../../src/application/CreateJobService.js';
 import { RunJobService } from '../../src/application/RunJobService.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
-import { Plan } from '../../src/model/plan/Plan.js';
-import { PullRequest } from '../../src/model/source/PullRequest.js';
-import { Branch } from '../../src/model/source/Branch.js';
 import type { JobConfig } from '../../src/model/job/JobConfig.js';
 import { FakePlanExecutor } from './fakes/FakePlanExecutor.js';
 import { FakeImplementExecutor } from './fakes/FakeImplementExecutor.js';
 import { FakeReviewExecutor } from './fakes/FakeReviewExecutor.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildRunner } from './buildRunner.js';
-import { buildPipelineNoGate } from './helpers.js';
+import { buildPipelineNoGate, makePlan, makePR } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
-
-function makePlan(): Plan {
-  return new Plan('## Plan\n\nStep 1', new Date());
-}
-
-function makePR(): PullRequest {
-  return PullRequest.from(1, 'https://github.com/owner/repo/pull/1', Branch.from('feature/x'));
-}
 
 const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
 

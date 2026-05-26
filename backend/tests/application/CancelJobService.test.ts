@@ -4,27 +4,17 @@ import { CreateJobService } from '../../src/application/CreateJobService.js';
 import { RunJobService } from '../../src/application/RunJobService.js';
 import { CancelJobService } from '../../src/application/CancelJobService.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
+import { JobId } from '../../src/model/job/JobId.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
-import { Plan } from '../../src/model/plan/Plan.js';
-import { PullRequest } from '../../src/model/source/PullRequest.js';
-import { Branch } from '../../src/model/source/Branch.js';
 import type { JobConfig } from '../../src/model/job/JobConfig.js';
 import { FakePlanExecutor } from './fakes/FakePlanExecutor.js';
 import { FakeImplementExecutor } from './fakes/FakeImplementExecutor.js';
 import { FakeReviewExecutor } from './fakes/FakeReviewExecutor.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildRunner } from './buildRunner.js';
-import { buildPipeline, buildPipelineNoGate } from './helpers.js';
+import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
-
-function makePlan(): Plan {
-  return new Plan('## Plan\n\nStep 1', new Date());
-}
-
-function makePR(): PullRequest {
-  return PullRequest.from(1, 'https://github.com/owner/repo/pull/1', Branch.from('feature/x'));
-}
 
 const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
 const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
@@ -67,6 +57,7 @@ describe('CancelJobService', () => {
     const saved = await jobs.findById(job.id);
     expect(saved?.status.equals(JobStatus.Failed)).toBe(true);
     expect(saved?.error?.code).toBe('Cancelled');
+    expect(publisher.eventTypes).toContain('JobFailed');
   });
 
   it('cancel from WaitingApproval → Failed', async () => {
@@ -137,6 +128,39 @@ describe('CancelJobService', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error).toBe('terminal');
+    }
+  });
+
+  it('cancel from Running status → Failed with Cancelled code', async () => {
+    const job = await createJobService.execute({
+      task: 'task',
+      repository: repo,
+      pipeline: buildPipelineNoGate(),
+      config: noGate,
+    });
+
+    // Manually advance to Running
+    const loaded = await jobs.findById(job.id);
+    expect(loaded).not.toBeNull();
+    if (loaded === null) throw new Error('test setup: job not found');
+    loaded.start();
+    await jobs.save(loaded);
+
+    const result = await cancelJobService.execute(job.id);
+
+    expect(result.ok).toBe(true);
+    const saved = await jobs.findById(job.id);
+    expect(saved?.status.equals(JobStatus.Failed)).toBe(true);
+    expect(saved?.error?.code).toBe('Cancelled');
+  });
+
+  it('cancel non-existent job returns err(not_found)', async () => {
+    const nonExistentId = JobId.generate();
+    const result = await cancelJobService.execute(nonExistentId);
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe('not_found');
     }
   });
 });
