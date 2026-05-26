@@ -10,19 +10,19 @@ Solve the deploy pipeline before features land. Deliver two pnpm workspace packa
 
 ## Decisions
 
-| Topic | Choice |
-|-------|--------|
-| Architecture | Express backend (Railway) + Vite/React frontend (Vercel) — original brief |
-| Monorepo | pnpm workspaces |
-| Node.js | 24 LTS ("Krypton"), hard-pinned via `.nvmrc` and `engines` |
-| Deploy scope | Live Railway + Vercel URLs in PR 1; accounts ready |
-| Hello-world wiring | Frontend fetches backend via `VITE_API_URL` |
-| Endpoints | Public `GET /health` + authenticated `GET /api/status` |
-| Tests | Backend supertest (401/200 auth paths) + frontend render smoke |
-| Formatting | Prettier from day one, enforced in CI |
-| Styling | Tailwind via `shadcn init` CLI; `card`, `alert`, `spinner` components via `shadcn add` |
+| Topic                | Choice                                                                                  |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| Architecture         | Express backend (Railway) + Vite/React frontend (Vercel) — original brief               |
+| Monorepo             | pnpm workspaces                                                                         |
+| Node.js              | 24 LTS ("Krypton"), hard-pinned via `.nvmrc` and `engines`                              |
+| Deploy scope         | Live Railway + Vercel URLs in PR 1; accounts ready                                      |
+| Hello-world wiring   | Frontend fetches backend via `VITE_API_URL`                                             |
+| Endpoints            | Public `GET /health` + authenticated `GET /api/status`                                  |
+| Tests                | Backend supertest (401/200 auth paths) + frontend render smoke                          |
+| Formatting           | Prettier from day one, enforced in CI                                                   |
+| Styling              | Tailwind via `shadcn init` CLI; `card`, `alert`, `spinner` components via `shadcn add`  |
 | Implementation style | Plumbing-first (Approach 1): scaffold layers + tooling; minimal code in `ui/http/` only |
-| File creation | Prefer CLI commands over hand-written scaffolding |
+| File creation        | Prefer CLI commands over hand-written scaffolding                                       |
 
 ## Monorepo layout
 
@@ -72,20 +72,20 @@ Shared ESLint/Prettier config at root; each package extends via `.eslintrc.cjs`.
 
 Run in order during implementation. Hand-write files only where no CLI exists.
 
-| Step | Command | Creates |
-|------|---------|---------|
-| 1 | `pnpm init` (root) | Root `package.json` |
-| 2 | Create `pnpm-workspace.yaml` | 2-line workspace file (no CLI) |
-| 3 | `pnpm create vite frontend --template react-ts` | Frontend scaffold |
-| 4 | `cd frontend && pnpm dlx shadcn@latest init --defaults` | Tailwind v4, Vite plugin, CSS vars, `@/` alias |
-| 5 | `pnpm dlx shadcn@latest add card alert spinner` | Hello-world UI components |
-| 6 | `mkdir -p backend && cd backend && pnpm init` | Backend package |
-| 7 | `pnpm add express cors zod` + dev deps | Backend runtime + tooling |
-| 8 | `pnpm add -D prettier typescript-eslint …` (root) | Shared dev tooling |
-| 9 | `mkdir -p backend/src/{model,application,infrastructure,ui/http/middleware,shared,config}` | Layer folders |
-| 10 | `mkdir -p frontend/src/{model,application,infrastructure/api,ui/pages,config}` | Frontend layers |
-| 11 | `railway link` + configure service root `backend/` | Railway project |
-| 12 | `vercel link` with root directory `frontend/` | Vercel project |
+| Step | Command                                                                                    | Creates                                        |
+| ---- | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| 1    | `pnpm init` (root)                                                                         | Root `package.json`                            |
+| 2    | Create `pnpm-workspace.yaml`                                                               | 2-line workspace file (no CLI)                 |
+| 3    | `pnpm create vite frontend --template react-ts`                                            | Frontend scaffold                              |
+| 4    | `cd frontend && pnpm dlx shadcn@latest init --defaults`                                    | Tailwind v4, Vite plugin, CSS vars, `@/` alias |
+| 5    | `pnpm dlx shadcn@latest add card alert spinner`                                            | Hello-world UI components                      |
+| 6    | `mkdir -p backend && cd backend && pnpm init`                                              | Backend package                                |
+| 7    | `pnpm add express cors zod` + dev deps                                                     | Backend runtime + tooling                      |
+| 8    | `pnpm add -D prettier typescript-eslint …` (root)                                          | Shared dev tooling                             |
+| 9    | `mkdir -p backend/src/{model,application,infrastructure,ui/http/middleware,shared,config}` | Layer folders                                  |
+| 10   | `mkdir -p frontend/src/{model,application,infrastructure/api,ui/pages,config}`             | Frontend layers                                |
+| 11   | `railway link` + configure service root `backend/`                                         | Railway project                                |
+| 12   | `vercel link` with root directory `frontend/`                                              | Vercel project                                 |
 
 Use `pnpm pkg set scripts.*` at root and in packages to add npm scripts without hand-editing JSON when possible.
 
@@ -108,9 +108,9 @@ Use `pnpm pkg set scripts.*` at root and in packages to add npm scripts without 
 
 ### Endpoints
 
-| Route | Auth | Response |
-|-------|------|----------|
-| `GET /health` | None | `{ "status": "ok" }` — Railway health probe |
+| Route             | Auth                          | Response                                                   |
+| ----------------- | ----------------------------- | ---------------------------------------------------------- |
+| `GET /health`     | None                          | `{ "status": "ok" }` — Railway health probe                |
 | `GET /api/status` | `X-Api-Key: DASHBOARD_SECRET` | `{ "status": "ok", "service": "agent-dashboard-backend" }` |
 
 ### Layers in PR 1
@@ -125,11 +125,11 @@ All other layer directories exist empty with `.gitkeep`. Full layer rules enforc
 
 ### Env vars (PR 1 validated)
 
-| Variable | Required PR 1 | Notes |
-|----------|-----------------|-------|
-| `PORT` | No (default 3000) | Railway sets automatically |
-| `DASHBOARD_SECRET` | Yes | Shared secret for `X-Api-Key` |
-| `CORS_ORIGIN` | No in dev (defaults to `http://localhost:5173`) | Vercel frontend URL in production |
+| Variable           | Required PR 1                                   | Notes                             |
+| ------------------ | ----------------------------------------------- | --------------------------------- |
+| `PORT`             | No (default 3000)                               | Railway sets automatically        |
+| `DASHBOARD_SECRET` | Yes                                             | Shared secret for `X-Api-Key`     |
+| `CORS_ORIGIN`      | No in dev (defaults to `http://localhost:5173`) | Vercel frontend URL in production |
 
 Other vars (`CURSOR_API_KEY`, `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`) documented in `.env.example` but not validated until later PRs.
 
@@ -164,9 +164,9 @@ Vite `server.proxy` maps `/api` → `http://localhost:3000` so local dev avoids 
 
 ### Env vars
 
-| Variable | Purpose |
-|----------|---------|
-| `VITE_API_URL` | Railway backend URL |
+| Variable                | Purpose             |
+| ----------------------- | ------------------- |
+| `VITE_API_URL`          | Railway backend URL |
 | `VITE_DASHBOARD_SECRET` | Sent as `X-Api-Key` |
 
 ## Tooling
@@ -224,11 +224,11 @@ steps:
   - pnpm/action-setup
   - setup-node (24, cache pnpm)
   - pnpm install --frozen-lockfile
-  - pnpm typecheck    # pnpm -r exec tsc --noEmit
+  - pnpm typecheck # pnpm -r exec tsc --noEmit
   - pnpm lint
   - pnpm format:check
   - pnpm test
-  - pnpm build        # frontend only — verifies Tailwind + shadcn build
+  - pnpm build # frontend only — verifies Tailwind + shadcn build
 ```
 
 ### Railway (backend)
@@ -249,12 +249,12 @@ steps:
 
 ## Error handling
 
-| Scenario | Behavior |
-|----------|----------|
-| Missing/invalid `X-Api-Key` on `/api/status` | 401 `{ "error": "Unauthorized" }` |
-| Backend unreachable from frontend | `HomePage` shows `Alert` with error message |
-| Invalid env at startup | Process exits with zod validation error message |
-| CORS mismatch | Browser blocks fetch; fix `CORS_ORIGIN` on Railway |
+| Scenario                                     | Behavior                                           |
+| -------------------------------------------- | -------------------------------------------------- |
+| Missing/invalid `X-Api-Key` on `/api/status` | 401 `{ "error": "Unauthorized" }`                  |
+| Backend unreachable from frontend            | `HomePage` shows `Alert` with error message        |
+| Invalid env at startup                       | Process exits with zod validation error message    |
+| CORS mismatch                                | Browser blocks fetch; fix `CORS_ORIGIN` on Railway |
 
 ## Success criteria
 
@@ -280,9 +280,9 @@ PR 1 is complete when:
 
 ## Risks and mitigations
 
-| Risk | Mitigation |
-|------|------------|
-| CORS blocks frontend → backend | Set `CORS_ORIGIN` to exact Vercel URL; test in PR 1 acceptance |
-| shadcn init conflicts with Vite template | Run init immediately after `create vite`; commit before layering |
-| Railway/Vercel env vars out of sync | `.env.example` + README checklist; same `DASHBOARD_SECRET` both sides |
-| eslint boundaries too strict for empty dirs | Only lint files that exist; rules apply as code lands |
+| Risk                                        | Mitigation                                                            |
+| ------------------------------------------- | --------------------------------------------------------------------- |
+| CORS blocks frontend → backend              | Set `CORS_ORIGIN` to exact Vercel URL; test in PR 1 acceptance        |
+| shadcn init conflicts with Vite template    | Run init immediately after `create vite`; commit before layering      |
+| Railway/Vercel env vars out of sync         | `.env.example` + README checklist; same `DASHBOARD_SECRET` both sides |
+| eslint boundaries too strict for empty dirs | Only lint files that exist; rules apply as code lands                 |
