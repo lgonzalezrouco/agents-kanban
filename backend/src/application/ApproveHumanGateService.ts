@@ -22,7 +22,12 @@ export class ApproveHumanGateService {
     await this.jobs.save(job);
     await this.publisher.dispatch(job.pullEvents());
 
-    await this.runJob.execute(jobId);
+    const runResult = await this.runJob.execute(jobId);
+    if (runResult.ok === false && runResult.error === 'not_found') {
+      return err('not_found');
+    }
+    // err('terminal') is acceptable — the pipeline may have failed the job
+    // during run, which is a valid terminal state, not an approval error.
     return ok(undefined);
   }
 }
