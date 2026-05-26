@@ -28,12 +28,15 @@ export function loadEnv(): Env {
     CORS_ORIGIN: process.env.CORS_ORIGIN,
   });
 
-  const corsOrigin =
+  const rawCorsOrigin =
     parsed.CORS_ORIGIN ?? (parsed.NODE_ENV === 'production' ? undefined : 'http://localhost:5173');
 
-  if (!corsOrigin) {
+  if (!rawCorsOrigin) {
     throw new Error('CORS_ORIGIN is required in production');
   }
+
+  // Browsers send Origin without a trailing slash; must match Access-Control-Allow-Origin exactly.
+  const corsOrigin = rawCorsOrigin.replace(/\/$/, '');
 
   return {
     NODE_ENV: parsed.NODE_ENV,

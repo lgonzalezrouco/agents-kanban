@@ -32,4 +32,12 @@ describe('loadEnv', () => {
     const { loadEnv } = await import('../src/config/env.js');
     expect(() => loadEnv()).toThrow(/CORS_ORIGIN/);
   });
+
+  it('strips trailing slash from CORS_ORIGIN', async () => {
+    process.env.DASHBOARD_SECRET = 'test-secret';
+    process.env.NODE_ENV = 'production';
+    process.env.CORS_ORIGIN = 'https://agents-kanban-lac.vercel.app/';
+    const { loadEnv } = await import('../src/config/env.js');
+    expect(loadEnv().CORS_ORIGIN).toBe('https://agents-kanban-lac.vercel.app');
+  });
 });
