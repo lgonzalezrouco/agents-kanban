@@ -1,0 +1,22 @@
+{
+  "name": "spike-auto-create-pr",
+  "version": "0.0.0",
+  "description": "PR 2 throwaway — verifies Cursor cloud autoCreatePR timing. Delete after PR 6 lands.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "spike:plan-only-first": "tsx src/plan-only-first.ts",
+    "spike:code-on-first": "tsx src/code-on-first.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@cursor/sdk": "^1.0.13"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.3"
+  }
+}
