@@ -2,4 +2,6 @@ packages:
   - 'backend'
   - 'frontend'
 allowBuilds:
+  esbuild: set this to true or false
+  msw: set this to true or false
   unrs-resolver: set this to true or false
