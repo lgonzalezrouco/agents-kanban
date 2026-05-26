@@ -1,14 +1,13 @@
 # Railway dashboard:
-#   Root Directory: /  (repo root — NOT backend/)
+#   Root Directory: /  (repo root)
 #   Config file path: /backend/railway.toml
-# https://docs.railway.com/deployments/monorepo
+# Build uses /Dockerfile (not Nixpacks — avoids Corepack + pnpm on Node 24).
 
 [build]
-builder = "NIXPACKS"
-buildCommand = "corepack enable && pnpm install --frozen-lockfile"
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
 
 [deploy]
-startCommand = "pnpm --filter backend start"
 healthcheckPath = "/health"
 healthcheckTimeout = 100
 restartPolicyType = "ON_FAILURE"
