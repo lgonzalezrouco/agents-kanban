@@ -4,19 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-pnpm monorepo (`backend/` + `frontend/`): PR 1 hello-world implemented. Deploy to Railway/Vercel is manual (see README).
+pnpm monorepo on branch `pr1/bootstrap` (see `.worktrees/pr1-bootstrap` or merge PR): `backend/`, `frontend/`, root tooling, CI. PR 1 hello-world is implemented locally; Railway/Vercel deploy is still manual.
 
 ## Dependencies (pnpm)
 
 **Never add or bump dependencies by editing `package.json` by hand.** Always use pnpm so the lockfile stays correct:
 
 ```bash
-pnpm add -D -w <pkg>              # root devDependency
-pnpm add --filter backend <pkg>   # backend runtime
+# Root devDependency (whole workspace)
+pnpm add -D -w <pkg>
+
+# Backend or frontend package
+pnpm add --filter backend <pkg>
 pnpm add -D --filter frontend <pkg>
 ```
 
-Use `pnpm remove` with the same `-w` / `--filter` flags. Commit `package.json` and `pnpm-lock.yaml` together.
+Use `pnpm remove` / `pnpm add -D` the same way — with `-w` or `--filter <package>`. After changes, commit both `package.json` and `pnpm-lock.yaml`.
 
 ## What this repo will become
 
@@ -83,7 +86,16 @@ Validated by zod in `backend/src/config/env.ts`:
 
 ## Build / test commands
 
-From repo root (Node 24, pnpm 11): `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm build`, `pnpm dev`.
+From repo root (Node 24, pnpm 11):
+
+- `pnpm typecheck` — `tsc` in both packages
+- `pnpm lint` — ESLint + `eslint-plugin-boundaries`
+- `pnpm test` — Vitest
+- `pnpm format:check` / `pnpm format` — Prettier
+- `pnpm build` — production frontend build
+- `pnpm dev` — both packages in parallel
+
+Check each package’s `package.json` before assuming scripts exist.
 
 ## Available skills relevant to this project
 
