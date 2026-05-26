@@ -1,7 +1,9 @@
 packages:
   - 'backend'
   - 'frontend'
+  - 'spikes/*'
 allowBuilds:
   esbuild: true
   msw: false
+  sqlite3: true
   unrs-resolver: false
