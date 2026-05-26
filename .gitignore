@@ -1,2 +1,4 @@
 .env
 .worktrees/
+node_modules/
+.pnpm-store/

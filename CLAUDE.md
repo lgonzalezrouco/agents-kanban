@@ -4,7 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Greenfield. The only artifact is `agent-dashboard-brief.html` — the project spec. Code is built up through the PR slices defined in section 09 of the brief; PR 1 lays down the two packages, tooling, and CI. Until those land, there are no build/lint/test commands to run.
+pnpm monorepo on branch `pr1/bootstrap` (see `.worktrees/pr1-bootstrap` or merge PR): `backend/`, `frontend/`, root tooling, CI. PR 1 hello-world is implemented locally; Railway/Vercel deploy is still manual.
+
+## Dependencies (pnpm)
+
+**Never add or bump dependencies by editing `package.json` by hand.** Always use pnpm so the lockfile stays correct:
+
+```bash
+# Root devDependency (whole workspace)
+pnpm add -D -w <pkg>
+
+# Backend or frontend package
+pnpm add --filter backend <pkg>
+pnpm add -D --filter frontend <pkg>
+```
+
+Use `pnpm remove` / `pnpm add -D` the same way — with `-w` or `--filter <package>`. After changes, commit both `package.json` and `pnpm-lock.yaml`.
 
 ## What this repo will become
 
@@ -69,15 +84,18 @@ Validated by zod in `backend/src/config/env.ts`:
 - `DASHBOARD_SECRET` — shared secret matched against `X-Api-Key`
 - `PORT` — set by Railway
 
-## Build / test commands (to be added in PR 1)
+## Build / test commands
 
-Both packages will expose:
+From repo root (Node 24, pnpm 11):
 
-- `npm run typecheck` → `tsc --noEmit`
-- `npm run lint` → ESLint (enforces `eslint-plugin-boundaries`)
-- `npm test` → vitest
+- `pnpm typecheck` — `tsc` in both packages
+- `pnpm lint` — ESLint + `eslint-plugin-boundaries`
+- `pnpm test` — Vitest
+- `pnpm format:check` / `pnpm format` — Prettier
+- `pnpm build` — production frontend build
+- `pnpm dev` — both packages in parallel
 
-Until PR 1 lands, these don't exist yet. Don't fabricate commands; check `package.json` first.
+Check each package’s `package.json` before assuming scripts exist.
 
 ## Available skills relevant to this project
 
