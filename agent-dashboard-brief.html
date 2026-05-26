@@ -1,854 +1,1237 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Agent Dashboard — Project Brief</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<style>
-  :root {
-    --bg:       #0b0c0f;
-    --surface:  #111318;
-    --border:   #1e2028;
-    --accent:   #5b6af7;
-    --accent2:  #2dd4bf;
-    --warn:     #f59e0b;
-    --danger:   #f43f5e;
-    --text:     #e8eaf0;
-    --muted:    #5a5f72;
-    --code-bg:  #0d1117;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Dashboard — Project Brief</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0c0f;
+      --surface: #111318;
+      --border: #1e2028;
+      --accent: #5b6af7;
+      --accent2: #2dd4bf;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --text: #e8eaf0;
+      --muted: #5a5f72;
+      --code-bg: #0d1117;
+    }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    line-height: 1.6;
-    min-height: 100vh;
-    padding: 0;
-  }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 0;
+    }
 
-  /* ── Hero ── */
-  .hero {
-    position: relative;
-    overflow: hidden;
-    padding: 72px 48px 56px;
-    border-bottom: 1px solid var(--border);
-  }
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(91,106,247,.18) 0%, transparent 70%),
-      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(45,212,191,.10) 0%, transparent 60%);
-    pointer-events: none;
-  }
-  .hero-tag {
-    display: inline-block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--accent2);
-    border: 1px solid rgba(45,212,191,.35);
-    border-radius: 4px;
-    padding: 4px 10px;
-    margin-bottom: 24px;
-  }
-  .hero h1 {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -.02em;
-    max-width: 700px;
-  }
-  .hero h1 span { color: var(--accent); }
-  .hero-sub {
-    margin-top: 16px;
-    color: var(--muted);
-    font-size: 1.05rem;
-    max-width: 560px;
-  }
-  .badge-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 32px;
-  }
-  .badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    background: var(--surface);
-  }
-  .badge.blue  { border-color: rgba(91,106,247,.5); color: #8b97ff; background: rgba(91,106,247,.08); }
-  .badge.teal  { border-color: rgba(45,212,191,.5); color: var(--accent2); background: rgba(45,212,191,.08); }
-  .badge.amber { border-color: rgba(245,158,11,.4); color: #fbbf24; background: rgba(245,158,11,.08); }
-  .badge.rose  { border-color: rgba(244,63,94,.4);  color: #fb7185; background: rgba(244,63,94,.08); }
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 72px 48px 56px;
+      border-bottom: 1px solid var(--border);
+    }
 
-  /* ── Layout ── */
-  .content {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 32px 80px;
-  }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 50%, rgba(91, 106, 247, .18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 10% 80%, rgba(45, 212, 191, .10) 0%, transparent 60%);
+      pointer-events: none;
+    }
 
-  /* ── Section ── */
-  .section {
-    margin-top: 56px;
-  }
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-  .section-number {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--accent);
-    border: 1px solid rgba(91,106,247,.4);
-    border-radius: 4px;
-    padding: 2px 8px;
-  }
-  .section-title {
-    font-size: 1.4rem;
-    font-weight: 700;
-    letter-spacing: -.01em;
-  }
+    .hero-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      border: 1px solid rgba(45, 212, 191, .35);
+      border-radius: 4px;
+      padding: 4px 10px;
+      margin-bottom: 24px;
+    }
 
-  /* ── Card ── */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px 28px;
-    margin-bottom: 16px;
-    transition: border-color .2s;
-  }
-  .card:hover { border-color: rgba(91,106,247,.4); }
-  .card-title {
-    font-size: .85rem;
-    font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 8px;
-  }
-  .card p { color: var(--muted); font-size: .95rem; }
-  .card p strong { color: var(--text); }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      max-width: 700px;
+    }
 
-  /* ── Stack grid ── */
-  .stack-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 14px;
-  }
-  .stack-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 18px 20px;
-  }
-  .stack-layer {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: .1em;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-  .stack-name {
-    font-size: 1.05rem;
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-  .stack-desc { font-size: .82rem; color: var(--muted); }
-  .stack-card.accent-blue  { border-color: rgba(91,106,247,.35); }
-  .stack-card.accent-teal  { border-color: rgba(45,212,191,.35); }
-  .stack-card.accent-amber { border-color: rgba(245,158,11,.35); }
-  .stack-card.accent-rose  { border-color: rgba(244,63,94,.35); }
-  .stack-card.accent-blue  .stack-name { color: #8b97ff; }
-  .stack-card.accent-teal  .stack-name { color: var(--accent2); }
-  .stack-card.accent-amber .stack-name { color: #fbbf24; }
-  .stack-card.accent-rose  .stack-name { color: #fb7185; }
+    .hero h1 span {
+      color: var(--accent);
+    }
 
-  /* ── Flow ── */
-  .flow {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-  .flow-step {
-    display: flex;
-    gap: 20px;
-    position: relative;
-  }
-  .flow-left {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 36px;
-    flex-shrink: 0;
-  }
-  .flow-dot {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--surface);
-    border: 2px solid var(--accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--accent);
-    flex-shrink: 0;
-    z-index: 1;
-  }
-  .flow-line {
-    width: 2px;
-    flex: 1;
-    background: var(--border);
-    margin: 4px 0;
-    min-height: 24px;
-  }
-  .flow-step:last-child .flow-line { display: none; }
-  .flow-body {
-    padding-bottom: 28px;
-    flex: 1;
-  }
-  .flow-body h4 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
-  .flow-body p  { font-size: .88rem; color: var(--muted); }
+    .hero-sub {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 560px;
+    }
 
-  /* ── Code block ── */
-  pre {
-    background: var(--code-bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px 24px;
-    overflow-x: auto;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: .8rem;
-    line-height: 1.7;
-    color: #c9d1d9;
-  }
-  .kw  { color: #ff7b72; }
-  .str { color: #a5d6ff; }
-  .cm  { color: #8b949e; font-style: italic; }
-  .fn  { color: #d2a8ff; }
-  .num { color: #79c0ff; }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 32px;
+    }
 
-  /* ── Folder tree ── */
-  .tree {
-    background: var(--code-bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px 24px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: .82rem;
-    line-height: 2;
-    color: #c9d1d9;
-  }
-  .tree .dir  { color: #8b97ff; }
-  .tree .file { color: #a5d6ff; }
-  .tree .cm   { color: #8b949e; }
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface);
+    }
 
-  /* ── Checklist ── */
-  .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-  .checklist li {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    font-size: .92rem;
-    color: var(--muted);
-  }
-  .checklist li strong { color: var(--text); }
-  .check-box {
-    width: 20px;
-    height: 20px;
-    border: 1.5px solid var(--border);
-    border-radius: 4px;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
+    .badge.blue {
+      border-color: rgba(91, 106, 247, .5);
+      color: #8b97ff;
+      background: rgba(91, 106, 247, .08);
+    }
 
-  /* ── Timeline ── */
-  .timeline { display: flex; flex-direction: column; gap: 0; }
-  .tl-item {
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 24px;
-    padding-bottom: 24px;
-    position: relative;
-  }
-  .tl-item::before {
-    content: '';
-    position: absolute;
-    left: 118px;
-    top: 10px;
-    bottom: 0;
-    width: 1px;
-    background: var(--border);
-  }
-  .tl-item:last-child::before { display: none; }
-  .tl-time {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: .75rem;
-    color: var(--accent);
-    padding-top: 2px;
-    text-align: right;
-  }
-  .tl-body h4 { font-size: .95rem; font-weight: 700; margin-bottom: 4px; }
-  .tl-body p  { font-size: .85rem; color: var(--muted); }
-  .tl-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    position: absolute;
-    left: 115px;
-    top: 5px;
-  }
+    .badge.teal {
+      border-color: rgba(45, 212, 191, .5);
+      color: var(--accent2);
+      background: rgba(45, 212, 191, .08);
+    }
 
-  /* ── Divider ── */
-  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+    .badge.amber {
+      border-color: rgba(245, 158, 11, .4);
+      color: #fbbf24;
+      background: rgba(245, 158, 11, .08);
+    }
 
-  /* ── Env table ── */
-  .env-table { width: 100%; border-collapse: collapse; }
-  .env-table th, .env-table td {
-    text-align: left;
-    padding: 10px 14px;
-    font-size: .85rem;
-    border-bottom: 1px solid var(--border);
-    font-family: 'JetBrains Mono', monospace;
-  }
-  .env-table th { color: var(--muted); font-weight: 500; }
-  .env-table td:first-child { color: #fbbf24; }
-  .env-table td:last-child  { color: var(--muted); }
-  .env-table tr:last-child td { border-bottom: none; }
+    .badge.rose {
+      border-color: rgba(244, 63, 94, .4);
+      color: #fb7185;
+      background: rgba(244, 63, 94, .08);
+    }
 
-  /* ── Prompt box ── */
-  .prompt-box {
-    background: var(--code-bg);
-    border: 1px solid rgba(45,212,191,.3);
-    border-radius: 12px;
-    padding: 24px 28px;
-  }
-  .prompt-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--accent2);
-    margin-bottom: 12px;
-  }
-  .prompt-box p {
-    font-size: .9rem;
-    color: #c9d1d9;
-    line-height: 1.8;
-  }
+    /* ── Layout ── */
+    .content {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
 
-  @media (max-width: 600px) {
-    .hero { padding: 48px 24px 40px; }
-    .content { padding: 0 20px 60px; }
-    .tl-item { grid-template-columns: 80px 1fr; }
-    .tl-item::before { left: 87px; }
-    .tl-dot { left: 84px; }
-  }
-</style>
+    /* ── Section ── */
+    .section {
+      margin-top: 56px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      border: 1px solid rgba(91, 106, 247, .4);
+      border-radius: 4px;
+      padding: 2px 8px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 16px;
+      transition: border-color .2s;
+    }
+
+    .card:hover {
+      border-color: rgba(91, 106, 247, .4);
+    }
+
+    .card-title {
+      font-size: .85rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .card p strong {
+      color: var(--text);
+    }
+
+    /* ── Stack grid ── */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .stack-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .stack-layer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stack-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stack-desc {
+      font-size: .82rem;
+      color: var(--muted);
+    }
+
+    .stack-card.accent-blue {
+      border-color: rgba(91, 106, 247, .35);
+    }
+
+    .stack-card.accent-teal {
+      border-color: rgba(45, 212, 191, .35);
+    }
+
+    .stack-card.accent-amber {
+      border-color: rgba(245, 158, 11, .35);
+    }
+
+    .stack-card.accent-rose {
+      border-color: rgba(244, 63, 94, .35);
+    }
+
+    .stack-card.accent-blue .stack-name {
+      color: #8b97ff;
+    }
+
+    .stack-card.accent-teal .stack-name {
+      color: var(--accent2);
+    }
+
+    .stack-card.accent-amber .stack-name {
+      color: #fbbf24;
+    }
+
+    .stack-card.accent-rose .stack-name {
+      color: #fb7185;
+    }
+
+    /* ── Flow ── */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .flow-step {
+      display: flex;
+      gap: 20px;
+      position: relative;
+    }
+
+    .flow-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 36px;
+      flex-shrink: 0;
+    }
+
+    .flow-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
+    .flow-line {
+      width: 2px;
+      flex: 1;
+      background: var(--border);
+      margin: 4px 0;
+      min-height: 24px;
+    }
+
+    .flow-step:last-child .flow-line {
+      display: none;
+    }
+
+    .flow-body {
+      padding-bottom: 28px;
+      flex: 1;
+    }
+
+    .flow-body h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .flow-body p {
+      font-size: .88rem;
+      color: var(--muted);
+    }
+
+    /* ── Code block ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      line-height: 1.7;
+      color: #c9d1d9;
+    }
+
+    .kw {
+      color: #ff7b72;
+    }
+
+    .str {
+      color: #a5d6ff;
+    }
+
+    .cm {
+      color: #8b949e;
+      font-style: italic;
+    }
+
+    .fn {
+      color: #d2a8ff;
+    }
+
+    .num {
+      color: #79c0ff;
+    }
+
+    /* ── Folder tree ── */
+    .tree {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem;
+      line-height: 2;
+      color: #c9d1d9;
+    }
+
+    .tree .dir {
+      color: #8b97ff;
+    }
+
+    .tree .file {
+      color: #a5d6ff;
+    }
+
+    .tree .cm {
+      color: #8b949e;
+    }
+
+    /* ── Checklist ── */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+
+    .checklist li strong {
+      color: var(--text);
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ── Timeline ── */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .tl-item {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 24px;
+      padding-bottom: 24px;
+      position: relative;
+    }
+
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: 118px;
+      top: 10px;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .tl-item:last-child::before {
+      display: none;
+    }
+
+    .tl-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--accent);
+      padding-top: 2px;
+      text-align: right;
+    }
+
+    .tl-body h4 {
+      font-size: .95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .tl-body p {
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .tl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      left: 115px;
+      top: 5px;
+    }
+
+    /* ── Slice list (inside timeline body) ── */
+    .slice-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slice-list li {
+      font-size: .82rem;
+      color: var(--muted);
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.55;
+    }
+
+    .slice-list li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .slice-list li strong { color: var(--text); }
+
+    .slice-outcome {
+      font-size: .82rem;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-left: 2px solid var(--accent2);
+      background: rgba(45, 212, 191, .06);
+      color: #c9d1d9;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .slice-outcome strong { color: var(--accent2); }
+
+    .tl-item.slice .tl-time {
+      color: var(--accent2);
+      font-weight: 700;
+    }
+
+    /* ── Divider ── */
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 40px 0;
+    }
+
+    /* ── Env table ── */
+    .env-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .env-table th,
+    .env-table td {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: .85rem;
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .env-table th {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .env-table td:first-child {
+      color: #fbbf24;
+    }
+
+    .env-table td:last-child {
+      color: var(--muted);
+    }
+
+    .env-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ── Prompt box ── */
+    .prompt-box {
+      background: var(--code-bg);
+      border: 1px solid rgba(45, 212, 191, .3);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+
+    .prompt-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 12px;
+    }
+
+    .prompt-box p {
+      font-size: .9rem;
+      color: #c9d1d9;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 48px 24px 40px;
+      }
+
+      .content {
+        padding: 0 20px 60px;
+      }
+
+      .tl-item {
+        grid-template-columns: 80px 1fr;
+      }
+
+      .tl-item::before {
+        left: 87px;
+      }
+
+      .tl-dot {
+        left: 84px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<!-- ═══════════════════ HERO ═══════════════════ -->
-<div class="hero">
-  <div class="hero-tag">Project Brief · Cursor SDK</div>
-  <h1>Autonomous <span>Agent</span><br/>Kanban Dashboard</h1>
-  <p class="hero-sub">A fully cloud-hosted tool to launch, monitor and track Cursor SDK agents — no local machine required.</p>
-  <div class="badge-row">
-    <span class="badge teal">Cloud-native</span>
-    <span class="badge blue">Cursor SDK</span>
-    <span class="badge amber">E2B Sandboxes</span>
-    <span class="badge rose">GitHub Integration</span>
-    <span class="badge blue">TypeScript</span>
-    <span class="badge">Weekend build</span>
-    <span class="badge">~16h</span>
-  </div>
-</div>
-
-<div class="content">
-
-  <!-- ═══════════════════ 1. WHAT ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">01</span>
-      <h2 class="section-title">What you're building</h2>
-    </div>
-    <div class="card">
-      <div class="card-title">Core idea</div>
-      <p>A web dashboard where you describe a coding task, hit <strong>Run</strong>, and watch an autonomous Cursor SDK agent implement it in a cloud sandbox — from spec to code to GitHub PR — without touching your local machine. Each task becomes a card that moves across Kanban columns (<strong>Pending → Running → Done</strong>) in real time.</p>
-    </div>
-    <div class="card">
-      <div class="card-title">Why this exists</div>
-      <p>You identified that writing the <strong>spec and planning</strong> phase of a task is your biggest friction point. This tool automates exactly that: the agent reads the task description, reasons about an implementation plan, codes it, and opens a PR. You only review the output.</p>
+  <!-- ═══════════════════ HERO ═══════════════════ -->
+  <div class="hero">
+    <div class="hero-tag">Project Brief · Cursor SDK</div>
+    <h1>Autonomous <span>Agent</span><br />Kanban Dashboard</h1>
+    <p class="hero-sub">A cloud-hosted dashboard to launch, monitor and steer Cursor SDK agents across any GitHub repo —
+      from plan to pull request, fully in the browser.</p>
+    <div class="badge-row">
+      <span class="badge teal">Cloud-native</span>
+      <span class="badge blue">Cursor SDK</span>
+      <span class="badge rose">GitHub Integration</span>
+      <span class="badge amber">Multi-model review</span>
+      <span class="badge blue">TypeScript</span>
     </div>
   </div>
 
-  <!-- ═══════════════════ 2. FLOW ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">02</span>
-      <h2 class="section-title">Full flow</h2>
-    </div>
-    <div class="flow">
-      <div class="flow-step">
-        <div class="flow-left"><div class="flow-dot">1</div><div class="flow-line"></div></div>
-        <div class="flow-body">
-          <h4>You describe a task and pick a repo</h4>
-          <p>Open the dashboard, type a task description (or paste a GitHub issue URL), and select the target repo from a searchable dropdown. The list is fetched live from the GitHub API — any repo you have access to appears there. Hit Run. The card appears in the Pending column.</p>
-        </div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-left"><div class="flow-dot">2</div><div class="flow-line"></div></div>
-        <div class="flow-body">
-          <h4>Railway server receives the request</h4>
-          <p>The backend spins up a new job, calls the Cursor SDK, and streams real-time events back to the frontend via Server-Sent Events (SSE).</p>
-        </div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-left"><div class="flow-dot">3</div><div class="flow-line"></div></div>
-        <div class="flow-body">
-          <h4>Agent runs inside an E2B sandbox</h4>
-          <p>The Cursor SDK launches the agent in a fresh cloud container. It clones your GitHub repo, writes the spec, plans the implementation, and starts coding.</p>
-        </div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-left"><div class="flow-dot">4</div><div class="flow-line"></div></div>
-        <div class="flow-body">
-          <h4>Dashboard shows live progress</h4>
-          <p>You see the agent's thoughts, diffs, and file changes streaming in real time. The card moves from Pending → Running → Done automatically.</p>
-        </div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-left"><div class="flow-dot">5</div><div class="flow-line"></div></div>
-        <div class="flow-body">
-          <h4>GitHub PR is opened automatically</h4>
-          <p>Once the agent finishes, the backend uses the GitHub API to push the branch and open a PR. You receive the link in the dashboard card. Review and merge.</p>
-        </div>
-      </div>
-    </div>
-  </div>
+  <div class="content">
 
-  <!-- ═══════════════════ 3. WORKFLOW EDITOR ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">03</span>
-      <h2 class="section-title">Visual workflow editor</h2>
-    </div>
-    <div class="card">
-      <div class="card-title">How it works</div>
-      <p>A node-based canvas (powered by <strong>React Flow</strong>) where you build the pipeline the agent will follow. Each node is a step; edges define the execution order. You can save a <strong>global default workflow</strong> and optionally override it per task when creating a new card.</p>
-    </div>
-
-    <!-- Built-in nodes -->
-    <div style="margin-top: 20px; margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Built-in node types</div>
-    <div class="stack-grid">
-      <div class="stack-card accent-blue">
-        <div class="stack-layer">Always present</div>
-        <div class="stack-name">📋 Spec</div>
-        <div class="stack-desc">Agent reads the task and produces a structured implementation plan. Cannot be removed.</div>
+    <!-- ═══════════════════ 1. WHAT ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">01</span>
+        <h2 class="section-title">What you're building</h2>
       </div>
-      <div class="stack-card accent-blue">
-        <div class="stack-layer">Always present</div>
-        <div class="stack-name">⚙️ Implement</div>
-        <div class="stack-desc">Agent writes the code based on the spec. Cannot be removed.</div>
-      </div>
-      <div class="stack-card accent-teal">
-        <div class="stack-layer">Optional</div>
-        <div class="stack-name">🔍 Review</div>
-        <div class="stack-desc">A second agent pass that critiques the output and suggests improvements before committing.</div>
-      </div>
-      <div class="stack-card accent-teal">
-        <div class="stack-layer">Optional</div>
-        <div class="stack-name">🧪 Tests</div>
-        <div class="stack-desc">Agent generates unit tests for the code it just wrote and runs them in the sandbox.</div>
-      </div>
-      <div class="stack-card accent-teal">
-        <div class="stack-layer">Optional</div>
-        <div class="stack-name">📄 Docs</div>
-        <div class="stack-desc">Agent writes or updates TSDoc / README based on the implemented changes.</div>
-      </div>
-      <div class="stack-card accent-amber">
-        <div class="stack-layer">Control flow</div>
-        <div class="stack-name">⏸️ Human gate</div>
-        <div class="stack-desc">Pauses execution and waits for your approval in the dashboard before continuing to the next node.</div>
-      </div>
-      <div class="stack-card accent-amber">
-        <div class="stack-layer">Control flow</div>
-        <div class="stack-name">🔀 Condition</div>
-        <div class="stack-desc">Branches the pipeline based on a condition — e.g. "only run Tests if files changed include *.test.*".</div>
-      </div>
-      <div class="stack-card accent-rose">
-        <div class="stack-layer">Custom</div>
-        <div class="stack-name">✏️ Custom prompt</div>
-        <div class="stack-desc">You write the prompt. The agent executes it as a step. Fully open-ended.</div>
-      </div>
-    </div>
-
-    <!-- Global vs per-task -->
-    <div style="margin-top: 24px;">
       <div class="card">
-        <div class="card-title">Global default vs. per-task override</div>
-        <p>A <strong>Settings page</strong> holds the default workflow — the canvas you configure once and that applies to every new task. When creating a task, a toggle reveals a <strong>"Customize workflow"</strong> panel that clones the global graph and lets you tweak it for that specific job only. The per-task override is saved alongside the job in state.</p>
+        <div class="card-title">Core idea</div>
+        <p>A web dashboard where you describe a coding task, pick a GitHub repo, and watch an autonomous Cursor SDK
+          agent take it from <strong>plan → implementation → pull request</strong> — all in the cloud. Each task becomes
+          a card on a Kanban board that streams the agent's progress in real time.</p>
       </div>
-    </div>
-
-    <!-- How workflow drives the agent -->
-    <div style="margin-top: 16px;">
       <div class="card">
-        <div class="card-title">How the workflow drives the agent</div>
-        <p>The frontend serializes the node graph as a <strong>JSON pipeline definition</strong> (typed as <code>PipelineDef</code> in <code>types.ts</code>, shared between frontend and backend) and sends it with the job payload. The backend walks the graph in topological order, calling <code>agent.run()</code> once per node with the node's prompt and context. Each node receives the output of the previous one, so the Implement node always has the Spec's output available.</p>
+        <div class="card-title">Humans stay in the loop</div>
+        <p>Every task can pause for a <strong>human gate</strong> before the agent writes code — you review the plan,
+          approve or refine, and only then let it implement. Once the PR is open, a <strong>second model</strong>
+          (Claude, GPT, or any other) can review the diff and surface issues you might miss.</p>
       </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════ 4. STACK ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">04</span>
-      <h2 class="section-title">Tech stack</h2>
-    </div>
-    <div class="stack-grid">
-      <div class="stack-card accent-blue">
-        <div class="stack-layer">Frontend</div>
-        <div class="stack-name">Vercel + React + TS</div>
-        <div class="stack-desc">Kanban UI, real-time SSE consumer, diff viewer. Vite + React + TypeScript template. Free tier is more than enough.</div>
-      </div>
-      <div class="stack-card accent-blue">
-        <div class="stack-layer">Workflow editor</div>
-        <div class="stack-name">React Flow</div>
-        <div class="stack-desc">Node-based canvas library. Handles drag, connect, delete. Serializes to JSON out of the box.</div>
-      </div>
-      <div class="stack-card accent-teal">
-        <div class="stack-layer">Backend</div>
-        <div class="stack-name">Railway + Node + TS</div>
-        <div class="stack-desc">Express server (TypeScript, ts-node/tsx) that orchestrates agents, manages job state, streams events to the UI.</div>
-      </div>
-      <div class="stack-card accent-amber">
-        <div class="stack-layer">Agent runtime</div>
-        <div class="stack-name">E2B Sandboxes</div>
-        <div class="stack-desc">Cloud containers where each agent runs. Cursor SDK has native E2B integration. Pay per second.</div>
-      </div>
-      <div class="stack-card accent-rose">
-        <div class="stack-layer">Code + PRs</div>
-        <div class="stack-name">GitHub API</div>
-        <div class="stack-desc">Agent clones your repo, pushes the branch, opens the PR. You only merge.</div>
-      </div>
-      <div class="stack-card accent-blue">
-        <div class="stack-layer">Agent intelligence</div>
-        <div class="stack-name">Cursor SDK</div>
-        <div class="stack-desc">The core SDK that drives the agent. Handles spec generation, planning, coding, and tool calls.</div>
-      </div>
-      <div class="stack-card">
-        <div class="stack-layer">State (optional)</div>
-        <div class="stack-name">Upstash Redis</div>
-        <div class="stack-desc">Persists job history + saved workflow templates across restarts. Can be added in phase 2.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════ 5. STRUCTURE ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">05</span>
-      <h2 class="section-title">Project structure — Domain-Driven Design</h2>
-    </div>
-
-    <div class="card">
-      <div class="card-title">DDD layered architecture (Evans)</div>
-      <p>Both packages follow Eric Evans' four-layer DDD architecture. Each layer depends only on those below it; the <strong>domain</strong> is the heart of the system and depends on nothing. Inside the domain, we use DDD <strong>tactical patterns</strong>: aggregates, entities, value objects, domain events, repositories, domain services. External systems (Cursor SDK, E2B, GitHub) are reached through an <strong>Anti-Corruption Layer</strong> in infrastructure that translates between the foreign model and our domain language.</p>
-    </div>
-
-    <div class="stack-grid" style="margin-top: 14px;">
-      <div class="stack-card accent-rose">
-        <div class="stack-layer">Layer 1 — top</div>
-        <div class="stack-name">User Interface</div>
-        <div class="stack-desc">Presents information to the user and interprets user commands. HTTP controllers on the backend, React components on the frontend. Thin: validates input, calls an application service, renders the result.</div>
-      </div>
-      <div class="stack-card accent-teal">
-        <div class="stack-layer">Layer 2</div>
-        <div class="stack-name">Application</div>
-        <div class="stack-desc"><strong>Application services</strong> — thin coordinators that drive use cases (<code>CreateJob</code>, <code>RunJob</code>, <code>ApproveHumanGate</code>). They orchestrate aggregates and domain services, manage transactions, and publish domain events. They contain no business rules.</div>
-      </div>
-      <div class="stack-card accent-blue">
-        <div class="stack-layer">Layer 3 — heart</div>
-        <div class="stack-name">Domain</div>
-        <div class="stack-desc">The model. <strong>Aggregates</strong> (<code>Job</code>), <strong>entities</strong> (<code>Pipeline</code>, <code>PipelineNode</code>), <strong>value objects</strong> (<code>JobId</code>, <code>JobStatus</code>, <code>NodeType</code>, <code>RepositoryUrl</code>), <strong>domain events</strong>, <strong>domain services</strong> (<code>PipelineExecutor</code>), and <strong>repository interfaces</strong>. Zero framework or SDK imports.</div>
-      </div>
-      <div class="stack-card accent-amber">
-        <div class="stack-layer">Layer 4 — bottom</div>
-        <div class="stack-name">Infrastructure</div>
-        <div class="stack-desc">Technical capabilities. <strong>Repository implementations</strong>, <strong>anti-corruption layer</strong> wrappers around Cursor SDK, E2B, and Octokit, event publishing (SSE), and persistence. Translates between external models and the domain.</div>
+      <div class="card">
+        <div class="card-title">One dashboard, every repo</div>
+        <p>Pick any repo you have access to from a live GitHub search. No deploy-time configuration, no per-repo setup.
+          The selected repo travels with the job — switching projects is just picking a different option from the
+          dropdown.</p>
       </div>
     </div>
 
-    <div class="card" style="margin-top: 14px;">
-      <div class="card-title">DDD tactical patterns we use</div>
-      <p>
-        <strong>Aggregate (<code>Job</code>)</strong> — consistency boundary; the only entry point for mutating the pipeline, the status, or recording domain events. External code never reaches inside.<br/>
-        <strong>Value Objects</strong> — <code>JobId</code>, <code>JobStatus</code>, <code>NodeType</code>, <code>RepositoryUrl</code>, <code>Branch</code>, <code>PullRequest</code>. Immutable, compared by value, validated in their constructors.<br/>
-        <strong>Domain Events</strong> — <code>JobCreated</code>, <code>NodeCompleted</code>, <code>HumanApprovalRequested</code>, <code>JobCompleted</code>. Raised by aggregates, dispatched after the application service commits.<br/>
-        <strong>Repository</strong> — <code>JobRepository</code> interface lives in <code>domain/job/</code>; implementation lives in <code>infrastructure/persistence/</code>. Collection-oriented API (<code>findById</code>, <code>save</code>), never leaks SQL/Redis details.<br/>
-        <strong>Domain Service</strong> — <code>PipelineExecutor</code> coordinates work that doesn't naturally belong on a single aggregate (walking the pipeline graph, choosing node executors).<br/>
-        <strong>Anti-Corruption Layer</strong> — <code>infrastructure/acl/</code> wraps Cursor SDK / E2B / GitHub responses and converts them into our domain types so external model changes don't ripple inward.<br/>
-        <strong>Ubiquitous Language</strong> — every name in code matches a term in the brief: Job, Pipeline, Node, Spec, Implement, Review, Human Gate, Pull Request. No translation between code and conversation.
-      </p>
+    <!-- ═══════════════════ 2. FLOW ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">02</span>
+        <h2 class="section-title">Full flow</h2>
+      </div>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-dot">1</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h4>You describe a task and pick a repo</h4>
+            <p>Open the dashboard, type a task description (or paste a GitHub issue URL), and pick the target repo from
+              a searchable dropdown. The list is fetched live from the GitHub API — any repo you have access to appears
+              there. Toggle the human gate and reviewer options, hit Run. The card appears in the Pending column.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-dot">2</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h4>Backend kicks off a cloud agent</h4>
+            <p>The backend creates a new Cursor cloud agent, hands it the repo and task, and streams real-time events
+              (token deltas, status changes, PR links) back to the frontend via Server-Sent Events (SSE).</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-dot">3</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h4>Agent produces a plan</h4>
+            <p>Cursor's cloud runtime clones the repo into a managed sandbox and the agent drafts an implementation
+              plan. Tokens stream into the card as it thinks. No code is written yet.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-dot">4</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h4>Optional: you approve the plan</h4>
+            <p>If the human gate is enabled, the card moves to <strong>Waiting Approval</strong>. You read the plan,
+              click <strong>Approve</strong> (or leave a note and re-run), and the agent unpauses. If the gate is off,
+              the agent continues straight to implementation.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-dot">5</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h4>Agent implements and opens the PR</h4>
+            <p>The same Cursor agent — same sandbox, same conversation history — executes the approved plan, pushes a
+              branch, and opens a pull request. The Cursor cloud runtime handles the branch/commit/PR mechanics; the
+              dashboard just records the result and shows the live diff.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left">
+            <div class="flow-dot">6</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <h4>Optional: independent code review</h4>
+            <p>If the reviewer is enabled, the dashboard fetches the PR diff and sends it to a second model (Claude Opus
+              / Sonnet / Haiku, or any model you wire up) along with the original task and the approved plan. The review
+              markdown lands on the card. You merge when you're satisfied.</p>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="card" style="margin-top: 14px;">
-      <div class="card-title">The dependency rule — read once, apply everywhere</div>
-      <p>
-        <strong>The domain imports only from <code>domain/</code>.</strong> Nothing else. No <code>express</code>, no <code>@cursor/sdk</code>, no <code>e2b</code>, no <code>octokit</code>, no <code>react</code>, no <code>process.env</code>, no <code>fetch</code>. Aggregates, value objects, domain events, repository <em>interfaces</em>, and domain services all live inside the domain and reference one another freely — that internal cohesion <em>is</em> the model.<br/><br/>
-        <strong>Every other layer imports the domain</strong>, never the other way around. Application services call domain services and aggregates. Infrastructure implements domain repository interfaces and translates external SDKs into domain types (Anti-Corruption Layer). UI calls application services.<br/><br/>
-        <strong>The classic confusion: repositories.</strong> The <code>JobRepository</code> <em>interface</em> lives in <code>domain/job/</code> because the domain owns the contract for how the model is loaded and saved. The <em>implementation</em> (<code>InMemoryJobRepository</code>, later a Redis one) lives in <code>infrastructure/persistence/</code>. The domain never sees the implementation — the composition root in <code>main.ts</code> wires them.<br/><br/>
-        Enforced by <code>eslint-plugin-boundaries</code> at lint time: any import from <code>domain/</code> into anything outside <code>domain/</code> is a build error.
-      </p>
+    <!-- ═══════════════════ 3. WORKFLOW EDITOR ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">03</span>
+        <h2 class="section-title">Visual workflow editor</h2>
+      </div>
+      <div class="card">
+        <div class="card-title">How it works</div>
+        <p>A node-based canvas (powered by <strong>React Flow</strong>) where you build the pipeline the agent will
+          follow. Each node is a step; edges define the execution order. You can save a <strong>global default
+            workflow</strong> and optionally override it per task when creating a new card.</p>
+      </div>
+
+      <!-- Built-in nodes -->
+      <div
+        style="margin-top: 20px; margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        Built-in node types</div>
+      <div class="stack-grid">
+        <div class="stack-card accent-blue">
+          <div class="stack-layer">Always present</div>
+          <div class="stack-name">📋 Plan</div>
+          <div class="stack-desc">Agent reads the task and produces a structured implementation plan. Cannot be removed.
+          </div>
+        </div>
+        <div class="stack-card accent-blue">
+          <div class="stack-layer">Always present</div>
+          <div class="stack-name">⚙️ Implement</div>
+          <div class="stack-desc">Agent writes the code based on the plan, pushes a branch, and opens a PR. Cannot be
+            removed.</div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Optional</div>
+          <div class="stack-name">🔍 Review</div>
+          <div class="stack-desc">A second model (Claude / GPT / configurable) critiques the PR diff and surfaces
+            issues. Runs after the PR is open.</div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Optional</div>
+          <div class="stack-name">🧪 Tests</div>
+          <div class="stack-desc">Agent generates unit tests for the code it just wrote and runs them in the sandbox.
+          </div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Optional</div>
+          <div class="stack-name">📄 Docs</div>
+          <div class="stack-desc">Agent writes or updates TSDoc / README based on the implemented changes.</div>
+        </div>
+        <div class="stack-card accent-amber">
+          <div class="stack-layer">Control flow</div>
+          <div class="stack-name">⏸️ Human gate</div>
+          <div class="stack-desc">Pauses execution and waits for your approval in the dashboard before continuing. Most
+            commonly placed after Plan.</div>
+        </div>
+        <div class="stack-card accent-amber">
+          <div class="stack-layer">Control flow</div>
+          <div class="stack-name">🔀 Condition</div>
+          <div class="stack-desc">Branches the pipeline based on a condition — e.g. "only run Tests if files changed
+            include *.test.*".</div>
+        </div>
+        <div class="stack-card accent-rose">
+          <div class="stack-layer">Custom</div>
+          <div class="stack-name">✏️ Custom prompt</div>
+          <div class="stack-desc">You write the prompt. The agent executes it as a step. Fully open-ended.</div>
+        </div>
+      </div>
+
+      <!-- Global vs per-task -->
+      <div style="margin-top: 24px;">
+        <div class="card">
+          <div class="card-title">Global default vs. per-task override</div>
+          <p>A <strong>Settings page</strong> holds the default workflow — the canvas you configure once and that
+            applies to every new task. When creating a task, a toggle reveals a <strong>"Customize workflow"</strong>
+            panel that clones the global graph and lets you tweak it for that specific job only. The per-task override
+            is saved alongside the job in state.</p>
+        </div>
+      </div>
+
+      <!-- How workflow drives the agent -->
+      <div style="margin-top: 16px;">
+        <div class="card">
+          <div class="card-title">How the workflow drives the agent</div>
+          <p>The frontend serializes the node graph as a JSON pipeline definition and sends it with the job payload. The
+            backend walks the graph in topological order, calling the right runner for each node — Cursor agent for
+            code-generating steps, an external model API for Review, a deferred promise for Human Gate. Each node
+            receives the output of the previous one, so Implement always sees the approved Plan.</p>
+        </div>
+      </div>
     </div>
 
-    <div class="card" style="margin-top: 14px;">
-      <div class="card-title">SOLID &amp; Clean Code rules applied inside the layers</div>
-      <p>
-        Each class has one reason to change (S). New node behaviour is added via new node-executor classes registered in the domain service, never by editing the executor (O). Repository implementations are substitutable for the domain interface — tests use <code>InMemoryJobRepository</code> (L). Repository interfaces are split into role-specific reads/writes when callers don't need both (I). Application services depend on domain interfaces, never on Octokit/E2B/Express directly; wiring happens once in <code>main.ts</code> (D).<br/><br/>
-        Functions ≤ 20 lines, single purpose. Intention-revealing names. No <code>any</code>, no magic strings. Fallible operations return a <code>Result&lt;T, E&gt;</code> from <code>shared/</code>. Comments explain <em>why</em>, never <em>what</em>. <code>strict: true</code>, <code>noUncheckedIndexedAccess: true</code>, <code>exactOptionalPropertyTypes: true</code>. ESLint with <code>eslint-plugin-boundaries</code> enforces the four-layer dependency direction at lint time.
-      </p>
+    <!-- ═══════════════════ 4. STACK ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">04</span>
+        <h2 class="section-title">Tech stack</h2>
+      </div>
+      <div class="stack-grid">
+        <div class="stack-card accent-blue">
+          <div class="stack-layer">Frontend</div>
+          <div class="stack-name">Vercel + React + TS</div>
+          <div class="stack-desc">Kanban UI, real-time SSE consumer, diff viewer. Vite + React + TypeScript template.
+            Free tier is more than enough.</div>
+        </div>
+        <div class="stack-card accent-blue">
+          <div class="stack-layer">Workflow editor</div>
+          <div class="stack-name">React Flow</div>
+          <div class="stack-desc">Node-based canvas library. Handles drag, connect, delete. Serializes to JSON out of
+            the box.</div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Backend</div>
+          <div class="stack-name">Railway + Node + TS</div>
+          <div class="stack-desc">Express server (TypeScript, tsx) that orchestrates agents, manages job state, streams
+            events to the UI.</div>
+        </div>
+        <div class="stack-card accent-blue">
+          <div class="stack-layer">Agent runtime</div>
+          <div class="stack-name">Cursor Cloud SDK</div>
+          <div class="stack-desc">Cursor's hosted runtime — managed sandbox, repo clone, branch and PR creation all
+            built in. The dashboard never has to provision containers.</div>
+        </div>
+        <div class="stack-card accent-amber">
+          <div class="stack-layer">Reviewer model</div>
+          <div class="stack-name">Anthropic / OpenAI APIs</div>
+          <div class="stack-desc">Independent code review by a different model than the one that wrote the code.
+            Pluggable — pick Claude Opus / Sonnet / Haiku per task, or wire up other providers.</div>
+        </div>
+        <div class="stack-card accent-rose">
+          <div class="stack-layer">Source of truth</div>
+          <div class="stack-name">GitHub API</div>
+          <div class="stack-desc">Live repo search for the task form, PR diff fetching for the reviewer step. Cursor
+            handles the actual push and PR open.</div>
+        </div>
+        <div class="stack-card">
+          <div class="stack-layer">State (later phase)</div>
+          <div class="stack-name">Postgres / Upstash Redis</div>
+          <div class="stack-desc">Persists job history and saved workflow templates across restarts. v1 is in-memory;
+            persistence comes with multi-user support.</div>
+        </div>
+      </div>
     </div>
 
-    <div style="margin-top: 20px; margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Backend — DDD layered structure</div>
-    <div class="tree">
-<span class="dir">backend/</span>   <span class="cm"># Railway deploy — Node + Express + TS</span><br/>
-├── <span class="dir">src/</span><br/>
-│   ├── <span class="dir">domain/</span>                          <span class="cm"># the model — no framework imports, no I/O</span><br/>
-│   │   ├── <span class="dir">job/</span>                          <span class="cm"># Job aggregate</span><br/>
-│   │   │   ├── <span class="file">Job.ts</span>                  <span class="cm"># aggregate root — only entry to mutate state</span><br/>
-│   │   │   ├── <span class="file">JobId.ts</span>                <span class="cm"># value object</span><br/>
-│   │   │   ├── <span class="file">JobStatus.ts</span>            <span class="cm"># value object</span><br/>
-│   │   │   ├── <span class="file">JobRepository.ts</span>        <span class="cm"># repository interface (DDD pattern)</span><br/>
-│   │   │   ├── <span class="file">JobFactory.ts</span>           <span class="cm"># factory for complex creation</span><br/>
-│   │   │   └── <span class="dir">events/</span>                   <span class="cm"># domain events</span><br/>
-│   │   │       ├── <span class="file">JobCreated.ts</span><br/>
-│   │   │       ├── <span class="file">NodeCompleted.ts</span><br/>
-│   │   │       ├── <span class="file">HumanApprovalRequested.ts</span><br/>
-│   │   │       └── <span class="file">JobCompleted.ts</span><br/>
-│   │   ├── <span class="dir">pipeline/</span>                     <span class="cm"># Pipeline — entity within Job aggregate</span><br/>
-│   │   │   ├── <span class="file">Pipeline.ts</span>             <span class="cm"># enforces invariants (no cycles, locked nodes)</span><br/>
-│   │   │   ├── <span class="file">PipelineNode.ts</span>         <span class="cm"># entity</span><br/>
-│   │   │   ├── <span class="file">NodeType.ts</span>             <span class="cm"># value object (union)</span><br/>
-│   │   │   └── <span class="file">ExecutionPlan.ts</span>        <span class="cm"># value object — topological order</span><br/>
-│   │   ├── <span class="dir">source/</span>                       <span class="cm"># source-code concepts</span><br/>
-│   │   │   ├── <span class="file">RepositoryUrl.ts</span>        <span class="cm"># value object — owner/repo</span><br/>
-│   │   │   ├── <span class="file">Branch.ts</span>               <span class="cm"># value object</span><br/>
-│   │   │   └── <span class="file">PullRequest.ts</span>          <span class="cm"># value object</span><br/>
-│   │   ├── <span class="dir">services/</span>                     <span class="cm"># domain services — cross-aggregate logic</span><br/>
-│   │   │   ├── <span class="file">PipelineExecutor.ts</span>     <span class="cm"># walks the plan, delegates to NodeExecutor</span><br/>
-│   │   │   └── <span class="file">NodeExecutor.ts</span>         <span class="cm"># interface — one impl per NodeType</span><br/>
-│   │   └── <span class="dir">shared/</span>                       <span class="cm"># shared kernel</span><br/>
-│   │       ├── <span class="file">AggregateRoot.ts</span><br/>
-│   │       ├── <span class="file">Entity.ts</span><br/>
-│   │       ├── <span class="file">ValueObject.ts</span><br/>
-│   │       └── <span class="file">DomainEvent.ts</span><br/>
-│   │<br/>
-│   ├── <span class="dir">application/</span>                     <span class="cm"># application services — thin use-case orchestration</span><br/>
-│   │   ├── <span class="file">CreateJobService.ts</span><br/>
-│   │   ├── <span class="file">RunJobService.ts</span><br/>
-│   │   ├── <span class="file">ApproveHumanGateService.ts</span><br/>
-│   │   ├── <span class="file">ListRepositoriesService.ts</span><br/>
-│   │   └── <span class="dir">dto/</span>                          <span class="cm"># wire format ↔ domain</span><br/>
-│   │       ├── <span class="file">JobDto.ts</span><br/>
-│   │       └── <span class="file">PipelineDto.ts</span><br/>
-│   │<br/>
-│   ├── <span class="dir">infrastructure/</span>                  <span class="cm"># technical capabilities</span><br/>
-│   │   ├── <span class="dir">persistence/</span><br/>
-│   │   │   └── <span class="file">InMemoryJobRepository.ts</span> <span class="cm"># implements JobRepository — swap for Redis</span><br/>
-│   │   ├── <span class="dir">acl/</span>                          <span class="cm"># Anti-Corruption Layer</span><br/>
-│   │   │   ├── <span class="file">CursorAgentService.ts</span>   <span class="cm"># wraps @cursor/sdk → domain types</span><br/>
-│   │   │   ├── <span class="file">E2BSandboxService.ts</span>    <span class="cm"># wraps e2b → domain types</span><br/>
-│   │   │   └── <span class="file">GitHubSourceService.ts</span>  <span class="cm"># wraps octokit → domain types</span><br/>
-│   │   ├── <span class="dir">executors/</span>                   <span class="cm"># NodeExecutor implementations</span><br/>
-│   │   │   ├── <span class="file">SpecExecutor.ts</span><br/>
-│   │   │   ├── <span class="file">ImplementExecutor.ts</span><br/>
-│   │   │   ├── <span class="file">ReviewExecutor.ts</span><br/>
-│   │   │   ├── <span class="file">TestsExecutor.ts</span><br/>
-│   │   │   ├── <span class="file">DocsExecutor.ts</span><br/>
-│   │   │   ├── <span class="file">HumanGateExecutor.ts</span><br/>
-│   │   │   ├── <span class="file">ConditionExecutor.ts</span><br/>
-│   │   │   └── <span class="file">CustomPromptExecutor.ts</span><br/>
-│   │   └── <span class="dir">events/</span><br/>
-│   │       └── <span class="file">SSEEventPublisher.ts</span>    <span class="cm"># dispatches domain events over SSE</span><br/>
-│   │<br/>
-│   ├── <span class="dir">ui/</span>                              <span class="cm"># User Interface layer</span><br/>
-│   │   └── <span class="dir">http/</span><br/>
-│   │       ├── <span class="file">server.ts</span>               <span class="cm"># Express app factory</span><br/>
-│   │       ├── <span class="dir">controllers/</span>              <span class="cm"># validate, call app service, serialize</span><br/>
-│   │       │   ├── <span class="file">JobsController.ts</span><br/>
-│   │       │   └── <span class="file">GitHubController.ts</span><br/>
-│   │       └── <span class="dir">routes/</span><br/>
-│   │           ├── <span class="file">jobsRouter.ts</span><br/>
-│   │           ├── <span class="file">githubRouter.ts</span><br/>
-│   │           └── <span class="file">streamRouter.ts</span><br/>
-│   │<br/>
-│   ├── <span class="dir">shared/</span>                          <span class="cm"># cross-cutting, framework-free</span><br/>
-│   │   ├── <span class="file">Result.ts</span>                   <span class="cm"># Result&lt;T, E&gt;</span><br/>
-│   │   └── <span class="file">errors.ts</span>                   <span class="cm"># DomainError, InvariantViolation…</span><br/>
-│   │<br/>
-│   ├── <span class="dir">config/</span><br/>
-│   │   └── <span class="file">env.ts</span>                      <span class="cm"># zod-validated — only file that reads process.env</span><br/>
-│   │<br/>
-│   └── <span class="file">main.ts</span>                          <span class="cm"># startup — wires repositories, ACL, app services</span><br/>
-│<br/>
-├── <span class="dir">tests/</span>                              <span class="cm"># mirrors src/ — domain tests have no I/O</span><br/>
-├── <span class="file">tsconfig.json</span><br/>
-├── <span class="file">.eslintrc.cjs</span>                       <span class="cm"># eslint-plugin-boundaries enforces UI→App→Domain→Infra</span><br/>
-└── <span class="file">package.json</span>
+    <!-- ═══════════════════ 5. STRUCTURE ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">05</span>
+        <h2 class="section-title">Project structure</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Four layers, both packages</div>
+        <p>Frontend and backend share the same four-layer split: <strong>UI → Application → Model →
+            Infrastructure</strong>. Each layer depends only on the ones beneath it. The <strong>model</strong> sits at
+          the heart and has zero framework or SDK imports — it's plain TypeScript describing what a Job, Pipeline, and
+          PullRequest are. External systems (Cursor SDK, GitHub, the reviewer API) are reached through thin wrappers in
+          infrastructure that translate the SDK's vocabulary into ours.</p>
+      </div>
+
+      <div class="stack-grid" style="margin-top: 14px;">
+        <div class="stack-card accent-rose">
+          <div class="stack-layer">Layer 1 — top</div>
+          <div class="stack-name">UI</div>
+          <div class="stack-desc">Express controllers (backend) and React components (frontend). Validates input, calls
+            an application service, renders the result. No business rules.</div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Layer 2</div>
+          <div class="stack-name">Application</div>
+          <div class="stack-desc">Thin coordinators that drive use cases — <code>CreateJob</code>, <code>RunJob</code>,
+            <code>ApproveHumanGate</code>, <code>ListRepositories</code>. They load model objects, run them, persist,
+            publish events. No business rules.</div>
+        </div>
+        <div class="stack-card accent-blue">
+          <div class="stack-layer">Layer 3 — core</div>
+          <div class="stack-name">Model</div>
+          <div class="stack-desc">The shape of a Job, Pipeline, Plan, PullRequest, Review. State transitions,
+            invariants, and events all live here. No framework imports, no I/O, no <code>process.env</code>.</div>
+        </div>
+        <div class="stack-card accent-amber">
+          <div class="stack-layer">Layer 4 — bottom</div>
+          <div class="stack-name">Infrastructure</div>
+          <div class="stack-desc">SDK wrappers (Cursor, Anthropic, Octokit), persistence, event publishing over SSE. The
+            only layer that talks to the outside world.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-title">The dependency rule</div>
+        <p>
+          <strong>The model imports only from itself.</strong> No <code>express</code>, no <code>@cursor/sdk</code>, no
+          <code>octokit</code>, no <code>react</code>, no <code>process.env</code>, no <code>fetch</code>. Every other
+          layer imports the model, never the other way around. Infrastructure implements the storage and SDK contracts
+          that the model declares; UI calls application services; application services use the model.<br /><br />
+          The <strong>storage contract</strong> (<code>JobRepository</code>) lives next to the model — it owns the shape
+          of "how a Job is loaded and saved." The actual implementation (<code>InMemoryJobRepository</code> for v1,
+          Postgres later) lives in infrastructure. The model never sees the implementation; startup code in
+          <code>main.ts</code> wires them together.<br /><br />
+          Enforced by <code>eslint-plugin-boundaries</code> at lint time: any import that crosses a layer the wrong way
+          is a build error.
+        </p>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-title">Code-quality rules</div>
+        <p>
+          One class per file, one responsibility. Adding a new node type means adding a new runner file — never editing
+          the pipeline walker. Storage and SDK interfaces are substitutable so tests use in-memory fakes. Application
+          services depend on interfaces, never on Cursor/Anthropic/Octokit directly; wiring happens once in
+          <code>main.ts</code>.<br /><br />
+          Functions ≤ 20 lines, single purpose. Intention-revealing names. No <code>any</code>, no <code>as</code>
+          casts, no magic strings — use string-literal unions and enums. Fallible operations return
+          <code>Result&lt;T, E&gt;</code> from <code>shared/</code>. Comments explain <em>why</em>, never <em>what</em>.
+          <code>strict: true</code>, <code>noUncheckedIndexedAccess: true</code>,
+          <code>exactOptionalPropertyTypes: true</code>.
+        </p>
+      </div>
+
+      <div
+        style="margin-top: 20px; margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        Backend — folder layout</div>
+      <div class="tree">
+        <span class="dir">backend/</span> <span class="cm"># Railway deploy — Node + Express + TS</span><br />
+        ├── <span class="dir">src/</span><br />
+        │ ├── <span class="dir">model/</span> <span class="cm"># the model — no framework imports, no I/O</span><br />
+        │ │ ├── <span class="dir">job/</span> <span class="cm"># Job + its events</span><br />
+        │ │ │ ├── <span class="file">Job.ts</span> <span class="cm"># single entry point for state changes</span><br />
+        │ │ │ ├── <span class="file">JobId.ts</span><br />
+        │ │ │ ├── <span class="file">JobStatus.ts</span> <span class="cm"># Pending | Running | WaitingApproval |
+          Reviewing | Done | Failed</span><br />
+        │ │ │ ├── <span class="file">JobRepository.ts</span> <span class="cm"># storage interface</span><br />
+        │ │ │ └── <span class="dir">events/</span><br />
+        │ │ │ ├── <span class="file">JobCreated.ts</span><br />
+        │ │ │ ├── <span class="file">PlanProduced.ts</span><br />
+        │ │ │ ├── <span class="file">HumanApprovalRequested.ts</span><br />
+        │ │ │ ├── <span class="file">PullRequestOpened.ts</span><br />
+        │ │ │ ├── <span class="file">ReviewCompleted.ts</span><br />
+        │ │ │ └── <span class="file">JobCompleted.ts</span><br />
+        │ │ ├── <span class="dir">pipeline/</span> <span class="cm"># the workflow graph</span><br />
+        │ │ │ ├── <span class="file">Pipeline.ts</span> <span class="cm"># rejects cycles, protects locked
+          nodes</span><br />
+        │ │ │ ├── <span class="file">PipelineNode.ts</span><br />
+        │ │ │ ├── <span class="file">NodeType.ts</span> <span class="cm"># 'plan' | 'implement' | 'review' |
+          …</span><br />
+        │ │ │ └── <span class="file">ExecutionPlan.ts</span> <span class="cm"># topological order</span><br />
+        │ │ ├── <span class="dir">source/</span> <span class="cm"># source-code concepts</span><br />
+        │ │ │ ├── <span class="file">RepositoryUrl.ts</span> <span class="cm"># owner/repo</span><br />
+        │ │ │ ├── <span class="file">Branch.ts</span><br />
+        │ │ │ └── <span class="file">PullRequest.ts</span><br />
+        │ │ ├── <span class="dir">plan/</span><br />
+        │ │ │ └── <span class="file">Plan.ts</span> <span class="cm"># markdown + producedAt</span><br />
+        │ │ ├── <span class="dir">review/</span><br />
+        │ │ │ └── <span class="file">Review.ts</span> <span class="cm"># markdown + model + completedAt</span><br />
+        │ │ ├── <span class="dir">runner/</span> <span class="cm"># pipeline-walking logic</span><br />
+        │ │ │ ├── <span class="file">PipelineRunner.ts</span> <span class="cm"># walks the plan, picks the right node
+          runner</span><br />
+        │ │ │ └── <span class="file">NodeRunner.ts</span> <span class="cm"># interface — one impl per
+          NodeType</span><br />
+        │ │ └── <span class="dir">shared/</span><br />
+        │ │ ├── <span class="file">Entity.ts</span><br />
+        │ │ ├── <span class="file">ValueObject.ts</span><br />
+        │ │ └── <span class="file">DomainEvent.ts</span><br />
+        │ │<br />
+        │ ├── <span class="dir">application/</span> <span class="cm"># one service per use case</span><br />
+        │ │ ├── <span class="file">CreateJobService.ts</span><br />
+        │ │ ├── <span class="file">RunJobService.ts</span><br />
+        │ │ ├── <span class="file">ApproveHumanGateService.ts</span><br />
+        │ │ ├── <span class="file">CancelJobService.ts</span><br />
+        │ │ ├── <span class="file">ListRepositoriesService.ts</span><br />
+        │ │ ├── <span class="file">GetJobService.ts</span><br />
+        │ │ ├── <span class="file">StreamJobEventsService.ts</span><br />
+        │ │ └── <span class="dir">dto/</span> <span class="cm"># wire format ↔ model</span><br />
+        │ │ ├── <span class="file">JobDto.ts</span><br />
+        │ │ ├── <span class="file">CreateJobDto.ts</span><br />
+        │ │ └── <span class="file">PipelineDto.ts</span><br />
+        │ │<br />
+        │ ├── <span class="dir">infrastructure/</span> <span class="cm"># SDK wrappers, persistence,
+          transport</span><br />
+        │ │ ├── <span class="dir">persistence/</span><br />
+        │ │ │ └── <span class="file">InMemoryJobRepository.ts</span> <span class="cm"># swap for Postgres
+          later</span><br />
+        │ │ ├── <span class="dir">sdk/</span> <span class="cm"># external SDK wrappers</span><br />
+        │ │ │ ├── <span class="file">CursorPlanService.ts</span> <span class="cm"># wraps @cursor/sdk →
+          Plan</span><br />
+        │ │ │ ├── <span class="file">CursorImplementService.ts</span> <span class="cm"># wraps @cursor/sdk →
+          PullRequest</span><br />
+        │ │ │ ├── <span class="file">AnthropicReviewService.ts</span> <span class="cm"># wraps @anthropic-ai/sdk →
+          Review</span><br />
+        │ │ │ └── <span class="file">GitHubRepositoryReader.ts</span> <span class="cm"># wraps octokit → repo list + PR
+          diffs</span><br />
+        │ │ ├── <span class="dir">runners/</span> <span class="cm"># NodeRunner implementations</span><br />
+        │ │ │ ├── <span class="file">PlanRunner.ts</span><br />
+        │ │ │ ├── <span class="file">ImplementRunner.ts</span><br />
+        │ │ │ ├── <span class="file">ReviewRunner.ts</span><br />
+        │ │ │ ├── <span class="file">TestsRunner.ts</span><br />
+        │ │ │ ├── <span class="file">DocsRunner.ts</span><br />
+        │ │ │ ├── <span class="file">HumanGateRunner.ts</span><br />
+        │ │ │ ├── <span class="file">ConditionRunner.ts</span><br />
+        │ │ │ └── <span class="file">CustomPromptRunner.ts</span><br />
+        │ │ └── <span class="dir">events/</span><br />
+        │ │ └── <span class="file">SseEventPublisher.ts</span> <span class="cm"># streams events to the UI</span><br />
+        │ │<br />
+        │ ├── <span class="dir">ui/</span> <span class="cm"># Express controllers</span><br />
+        │ │ └── <span class="dir">http/</span><br />
+        │ │ ├── <span class="file">server.ts</span><br />
+        │ │ ├── <span class="dir">middleware/</span><br />
+        │ │ │ └── <span class="file">sharedSecretAuth.ts</span><br />
+        │ │ ├── <span class="dir">controllers/</span><br />
+        │ │ │ ├── <span class="file">JobsController.ts</span><br />
+        │ │ │ └── <span class="file">GitHubController.ts</span><br />
+        │ │ └── <span class="dir">routes/</span><br />
+        │ │ ├── <span class="file">jobsRouter.ts</span><br />
+        │ │ ├── <span class="file">githubRouter.ts</span><br />
+        │ │ └── <span class="file">streamRouter.ts</span><br />
+        │ │<br />
+        │ ├── <span class="dir">shared/</span> <span class="cm"># cross-cutting, framework-free</span><br />
+        │ │ ├── <span class="file">Result.ts</span> <span class="cm"># Result&lt;T, E&gt;</span><br />
+        │ │ └── <span class="file">errors.ts</span><br />
+        │ │<br />
+        │ ├── <span class="dir">config/</span><br />
+        │ │ └── <span class="file">env.ts</span> <span class="cm"># zod-validated — only file that reads
+          process.env</span><br />
+        │ │<br />
+        │ └── <span class="file">main.ts</span> <span class="cm"># startup — wires storage, SDK wrappers,
+          services</span><br />
+        │<br />
+        ├── <span class="dir">tests/</span> <span class="cm"># mirrors src/ — model tests have no I/O</span><br />
+        ├── <span class="file">tsconfig.json</span><br />
+        ├── <span class="file">.eslintrc.cjs</span> <span class="cm"># eslint-plugin-boundaries enforces the
+          layering</span><br />
+        └── <span class="file">package.json</span>
+      </div>
+
+      <div
+        style="margin-top: 28px; margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        Frontend — same four layers</div>
+      <div class="tree">
+        <span class="dir">frontend/</span> <span class="cm"># Vercel deploy — Vite + React + TS</span><br />
+        ├── <span class="dir">src/</span><br />
+        │ ├── <span class="dir">model/</span> <span class="cm"># client-side model — no React, no fetch</span><br />
+        │ │ ├── <span class="dir">job/</span><br />
+        │ │ │ ├── <span class="file">Job.ts</span> <span class="cm"># read model — client observes server
+          state</span><br />
+        │ │ │ ├── <span class="file">JobId.ts</span><br />
+        │ │ │ └── <span class="file">JobStatus.ts</span><br />
+        │ │ ├── <span class="dir">pipeline/</span><br />
+        │ │ │ ├── <span class="file">Pipeline.ts</span> <span class="cm"># rejects cycles, protects locked
+          nodes</span><br />
+        │ │ │ ├── <span class="file">PipelineNode.ts</span><br />
+        │ │ │ └── <span class="file">NodeType.ts</span><br />
+        │ │ └── <span class="dir">shared/</span><br />
+        │ │ ├── <span class="file">Entity.ts</span><br />
+        │ │ └── <span class="file">ValueObject.ts</span><br />
+        │ │<br />
+        │ ├── <span class="dir">application/</span> <span class="cm"># one service per UI command</span><br />
+        │ │ ├── <span class="file">CreateJobService.ts</span><br />
+        │ │ ├── <span class="file">SubscribeToJobService.ts</span><br />
+        │ │ ├── <span class="file">ApproveJobService.ts</span><br />
+        │ │ ├── <span class="file">CancelJobService.ts</span><br />
+        │ │ ├── <span class="file">ListRepositoriesService.ts</span><br />
+        │ │ ├── <span class="file">ListJobsService.ts</span><br />
+        │ │ └── <span class="dir">dto/</span><br />
+        │ │ ├── <span class="file">JobDto.ts</span><br />
+        │ │ └── <span class="file">PipelineDto.ts</span><br />
+        │ │<br />
+        │ ├── <span class="dir">infrastructure/</span> <span class="cm"># fetch + EventSource wrappers</span><br />
+        │ │ ├── <span class="dir">api/</span><br />
+        │ │ │ ├── <span class="file">JobsApiClient.ts</span> <span class="cm"># wraps fetch for /jobs</span><br />
+        │ │ │ └── <span class="file">GitHubApiClient.ts</span> <span class="cm"># wraps fetch for
+          /github/repos</span><br />
+        │ │ └── <span class="dir">stream/</span><br />
+        │ │ └── <span class="file">SseJobEventStream.ts</span> <span class="cm"># EventSource → typed
+          events</span><br />
+        │ │<br />
+        │ ├── <span class="dir">ui/</span> <span class="cm"># React lives only here</span><br />
+        │ │ ├── <span class="dir">pages/</span><br />
+        │ │ │ ├── <span class="file">BoardPage.tsx</span><br />
+        │ │ │ ├── <span class="file">WorkflowEditorPage.tsx</span><br />
+        │ │ │ └── <span class="file">SettingsPage.tsx</span><br />
+        │ │ ├── <span class="dir">components/</span><br />
+        │ │ │ ├── <span class="dir">kanban/</span><br />
+        │ │ │ │ ├── <span class="file">KanbanBoard.tsx</span><br />
+        │ │ │ │ ├── <span class="file">KanbanColumn.tsx</span><br />
+        │ │ │ │ └── <span class="file">AgentCard.tsx</span><br />
+        │ │ │ ├── <span class="dir">forms/</span><br />
+        │ │ │ │ └── <span class="file">NewTaskForm.tsx</span><br />
+        │ │ │ └── <span class="dir">workflow/</span><br />
+        │ │ │ ├── <span class="file">WorkflowEditor.tsx</span><br />
+        │ │ │ ├── <span class="file">workflowToDto.ts</span> <span class="cm"># React Flow graph →
+          PipelineDto</span><br />
+        │ │ │ └── <span class="dir">nodes/</span><br />
+        │ │ │ ├── <span class="file">PlanNode.tsx</span><br />
+        │ │ │ ├── <span class="file">ImplementNode.tsx</span><br />
+        │ │ │ ├── <span class="file">ReviewNode.tsx</span><br />
+        │ │ │ ├── <span class="file">TestsNode.tsx</span><br />
+        │ │ │ ├── <span class="file">DocsNode.tsx</span><br />
+        │ │ │ ├── <span class="file">HumanGateNode.tsx</span><br />
+        │ │ │ ├── <span class="file">ConditionNode.tsx</span><br />
+        │ │ │ └── <span class="file">CustomPromptNode.tsx</span><br />
+        │ │ ├── <span class="dir">hooks/</span> <span class="cm"># thin — delegate to application services</span><br />
+        │ │ │ ├── <span class="file">useJobs.ts</span><br />
+        │ │ │ ├── <span class="file">useJobStream.ts</span><br />
+        │ │ │ └── <span class="file">useRepositories.ts</span><br />
+        │ │ └── <span class="dir">state/</span><br />
+        │ │ └── <span class="file">jobsStore.ts</span> <span class="cm"># client read model</span><br />
+        │ │<br />
+        │ ├── <span class="dir">shared/</span><br />
+        │ │ ├── <span class="file">Result.ts</span><br />
+        │ │ └── <span class="file">errors.ts</span><br />
+        │ │<br />
+        │ ├── <span class="dir">config/</span><br />
+        │ │ └── <span class="file">container.ts</span> <span class="cm"># instantiates infra + app services</span><br />
+        │ │<br />
+        │ ├── <span class="file">App.tsx</span> <span class="cm"># router only</span><br />
+        │ └── <span class="file">main.tsx</span> <span class="cm"># startup — calls container.ts</span><br />
+        │<br />
+        ├── <span class="dir">tests/</span><br />
+        ├── <span class="file">tsconfig.json</span><br />
+        ├── <span class="file">.eslintrc.cjs</span><br />
+        └── <span class="file">package.json</span>
+      </div>
     </div>
 
-    <div style="margin-top: 28px; margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Frontend — DDD applied to the client</div>
-    <div class="tree">
-<span class="dir">frontend/</span>  <span class="cm"># Vercel deploy — Vite + React + TS</span><br/>
-├── <span class="dir">src/</span><br/>
-│   ├── <span class="dir">domain/</span>                          <span class="cm"># client-side model — no React, no fetch</span><br/>
-│   │   ├── <span class="dir">job/</span><br/>
-│   │   │   ├── <span class="file">Job.ts</span>                  <span class="cm"># read model (client only observes)</span><br/>
-│   │   │   ├── <span class="file">JobId.ts</span><br/>
-│   │   │   └── <span class="file">JobStatus.ts</span><br/>
-│   │   ├── <span class="dir">pipeline/</span><br/>
-│   │   │   ├── <span class="file">Pipeline.ts</span>             <span class="cm"># enforces invariants — no cycles, locked nodes</span><br/>
-│   │   │   ├── <span class="file">PipelineNode.ts</span><br/>
-│   │   │   └── <span class="file">NodeType.ts</span><br/>
-│   │   └── <span class="dir">shared/</span><br/>
-│   │       ├── <span class="file">Entity.ts</span><br/>
-│   │       └── <span class="file">ValueObject.ts</span><br/>
-│   │<br/>
-│   ├── <span class="dir">application/</span>                     <span class="cm"># application services — orchestrate UI commands</span><br/>
-│   │   ├── <span class="file">CreateJobService.ts</span><br/>
-│   │   ├── <span class="file">SubscribeToJobService.ts</span><br/>
-│   │   ├── <span class="file">ApproveHumanGateService.ts</span><br/>
-│   │   ├── <span class="file">ListRepositoriesService.ts</span><br/>
-│   │   └── <span class="dir">dto/</span><br/>
-│   │       ├── <span class="file">JobDto.ts</span><br/>
-│   │       └── <span class="file">PipelineDto.ts</span><br/>
-│   │<br/>
-│   ├── <span class="dir">infrastructure/</span>                  <span class="cm"># technical capabilities — HTTP + EventSource live here</span><br/>
-│   │   ├── <span class="dir">api/</span><br/>
-│   │   │   ├── <span class="file">JobsApiClient.ts</span>        <span class="cm"># fetch wrapper for /jobs</span><br/>
-│   │   │   └── <span class="file">GitHubApiClient.ts</span>      <span class="cm"># fetch wrapper for /github/repos</span><br/>
-│   │   └── <span class="dir">stream/</span><br/>
-│   │       └── <span class="file">SSEJobEventStream.ts</span>    <span class="cm"># EventSource → domain events</span><br/>
-│   │<br/>
-│   ├── <span class="dir">ui/</span>                              <span class="cm"># User Interface — React lives ONLY here</span><br/>
-│   │   ├── <span class="dir">pages/</span><br/>
-│   │   │   ├── <span class="file">BoardPage.tsx</span><br/>
-│   │   │   ├── <span class="file">WorkflowEditorPage.tsx</span><br/>
-│   │   │   └── <span class="file">SettingsPage.tsx</span><br/>
-│   │   ├── <span class="dir">components/</span><br/>
-│   │   │   ├── <span class="dir">kanban/</span><br/>
-│   │   │   │   ├── <span class="file">KanbanBoard.tsx</span><br/>
-│   │   │   │   ├── <span class="file">KanbanColumn.tsx</span><br/>
-│   │   │   │   └── <span class="file">AgentCard.tsx</span><br/>
-│   │   │   ├── <span class="dir">forms/</span><br/>
-│   │   │   │   └── <span class="file">NewTaskForm.tsx</span><br/>
-│   │   │   └── <span class="dir">workflow/</span><br/>
-│   │   │       ├── <span class="file">WorkflowEditor.tsx</span><br/>
-│   │   │       ├── <span class="file">workflowToDto.ts</span>    <span class="cm"># React Flow graph → PipelineDto</span><br/>
-│   │   │       └── <span class="dir">nodes/</span><br/>
-│   │   │           ├── <span class="file">SpecNode.tsx</span><br/>
-│   │   │           ├── <span class="file">ImplementNode.tsx</span><br/>
-│   │   │           ├── <span class="file">ReviewNode.tsx</span><br/>
-│   │   │           ├── <span class="file">TestsNode.tsx</span><br/>
-│   │   │           ├── <span class="file">DocsNode.tsx</span><br/>
-│   │   │           ├── <span class="file">HumanGateNode.tsx</span><br/>
-│   │   │           ├── <span class="file">ConditionNode.tsx</span><br/>
-│   │   │           └── <span class="file">CustomPromptNode.tsx</span><br/>
-│   │   ├── <span class="dir">hooks/</span>                        <span class="cm"># thin — delegate to application services</span><br/>
-│   │   │   ├── <span class="file">useJobs.ts</span><br/>
-│   │   │   ├── <span class="file">useJobStream.ts</span><br/>
-│   │   │   └── <span class="file">useRepositories.ts</span><br/>
-│   │   └── <span class="dir">state/</span><br/>
-│   │       └── <span class="file">jobsStore.ts</span>             <span class="cm"># client read model</span><br/>
-│   │<br/>
-│   ├── <span class="dir">shared/</span><br/>
-│   │   ├── <span class="file">Result.ts</span><br/>
-│   │   └── <span class="file">errors.ts</span><br/>
-│   │<br/>
-│   ├── <span class="dir">config/</span><br/>
-│   │   └── <span class="file">container.ts</span>                <span class="cm"># instantiates infra + app services</span><br/>
-│   │<br/>
-│   ├── <span class="file">App.tsx</span>                          <span class="cm"># router only</span><br/>
-│   └── <span class="file">main.tsx</span>                         <span class="cm"># startup — calls container.ts</span><br/>
-│<br/>
-├── <span class="dir">tests/</span><br/>
-├── <span class="file">tsconfig.json</span><br/>
-├── <span class="file">.eslintrc.cjs</span><br/>
-└── <span class="file">package.json</span>
+    <!-- ═══════════════════ 6. ENV VARS ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">06</span>
+        <h2 class="section-title">Environment variables</h2>
+      </div>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table class="env-table">
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Where to get it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CURSOR_API_KEY</td>
+              <td>cursor.com → Settings → API Keys</td>
+            </tr>
+            <tr>
+              <td>ANTHROPIC_API_KEY</td>
+              <td>console.anthropic.com → API Keys — used by the reviewer step</td>
+            </tr>
+            <tr>
+              <td>GITHUB_TOKEN</td>
+              <td>github.com → Settings → Developer Settings → Personal Access Token — scopes: <code>repo</code> +
+                <code>read:user</code></td>
+            </tr>
+            <tr>
+              <td>DASHBOARD_SECRET</td>
+              <td>Any random string — the shared secret the frontend sends as <code>X-Api-Key</code></td>
+            </tr>
+            <tr>
+              <td>PORT</td>
+              <td>Railway sets this automatically</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-title">No GITHUB_REPO env var — here's why</div>
+        <p>The target repo is <strong>not fixed at deploy time</strong>. Instead, the frontend calls
+          <code>GET /github/repos</code> on load, which uses your token to fetch all repos you have access to from the
+          GitHub API (<code>GET /user/repos?per_page=100&sort=pushed</code>). The user picks one per task. The selected
+          <strong>repo travels in the job payload</strong> (<code>POST /jobs</code> body) and gets passed down to the
+          agent at runtime — no config change needed to switch repos.</p>
+      </div>
     </div>
-  </div>
 
-  <!-- ═══════════════════ 6. ENV VARS ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">06</span>
-      <h2 class="section-title">Environment variables</h2>
-    </div>
-    <div class="card" style="padding: 0; overflow: hidden;">
-      <table class="env-table">
-        <thead>
-          <tr><th>Variable</th><th>Where to get it</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>CURSOR_API_KEY</td><td>cursor.com → Settings → API Keys</td></tr>
-          <tr><td>E2B_API_KEY</td><td>e2b.dev → Dashboard → API Keys</td></tr>
-          <tr><td>GITHUB_TOKEN</td><td>github.com → Settings → Developer Settings → Personal Access Token — scopes: <code>repo</code> + <code>read:user</code></td></tr>
-          <tr><td>PORT</td><td>Railway sets this automatically</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card" style="margin-top: 14px;">
-      <div class="card-title">No GITHUB_REPO env var — here's why</div>
-      <p>The target repo is <strong>not fixed at deploy time</strong>. Instead, the frontend calls <code>GET /github/repos</code> on load, which uses your token to fetch all repos you have access to from the GitHub API (<code>GET /user/repos?per_page=100&sort=pushed</code>). The user picks one per task. The selected <strong>repo travels in the job payload</strong> (<code>POST /jobs</code> body) and gets passed down to the agent at runtime — no config change needed to switch repos.</p>
-    </div>
-  </div>
-
-  <!-- ═══════════════════ 7. CORE CODE ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">07</span>
-      <h2 class="section-title">Core backend snippets</h2>
-    </div>
-    <div style="margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">domain/job/Job.ts — aggregate root</div>
-    <pre><span class="cm">// backend/src/domain/job/Job.ts</span>
-<span class="cm">// Pure domain. No framework imports, no I/O.</span>
-<span class="kw">import</span> { AggregateRoot } <span class="kw">from</span> <span class="str">'../shared/AggregateRoot'</span>;
+    <!-- ═══════════════════ 7. CORE CODE ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">07</span>
+        <h2 class="section-title">Core backend snippets</h2>
+      </div>
+      <div
+        style="margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        model/job/Job.ts — the Job's only entry point for state changes</div>
+      <pre><span class="cm">// backend/src/model/job/Job.ts</span>
+<span class="cm">// Pure model. No framework imports, no I/O.</span>
+<span class="kw">import</span> { Entity } <span class="kw">from</span> <span class="str">'../shared/Entity'</span>;
 <span class="kw">import</span> { JobId } <span class="kw">from</span> <span class="str">'./JobId'</span>;
 <span class="kw">import</span> { JobStatus } <span class="kw">from</span> <span class="str">'./JobStatus'</span>;
 <span class="kw">import</span> { Pipeline } <span class="kw">from</span> <span class="str">'../pipeline/Pipeline'</span>;
 <span class="kw">import</span> { RepositoryUrl } <span class="kw">from</span> <span class="str">'../source/RepositoryUrl'</span>;
+<span class="kw">import</span> { Plan } <span class="kw">from</span> <span class="str">'../plan/Plan'</span>;
+<span class="kw">import</span> { PullRequest } <span class="kw">from</span> <span class="str">'../source/PullRequest'</span>;
 <span class="kw">import</span> { JobCreated } <span class="kw">from</span> <span class="str">'./events/JobCreated'</span>;
-<span class="kw">import</span> { NodeCompleted } <span class="kw">from</span> <span class="str">'./events/NodeCompleted'</span>;
+<span class="kw">import</span> { PlanProduced } <span class="kw">from</span> <span class="str">'./events/PlanProduced'</span>;
 <span class="kw">import</span> { HumanApprovalRequested } <span class="kw">from</span> <span class="str">'./events/HumanApprovalRequested'</span>;
+<span class="kw">import</span> { PullRequestOpened } <span class="kw">from</span> <span class="str">'./events/PullRequestOpened'</span>;
 <span class="kw">import</span> { JobCompleted } <span class="kw">from</span> <span class="str">'./events/JobCompleted'</span>;
 
-<span class="kw">export class</span> <span class="fn">Job</span> <span class="kw">extends</span> AggregateRoot&lt;JobId&gt; {
+<span class="kw">export class</span> <span class="fn">Job</span> <span class="kw">extends</span> Entity&lt;JobId&gt; {
   <span class="kw">private constructor</span>(
     id: JobId,
     <span class="kw">public readonly</span> task: <span class="kw">string</span>,
     <span class="kw">public readonly</span> repository: RepositoryUrl,
     <span class="kw">public readonly</span> pipeline: Pipeline,
     <span class="kw">private</span> _status: JobStatus,
+    <span class="kw">private</span> _plan: Plan | <span class="kw">null</span> = <span class="kw">null</span>,
+    <span class="kw">private</span> _pullRequest: PullRequest | <span class="kw">null</span> = <span class="kw">null</span>,
   ) { <span class="kw">super</span>(id); }
 
   <span class="kw">static</span> <span class="fn">create</span>(task: <span class="kw">string</span>, repo: RepositoryUrl, pipeline: Pipeline): Job {
@@ -866,13 +1249,19 @@
     <span class="kw">this</span>._status = JobStatus.Running;
   }
 
-  <span class="fn">completeNode</span>(nodeId: <span class="kw">string</span>): <span class="kw">void</span> {
-    <span class="kw">this</span>.<span class="fn">record</span>(<span class="kw">new</span> <span class="fn">NodeCompleted</span>(<span class="kw">this</span>.id, nodeId));
+  <span class="fn">recordPlan</span>(plan: Plan): <span class="kw">void</span> {
+    <span class="kw">this</span>._plan = plan;
+    <span class="kw">this</span>.<span class="fn">record</span>(<span class="kw">new</span> <span class="fn">PlanProduced</span>(<span class="kw">this</span>.id, plan));
   }
 
-  <span class="fn">requestApproval</span>(nodeId: <span class="kw">string</span>): <span class="kw">void</span> {
+  <span class="fn">requestApproval</span>(): <span class="kw">void</span> {
     <span class="kw">this</span>._status = JobStatus.WaitingApproval;
-    <span class="kw">this</span>.<span class="fn">record</span>(<span class="kw">new</span> <span class="fn">HumanApprovalRequested</span>(<span class="kw">this</span>.id, nodeId));
+    <span class="kw">this</span>.<span class="fn">record</span>(<span class="kw">new</span> <span class="fn">HumanApprovalRequested</span>(<span class="kw">this</span>.id));
+  }
+
+  <span class="fn">recordPullRequest</span>(pr: PullRequest): <span class="kw">void</span> {
+    <span class="kw">this</span>._pullRequest = pr;
+    <span class="kw">this</span>.<span class="fn">record</span>(<span class="kw">new</span> <span class="fn">PullRequestOpened</span>(<span class="kw">this</span>.id, pr));
   }
 
   <span class="fn">finish</span>(): <span class="kw">void</span> {
@@ -881,55 +1270,59 @@
   }
 }</pre>
 
-    <div style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">domain/job/JobRepository.ts — repository interface (DDD pattern)</div>
-    <pre><span class="cm">// backend/src/domain/job/JobRepository.ts</span>
+      <div
+        style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        model/job/JobRepository.ts — storage interface</div>
+      <pre><span class="cm">// backend/src/model/job/JobRepository.ts</span>
 <span class="kw">import type</span> { Job } <span class="kw">from</span> <span class="str">'./Job'</span>;
 <span class="kw">import type</span> { JobId } <span class="kw">from</span> <span class="str">'./JobId'</span>;
 
 <span class="kw">export interface</span> <span class="fn">JobRepository</span> {
   <span class="fn">findById</span>(id: JobId): <span class="fn">Promise</span>&lt;Job | <span class="kw">null</span>&gt;;
+  <span class="fn">findAll</span>(): <span class="fn">Promise</span>&lt;Job[]&gt;;
   <span class="fn">save</span>(job: Job): <span class="fn">Promise</span>&lt;<span class="kw">void</span>&gt;;
 }</pre>
 
-    <div style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">domain/services/PipelineExecutor.ts — domain service</div>
-    <pre><span class="cm">// backend/src/domain/services/PipelineExecutor.ts</span>
-<span class="cm">// Cross-aggregate logic that doesn't belong to a single entity.</span>
+      <div
+        style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        model/runner/PipelineRunner.ts — walks the workflow graph</div>
+      <pre><span class="cm">// backend/src/model/runner/PipelineRunner.ts</span>
 <span class="kw">import type</span> { Job } <span class="kw">from</span> <span class="str">'../job/Job'</span>;
 <span class="kw">import type</span> { PipelineNode } <span class="kw">from</span> <span class="str">'../pipeline/PipelineNode'</span>;
 
-<span class="kw">export interface</span> <span class="fn">NodeExecutor</span> {
+<span class="kw">export interface</span> <span class="fn">NodeRunner</span> {
   <span class="kw">readonly</span> nodeType: PipelineNode[<span class="str">'type'</span>];
-  <span class="fn">execute</span>(node: PipelineNode, previousOutputs: <span class="fn">ReadonlyMap</span>&lt;<span class="kw">string</span>, <span class="kw">string</span>&gt;): <span class="fn">Promise</span>&lt;<span class="kw">string</span>&gt;;
+  <span class="fn">run</span>(node: PipelineNode, previousOutputs: <span class="fn">ReadonlyMap</span>&lt;<span class="kw">string</span>, <span class="kw">string</span>&gt;): <span class="fn">Promise</span>&lt;<span class="kw">string</span>&gt;;
 }
 
-<span class="kw">export class</span> <span class="fn">PipelineExecutor</span> {
-  <span class="kw">constructor</span>(<span class="kw">private readonly</span> executors: <span class="fn">ReadonlyMap</span>&lt;<span class="kw">string</span>, NodeExecutor&gt;) {}
+<span class="kw">export class</span> <span class="fn">PipelineRunner</span> {
+  <span class="kw">constructor</span>(<span class="kw">private readonly</span> runners: <span class="fn">ReadonlyMap</span>&lt;<span class="kw">string</span>, NodeRunner&gt;) {}
 
   <span class="kw">async</span> <span class="fn">run</span>(job: Job): <span class="fn">Promise</span>&lt;<span class="kw">void</span>&gt; {
     <span class="kw">const</span> outputs = <span class="kw">new</span> <span class="fn">Map</span>&lt;<span class="kw">string</span>, <span class="kw">string</span>&gt;();
     <span class="kw">for</span> (<span class="kw">const</span> node <span class="kw">of</span> job.pipeline.<span class="fn">executionPlan</span>().<span class="fn">order</span>()) {
-      <span class="kw">const</span> executor = <span class="kw">this</span>.executors.<span class="fn">get</span>(node.type);
-      <span class="kw">if</span> (!executor) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">`No executor for </span>${node.type}<span class="str">`</span>);
-      <span class="kw">const</span> output = <span class="kw">await</span> executor.<span class="fn">execute</span>(node, outputs);
+      <span class="kw">const</span> runner = <span class="kw">this</span>.runners.<span class="fn">get</span>(node.type);
+      <span class="kw">if</span> (!runner) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">`No runner for </span>${node.type}<span class="str">`</span>);
+      <span class="kw">const</span> output = <span class="kw">await</span> runner.<span class="fn">run</span>(node, outputs);
       outputs.<span class="fn">set</span>(node.id, output);
-      job.<span class="fn">completeNode</span>(node.id);
     }
   }
 }</pre>
 
-    <div style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">application/RunJobService.ts — application service</div>
-    <pre><span class="cm">// backend/src/application/RunJobService.ts</span>
-<span class="cm">// Thin coordinator: load aggregate, invoke domain service, persist, publish events.</span>
-<span class="kw">import type</span> { JobRepository } <span class="kw">from</span> <span class="str">'../domain/job/JobRepository'</span>;
-<span class="kw">import type</span> { PipelineExecutor } <span class="kw">from</span> <span class="str">'../domain/services/PipelineExecutor'</span>;
-<span class="kw">import type</span> { DomainEventPublisher } <span class="kw">from</span> <span class="str">'../domain/shared/DomainEventPublisher'</span>;
-<span class="kw">import type</span> { JobId } <span class="kw">from</span> <span class="str">'../domain/job/JobId'</span>;
+      <div
+        style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        application/RunJobService.ts — thin use-case coordinator</div>
+      <pre><span class="cm">// backend/src/application/RunJobService.ts</span>
+<span class="kw">import type</span> { JobRepository } <span class="kw">from</span> <span class="str">'../model/job/JobRepository'</span>;
+<span class="kw">import type</span> { PipelineRunner } <span class="kw">from</span> <span class="str">'../model/runner/PipelineRunner'</span>;
+<span class="kw">import type</span> { EventPublisher } <span class="kw">from</span> <span class="str">'../model/shared/EventPublisher'</span>;
+<span class="kw">import type</span> { JobId } <span class="kw">from</span> <span class="str">'../model/job/JobId'</span>;
 
 <span class="kw">export class</span> <span class="fn">RunJobService</span> {
   <span class="kw">constructor</span>(
     <span class="kw">private readonly</span> jobs: JobRepository,
-    <span class="kw">private readonly</span> executor: PipelineExecutor,
-    <span class="kw">private readonly</span> publisher: DomainEventPublisher,
+    <span class="kw">private readonly</span> runner: PipelineRunner,
+    <span class="kw">private readonly</span> publisher: EventPublisher,
   ) {}
 
   <span class="kw">async</span> <span class="fn">execute</span>(jobId: JobId): <span class="fn">Promise</span>&lt;<span class="kw">void</span>&gt; {
@@ -937,185 +1330,443 @@
     <span class="kw">if</span> (!job) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Job not found'</span>);
 
     job.<span class="fn">start</span>();
-    <span class="kw">await this</span>.executor.<span class="fn">run</span>(job);
+    <span class="kw">await this</span>.runner.<span class="fn">run</span>(job);
     job.<span class="fn">finish</span>();
 
     <span class="kw">await this</span>.jobs.<span class="fn">save</span>(job);
-    <span class="kw">await this</span>.publisher.<span class="fn">dispatch</span>(job.<span class="fn">pullDomainEvents</span>());
+    <span class="kw">await this</span>.publisher.<span class="fn">dispatch</span>(job.<span class="fn">pullEvents</span>());
   }
 }</pre>
 
-    <div style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">infrastructure/acl/CursorAgentService.ts — Anti-Corruption Layer</div>
-    <pre><span class="cm">// backend/src/infrastructure/acl/CursorAgentService.ts</span>
-<span class="cm">// Translates @cursor/sdk's model into our domain language so external</span>
-<span class="cm">// changes don't ripple into the domain.</span>
-<span class="kw">import</span> { CursorAgent } <span class="kw">from</span> <span class="str">'@cursor/sdk'</span>;
-<span class="kw">import</span> { AgentStep } <span class="kw">from</span> <span class="str">'../../domain/pipeline/AgentStep'</span>;
+      <div
+        style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        infrastructure/sdk/CursorPlanService.ts — SDK wrapper for the Plan step</div>
+      <pre><span class="cm">// backend/src/infrastructure/sdk/CursorPlanService.ts</span>
+<span class="cm">// Wraps @cursor/sdk so the rest of the codebase speaks our vocabulary, not Cursor's.</span>
+<span class="kw">import</span> { Agent } <span class="kw">from</span> <span class="str">'@cursor/sdk'</span>;
+<span class="kw">import</span> { Plan } <span class="kw">from</span> <span class="str">'../../model/plan/Plan'</span>;
+<span class="kw">import</span> { RepositoryUrl } <span class="kw">from</span> <span class="str">'../../model/source/RepositoryUrl'</span>;
 
-<span class="kw">export class</span> <span class="fn">CursorAgentService</span> {
-  <span class="kw">constructor</span>(<span class="kw">private readonly</span> agent: CursorAgent) {}
-
-  <span class="kw">async</span> <span class="fn">runStep</span>(prompt: <span class="kw">string</span>, workspaceId: <span class="kw">string</span>): <span class="fn">Promise</span>&lt;AgentStep&gt; {
-    <span class="kw">const</span> raw = <span class="kw">await this</span>.agent.<span class="fn">run</span>({ task: prompt, sandbox: workspaceId });
-    <span class="cm">// Map the SDK shape into a domain value object.</span>
-    <span class="kw">return</span> AgentStep.<span class="fn">from</span>({ output: raw.output, filesChanged: raw.files ?? [] });
+<span class="kw">export class</span> <span class="fn">CursorPlanService</span> {
+  <span class="kw">async</span> <span class="fn">producePlan</span>(
+    task: <span class="kw">string</span>,
+    repo: RepositoryUrl,
+    onToken: (text: <span class="kw">string</span>) =&gt; <span class="kw">void</span>,
+  ): <span class="fn">Promise</span>&lt;{ plan: Plan; agent: Agent }&gt; {
+    <span class="kw">const</span> agent = <span class="kw">await</span> Agent.<span class="fn">create</span>({
+      cloud: { repos: [{ owner: repo.owner, name: repo.repo }] },
+      model: { id: <span class="str">'composer-2'</span> },
+    });
+    <span class="kw">const</span> run = agent.<span class="fn">send</span>(<span class="str">`Read the repo and produce a plan for: </span>${task}<span class="str">. Do not write code.`</span>);
+    run.on(<span class="str">'token'</span>, onToken);
+    <span class="kw">const</span> result = <span class="kw">await</span> run.<span class="fn">wait</span>();
+    <span class="kw">return</span> { plan: Plan.<span class="fn">from</span>({ markdown: result.text, producedAt: <span class="kw">new</span> <span class="fn">Date</span>() }), agent };
   }
 }</pre>
 
-    <div style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">main.ts — startup wiring</div>
-    <pre><span class="cm">// backend/src/main.ts</span>
+      <div
+        style="margin: 20px 0 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        main.ts — startup wiring</div>
+      <pre><span class="cm">// backend/src/main.ts</span>
 <span class="kw">import</span> { env } <span class="kw">from</span> <span class="str">'./config/env'</span>;
-<span class="kw">import</span> { CursorAgent } <span class="kw">from</span> <span class="str">'@cursor/sdk'</span>;
 <span class="kw">import</span> { InMemoryJobRepository } <span class="kw">from</span> <span class="str">'./infrastructure/persistence/InMemoryJobRepository'</span>;
-<span class="kw">import</span> { CursorAgentService } <span class="kw">from</span> <span class="str">'./infrastructure/acl/CursorAgentService'</span>;
-<span class="kw">import</span> { E2BSandboxService } <span class="kw">from</span> <span class="str">'./infrastructure/acl/E2BSandboxService'</span>;
-<span class="kw">import</span> { GitHubSourceService } <span class="kw">from</span> <span class="str">'./infrastructure/acl/GitHubSourceService'</span>;
-<span class="kw">import</span> { SSEEventPublisher } <span class="kw">from</span> <span class="str">'./infrastructure/events/SSEEventPublisher'</span>;
-<span class="kw">import</span> { buildExecutors } <span class="kw">from</span> <span class="str">'./infrastructure/executors'</span>;
-<span class="kw">import</span> { PipelineExecutor } <span class="kw">from</span> <span class="str">'./domain/services/PipelineExecutor'</span>;
+<span class="kw">import</span> { CursorPlanService } <span class="kw">from</span> <span class="str">'./infrastructure/sdk/CursorPlanService'</span>;
+<span class="kw">import</span> { CursorImplementService } <span class="kw">from</span> <span class="str">'./infrastructure/sdk/CursorImplementService'</span>;
+<span class="kw">import</span> { AnthropicReviewService } <span class="kw">from</span> <span class="str">'./infrastructure/sdk/AnthropicReviewService'</span>;
+<span class="kw">import</span> { GitHubRepositoryReader } <span class="kw">from</span> <span class="str">'./infrastructure/sdk/GitHubRepositoryReader'</span>;
+<span class="kw">import</span> { SseEventPublisher } <span class="kw">from</span> <span class="str">'./infrastructure/events/SseEventPublisher'</span>;
+<span class="kw">import</span> { buildRunners } <span class="kw">from</span> <span class="str">'./infrastructure/runners'</span>;
+<span class="kw">import</span> { PipelineRunner } <span class="kw">from</span> <span class="str">'./model/runner/PipelineRunner'</span>;
 <span class="kw">import</span> { RunJobService } <span class="kw">from</span> <span class="str">'./application/RunJobService'</span>;
 <span class="kw">import</span> { CreateJobService } <span class="kw">from</span> <span class="str">'./application/CreateJobService'</span>;
 <span class="kw">import</span> { createServer } <span class="kw">from</span> <span class="str">'./ui/http/server'</span>;
 
-<span class="kw">const</span> jobs    = <span class="kw">new</span> <span class="fn">InMemoryJobRepository</span>();
-<span class="kw">const</span> events  = <span class="kw">new</span> <span class="fn">SSEEventPublisher</span>();
-<span class="kw">const</span> agent   = <span class="kw">new</span> <span class="fn">CursorAgentService</span>(<span class="kw">new</span> <span class="fn">CursorAgent</span>({ apiKey: env.CURSOR_API_KEY }));
-<span class="kw">const</span> sandbox = <span class="kw">new</span> <span class="fn">E2BSandboxService</span>(env.E2B_API_KEY);
-<span class="kw">const</span> source  = <span class="kw">new</span> <span class="fn">GitHubSourceService</span>(env.GITHUB_TOKEN);
+<span class="kw">const</span> jobs      = <span class="kw">new</span> <span class="fn">InMemoryJobRepository</span>();
+<span class="kw">const</span> events    = <span class="kw">new</span> <span class="fn">SseEventPublisher</span>();
+<span class="kw">const</span> plan      = <span class="kw">new</span> <span class="fn">CursorPlanService</span>(env.CURSOR_API_KEY);
+<span class="kw">const</span> implement = <span class="kw">new</span> <span class="fn">CursorImplementService</span>(env.CURSOR_API_KEY);
+<span class="kw">const</span> review    = <span class="kw">new</span> <span class="fn">AnthropicReviewService</span>(env.ANTHROPIC_API_KEY);
+<span class="kw">const</span> github    = <span class="kw">new</span> <span class="fn">GitHubRepositoryReader</span>(env.GITHUB_TOKEN);
 
-<span class="kw">const</span> executor   = <span class="kw">new</span> <span class="fn">PipelineExecutor</span>(<span class="fn">buildExecutors</span>({ agent, sandbox, source, events }));
-<span class="kw">const</span> runJob    = <span class="kw">new</span> <span class="fn">RunJobService</span>(jobs, executor, events);
+<span class="kw">const</span> runner    = <span class="kw">new</span> <span class="fn">PipelineRunner</span>(<span class="fn">buildRunners</span>({ plan, implement, review, github, events }));
+<span class="kw">const</span> runJob    = <span class="kw">new</span> <span class="fn">RunJobService</span>(jobs, runner, events);
 <span class="kw">const</span> createJob = <span class="kw">new</span> <span class="fn">CreateJobService</span>(jobs);
 
 <span class="fn">createServer</span>({ createJob, runJob, events }).<span class="fn">listen</span>(env.PORT);</pre>
+    </div>
+
+    <!-- ═══════════════════ 8. ROADMAP ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">08</span>
+        <h2 class="section-title">Phased roadmap</h2>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v1</div>
+          <div class="tl-body">
+            <h4>The three-stage pipeline</h4>
+            <p>Hardcoded flow: <strong>Plan → optional Human Gate → Implement → optional Reviewer</strong>. Kanban with
+              four columns (Pending, Running, Waiting Approval, Done). Searchable GitHub repo picker, per-task toggle
+              for the gate and reviewer, reviewer model dropdown (Opus 4.7 / Sonnet 4.6 / Haiku 4.5). Shared-secret HTTP
+              auth. In-memory job state.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v2</div>
+          <div class="tl-body">
+            <h4>Workflow editor</h4>
+            <p>React Flow canvas in the dashboard. Drag in any of the built-in nodes (Plan, Implement, Review, Tests,
+              Docs, Human Gate, Condition, Custom Prompt), connect them, save as the global default. Per-task "Customize
+              workflow" override that clones the default for one job. Pipeline-completion events still drive the same
+              Kanban view.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v3</div>
+          <div class="tl-body">
+            <h4>Persistence and multi-user</h4>
+            <p>Postgres-backed job history (survives restarts), GitHub OAuth so each user brings their own token,
+              per-user workflow templates. Posting reviewer output as a PR comment lands here too. Orphaned-agent
+              recovery on restart.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">later</div>
+          <div class="tl-body">
+            <h4>Beyond</h4>
+            <p>Multi-model reviewer (OpenAI, Gemini), test execution inside the sandbox, scheduled / triggered jobs
+              (e.g. nightly maintenance tasks), team workspaces, audit log, billing.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ 9. v1 SLICES ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">09</span>
+        <h2 class="section-title">v1 — PR slices</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-title">How to read this</div>
+        <p>Each slice below is one pull request. They build on each other in order — PR 2 is the only one that can run in parallel with PR 1. Every slice ends in <strong>something observable</strong>: a passing test suite, a curl-driveable endpoint, a real PR opened on GitHub, a working UI. That way you always know the codebase is in a shippable state.</p>
+      </div>
+
+      <div class="timeline" style="margin-top: 20px;">
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">PR 1</div>
+          <div class="tl-body">
+            <h4>Repo bootstrap + first deploy</h4>
+            <p>Solve the deploy pipeline before it becomes a blocker. No features yet.</p>
+            <ul class="slice-list">
+              <li>Two packages: <strong>backend/</strong> (Express + tsx) and <strong>frontend/</strong> (Vite + React).</li>
+              <li><code>tsconfig.json</code> with strict + <code>noUncheckedIndexedAccess</code> + <code>exactOptionalPropertyTypes</code>, <code>eslint-plugin-boundaries</code> wired, vitest configured.</li>
+              <li>Empty layer folders: <code>model/</code>, <code>application/</code>, <code>infrastructure/</code>, <code>ui/</code>, <code>shared/</code>, <code>config/</code>.</li>
+              <li>Hello-world endpoint on the backend, hello-world page on the frontend.</li>
+              <li>Railway + Vercel deploys hooked to <code>main</code>. CI workflow runs typecheck + lint + test.</li>
+              <li>README with env-var stubs.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> live URLs on both sides, CI green, lint passes. Empty app, but every later slice just pushes new code.</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">PR 2</div>
+          <div class="tl-body">
+            <h4>Cursor SDK verification spikes</h4>
+            <p>Resolve the two design ambiguities about how Cursor's cloud runtime behaves. Throwaway code, but the answers shape PR 6.</p>
+            <ul class="slice-list">
+              <li><strong>Spike A</strong> — under <code>spikes/auto-create-pr/</code>: does <code>autoCreatePR: true</code> fire after the first <code>agent.send</code>, or only after an explicit "open PR" prompt?</li>
+              <li><strong>Spike B</strong> — under <code>spikes/conversation-chaining/</code>: does <code>agent.send("execute the plan")</code> see the plan content from the previous send?</li>
+              <li>Short markdown note in <code>spikes/README.md</code> recording answers and the resulting wiring decision (one cloud agent or two).</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> the executor wiring in PR 6 has a definite shape. Can run in parallel with PR 1.</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">PR 3</div>
+          <div class="tl-body">
+            <h4>Model layer + repository</h4>
+            <p>Codify the rules of the system. Pure TypeScript, no I/O. Fast PR review because nothing depends on external systems.</p>
+            <ul class="slice-list">
+              <li><code>Job</code> with the full state machine and event emission for every transition.</li>
+              <li>All value types: <code>JobId</code>, <code>JobStatus</code>, <code>RepositoryUrl</code>, <code>JobConfig</code>, <code>ReviewerConfig</code>, <code>Plan</code>, <code>PullRequest</code>, <code>Review</code>, <code>JobError</code>.</li>
+              <li>All event classes: <code>JobCreated</code>, <code>PlanProduced</code>, <code>HumanApprovalRequested</code>, <code>JobApproved</code>, <code>PullRequestOpened</code>, <code>ReviewCompleted</code>, <code>JobCompleted</code>, <code>JobFailed</code>.</li>
+              <li><code>JobRepository</code> interface in <code>model/</code>, <code>InMemoryJobRepository</code> in <code>infrastructure/persistence/</code>.</li>
+              <li>Vitest coverage for every state transition, every invariant, every event raised.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> the rules of the system are testable and locked in. No I/O means CI is fast and PR review is trivial.</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">PR 4</div>
+          <div class="tl-body">
+            <h4>Pipeline orchestration + application services (with fakes)</h4>
+            <p>Prove the orchestration logic without any real SDK call.</p>
+            <ul class="slice-list">
+              <li><code>PipelineRunner</code> and three runner interfaces: <code>PlanExecutor</code>, <code>ImplementExecutor</code>, <code>ReviewExecutor</code>.</li>
+              <li>Application services: <code>CreateJobService</code>, <code>RunJobService</code>, <code>ApproveHumanGateService</code>, <code>CancelJobService</code>, <code>GetJobService</code>, <code>ListJobsService</code>.</li>
+              <li>In-test fakes for the three runner interfaces.</li>
+              <li>Tests covering the full Plan → Human Gate → Implement → Review → Done flow, plus failure and cancel branches.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> the entire workflow is provable end-to-end without touching Cursor or Anthropic.</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">PR 5</div>
+          <div class="tl-body">
+            <h4>HTTP API + SSE + shared-secret auth</h4>
+            <p>Backend becomes fully driveable via curl. Still no real SDK calls.</p>
+            <ul class="slice-list">
+              <li>Express server with <code>sharedSecretAuth</code> middleware (checks <code>X-Api-Key</code>).</li>
+              <li>All endpoints except <code>/github/repos</code>: <code>POST /jobs</code>, <code>GET /jobs</code>, <code>GET /jobs/:id</code>, <code>GET /jobs/:id/stream</code>, <code>POST /jobs/:id/approve</code>, <code>POST /jobs/:id/cancel</code>.</li>
+              <li><code>SseEventPublisher</code> with <code>Last-Event-ID</code> resume; <code>StreamJobEventsService</code>.</li>
+              <li>DTOs + zod validation; <code>JobsController</code> is a thin pass-through.</li>
+              <li>Integration tests using the fake runners from PR 4.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> create a job via curl, watch SSE events stream, approve, see it complete — all without ever calling Cursor.</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">PR 6</div>
+          <div class="tl-body">
+            <h4>Cursor cloud integration (Plan + Implement)</h4>
+            <p>Real agents. Real PRs land on GitHub.</p>
+            <ul class="slice-list">
+              <li><code>CursorPlanService</code> and <code>CursorImplementService</code> in <code>infrastructure/sdk/</code>.</li>
+              <li>Real <code>PlanRunner</code> and <code>ImplementRunner</code> wired into the runner registry, with token streaming into <code>SseEventPublisher</code>.</li>
+              <li><code>Symbol.asyncDispose</code> cleanup on success, failure, and cancel.</li>
+              <li>Timeouts from the design (<code>PLAN_TIMEOUT_MS</code>, <code>IMPLEMENT_TIMEOUT_MS</code>) with <code>run.cancel()</code> on overrun.</li>
+              <li>Wiring follows the decision from PR 2 (single agent vs two agents).</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> a real Cursor cloud agent runs end-to-end via curl. A real PR opens on GitHub. No reviewer or UI yet.</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">PR 7</div>
+          <div class="tl-body">
+            <h4>GitHub repo listing + Anthropic reviewer</h4>
+            <p>Closes out backend feature work for v1.</p>
+            <ul class="slice-list">
+              <li><code>GitHubRepositoryReader.listUserRepos(query)</code> + <code>GET /github/repos</code> endpoint.</li>
+              <li><code>GitHubRepositoryReader.fetchPullRequestDiff</code> for the reviewer.</li>
+              <li><code>AnthropicReviewService</code> + <code>ReviewRunner</code> backed by <code>@anthropic-ai/sdk</code>.</li>
+              <li>Non-fatal reviewer failure: job still hits <code>Done</code>, frontend gets a <code>review.failed</code> SSE event.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> every API endpoint and every runner is real. Backend is v1-complete.</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">PR 8</div>
+          <div class="tl-body">
+            <h4>Frontend — board + new task + actions</h4>
+            <p>The dashboard becomes usable.</p>
+            <ul class="slice-list">
+              <li>Frontend infrastructure: <code>JobsApiClient</code>, <code>GitHubApiClient</code>, <code>SseJobEventStream</code> (all inject <code>X-Api-Key</code>).</li>
+              <li>Application services + DI container + React hooks.</li>
+              <li><code>BoardPage</code> with four columns. Card shows stage badge, live log tail, plan markdown when waiting, PR link when present, review markdown when present.</li>
+              <li><strong>New Task modal</strong>: textarea, debounced repo dropdown, "Pause for plan review" toggle (default on), "Run reviewer" toggle (default off) with model select.</li>
+              <li><strong>Approve</strong> button when <code>WaitingApproval</code>; <strong>Cancel</strong> button when <code>Running</code>.</li>
+              <li>Tailwind styling. Failed-jobs filter toggle.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> v1 acceptance test — a manual smoke run against a throwaway repo, end-to-end, on production URLs.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <div class="card-title">If PR 8 feels too big</div>
+        <p>Split it into <strong>8a — read-only board</strong> (renders state from SSE, no buttons) and <strong>8b — interactivity</strong> (New Task form, Approve, Cancel). The board already has data flowing through PR 5's SSE wiring, so 8a is genuinely small.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ 10. CURSOR PROMPT ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">10</span>
+        <h2 class="section-title">Starting prompt for Cursor Agent</h2>
+      </div>
+      <div class="prompt-box">
+        <div class="prompt-label">Paste this into Cursor Agent to bootstrap the project</div>
+        <p>
+          Build a full-stack autonomous agent dashboard called <strong>agent-dashboard</strong> in
+          <strong>TypeScript</strong> (strict mode, no <code>any</code>, no <code>as</code> casts).
+          It has two parts: a Node.js + Express backend in TypeScript (deployed to Railway, run via <code>tsx</code>)
+          and a React + TypeScript frontend scaffolded with Vite (deployed to Vercel).
+          Both packages have their own <code>tsconfig.json</code> with <code>"strict": true</code>,
+          <code>"noUncheckedIndexedAccess": true</code>, <code>"exactOptionalPropertyTypes": true</code>.<br /><br />
+
+          <strong>Architecture — four layers, non-negotiable.</strong> <strong>UI → Application → Model →
+            Infrastructure</strong>. Each layer depends only on the ones beneath it. The <code>model/</code> layer has
+          zero framework or SDK imports, zero I/O, and never reads <code>process.env</code> — it describes what a Job,
+          Pipeline, Plan, and Pull Request are, the legal state transitions, and the events emitted. External systems
+          (Cursor SDK, Anthropic SDK, Octokit) are reached through thin wrappers in <code>infrastructure/sdk/</code>
+          that translate the SDK's vocabulary into ours.<br /><br />
+
+          <strong>Per-layer rules.</strong>
+          <em>Model</em> — <code>Job</code> is the single entry point for state changes (status transitions, attaching a
+          Plan, attaching a PullRequest, emitting events). <code>Pipeline</code> + <code>PipelineNode</code> live next
+          to it; <code>JobId</code>, <code>JobStatus</code>
+          (<code>Pending | Running | WaitingApproval | Reviewing | Done | Failed</code>), <code>NodeType</code>,
+          <code>RepositoryUrl</code>, <code>Branch</code>, <code>PullRequest</code> are immutable value types validated
+          in their constructors. Events (<code>JobCreated</code>, <code>PlanProduced</code>,
+          <code>HumanApprovalRequested</code>, <code>PullRequestOpened</code>, <code>ReviewCompleted</code>,
+          <code>JobCompleted</code>, <code>JobFailed</code>) are emitted by <code>Job</code>; <code>JobRepository</code>
+          is just an interface here. <code>PipelineRunner</code> walks the execution graph and delegates to a
+          <code>NodeRunner</code> registry.
+          <em>Application</em> — one service per use case (<code>CreateJobService</code>, <code>RunJobService</code>,
+          <code>ApproveHumanGateService</code>, <code>CancelJobService</code>, <code>ListRepositoriesService</code>);
+          they load model objects, run them, save, dispatch events. No business rules.
+          <em>Infrastructure</em> — <code>InMemoryJobRepository</code> implements <code>JobRepository</code>; SDK
+          wrappers in <code>infrastructure/sdk/</code> expose model-typed methods (<code>CursorPlanService</code>,
+          <code>CursorImplementService</code>, <code>AnthropicReviewService</code>,
+          <code>GitHubRepositoryReader</code>); <code>NodeRunner</code> implementations live in
+          <code>infrastructure/runners/</code>, one per <code>NodeType</code> (add a new node type = add a new file,
+          never edit <code>PipelineRunner</code>).
+          <em>UI</em> — Express controllers (backend) and React (frontend) only. Controllers validate with zod, call an
+          application service, serialize the response.<br /><br />
+
+          <strong>Vocabulary.</strong> Every identifier matches a term in this brief — Job, Pipeline, Node, Plan,
+          Implement, Review, Human Gate, Pull Request, Repository. No abbreviations, no synonyms.<br /><br />
+
+          <strong>Code-quality rules.</strong> One class per file, one responsibility. New node behaviour = new
+          <code>NodeRunner</code>, registered in the runner map; never edit the pipeline walker. Storage and SDK
+          interfaces are substitutable so tests use in-memory fakes. Application services depend on the model's
+          interfaces, never on Cursor/Anthropic/Octokit directly.<br /><br />
+
+          <strong>Clean code.</strong> Functions ≤ 20 lines, single purpose. Intention-revealing names. No
+          <code>any</code>, no magic strings — string-literal unions (<code>NodeType</code>) and enums
+          (<code>JobStatus</code>). Fallible operations return <code>Result&lt;T, E&gt;</code> from
+          <code>shared/Result.ts</code>. Comments explain <em>why</em>, never <em>what</em>. Validate env vars with zod
+          in <code>config/env.ts</code> — the only file allowed to touch <code>process.env</code>.<br /><br />
+
+          <strong>Layer enforcement.</strong> Use <code>eslint-plugin-boundaries</code> to forbid: model importing
+          anything outside <code>model/</code> or <code>shared/</code>; application importing infrastructure or UI; UI
+          and infrastructure importing each other.<br /><br />
+
+          <strong>Backend.</strong> Expose seven endpoints behind a shared-secret auth middleware
+          (<code>X-Api-Key: $DASHBOARD_SECRET</code>) — <strong>GET /github/repos</strong>, <strong>POST /jobs</strong>,
+          <strong>GET /jobs</strong>, <strong>GET /jobs/:id</strong>, <strong>GET /jobs/:id/stream</strong> (SSE),
+          <strong>POST /jobs/:id/approve</strong>, <strong>POST /jobs/:id/cancel</strong>. Each controller validates
+          input with zod, calls an application service, serializes the response.
+          Implement <code>Job</code> with proper invariants (illegal status transitions throw; <code>Pipeline</code>
+          rejects cycles and disallows removing locked nodes). <code>PipelineRunner</code> walks the execution graph and
+          delegates to a <code>NodeRunner</code> registry — one implementation per <code>NodeType</code> in
+          <code>infrastructure/runners/</code>. <em>humanGate</em> calls <code>job.requestApproval()</code> and awaits a
+          deferred promise resolved by <code>POST /jobs/:id/approve</code>; <em>condition</em> evaluates a sandboxed JS
+          expression and skips one outgoing branch. The <em>plan</em> and <em>implement</em> runners share one Cursor
+          cloud agent so the plan's conversation history is available when the agent implements. The <em>review</em>
+          runner fetches the PR diff via <code>GitHubRepositoryReader</code> and sends it to
+          <code>AnthropicReviewService</code>; reviewer failure is non-fatal and surfaces as a card banner. The repo
+          never travels through env vars — it's a <code>RepositoryUrl</code> value on the Job, supplied by the client.
+          Env vars validated by zod in <code>config/env.ts</code>: CURSOR_API_KEY, ANTHROPIC_API_KEY, GITHUB_TOKEN (with
+          <code>repo</code> + <code>read:user</code>), DASHBOARD_SECRET, PORT.<br /><br />
+
+          <strong>Frontend.</strong> Same four-layer structure. React lives <em>only</em> in <code>ui/</code> — never
+          inside <code>model/</code> or <code>application/</code>.
+          The frontend's model holds client-side invariants (e.g. <code>Pipeline</code> rejects cycles before the user
+          can submit), the same immutable value types as the backend, and a thin read model.
+          <code>infrastructure/</code> wraps <code>fetch</code> and <code>EventSource</code> in clients
+          (<code>JobsApiClient</code>, <code>GitHubApiClient</code>, <code>SseJobEventStream</code>) — all of which
+          inject <code>X-Api-Key</code>. Application services take those clients via constructor injection; React hooks
+          resolve services from a DI container in <code>config/container.ts</code>.
+          On load, call <code>ListRepositoriesService</code> and cache. Build two views:
+          (1) A <strong>Kanban board</strong> with columns Pending / Running / Waiting Approval / Done (failed jobs are
+          filterable). Each card shows task name, target repo badge, current stage (Plan / Implement / Review), live SSE
+          log tail, plan markdown when waiting, PR link when present, review markdown when present, Approve button when
+          waiting, Cancel button when running.
+          (2) A <strong>Workflow Editor</strong> (React Flow, v2 milestone) — palette: Plan (locked), Implement
+          (locked), Review, Tests, Docs, Human Gate, Condition, Custom Prompt. Each node has an editable config panel.
+          <strong>New Task form</strong>: task description, searchable repo dropdown (recently pushed first), "Pause for
+          plan review" checkbox (default on), "Run reviewer after implementation" checkbox (default off) with a model
+          dropdown (Opus 4.7 / Sonnet 4.6 / Haiku 4.5).
+          Use Tailwind CSS. Scaffold with Vite (<code>react-ts</code> template); install <code>typescript</code>,
+          <code>@types/node</code>, <code>@types/express</code>, <code>@types/react</code>,
+          <code>@types/react-dom</code>, <code>tsx</code>, <code>zod</code>, <code>eslint-plugin-boundaries</code>,
+          <code>vitest</code>, <code>@anthropic-ai/sdk</code>, <code>@cursor/sdk</code>, <code>@octokit/rest</code>. Add
+          scripts to both packages: <code>typecheck</code> (<code>tsc --noEmit</code>), <code>lint</code> (ESLint
+          enforcing the layer boundary rule), <code>test</code> (vitest). Provide example unit tests for
+          <code>Job</code> (state transitions + events), <code>PipelineRunner</code> (with fake
+          <code>NodeRunner</code>s), and <code>RunJobService</code> (with <code>InMemoryJobRepository</code>).
+        </p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ 11. CHECKLIST ═══════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">11</span>
+        <h2 class="section-title">Before you start checklist</h2>
+      </div>
+      <ul class="checklist">
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Cursor API key</strong> — cursor.com → Settings → API Keys</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Anthropic API key</strong> — console.anthropic.com — used by the reviewer step</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>GitHub Personal Access Token</strong> — with <code>repo</code> + <code>read:user</code> scopes
+          </div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Dashboard shared secret</strong> — any random string; the frontend sends it as
+            <code>X-Api-Key</code></div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Railway account</strong> — railway.app (free tier available)</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Vercel account</strong> — vercel.com (free tier available)</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Test GitHub repo</strong> — a throwaway repo to run the first agents against</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Node.js 18+</strong> — for local development before deploying</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>TypeScript familiarity</strong> — both packages use strict mode; <code>tsx</code> runs the
+            backend, Vite handles the frontend</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>React Flow docs open</strong> — reactflow.dev — reference for the v2 workflow editor's node/edge
+            API and custom node components</div>
+        </li>
+      </ul>
+    </div>
+
   </div>
-
-  <!-- ═══════════════════ 8. TIMELINE ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">08</span>
-      <h2 class="section-title">Weekend timeline</h2>
-    </div>
-    <div class="timeline">
-      <div class="tl-item">
-        <div class="tl-dot"></div>
-        <div class="tl-time">Sat · 9–11am</div>
-        <div class="tl-body">
-          <h4>Setup & scaffolding</h4>
-          <p>Create repos, configure Railway + Vercel, get all API keys, set env vars. Verify Cursor SDK connects to E2B.</p>
-        </div>
-      </div>
-      <div class="tl-item">
-        <div class="tl-dot"></div>
-        <div class="tl-time">Sat · 11am–2pm</div>
-        <div class="tl-body">
-          <h4>Backend core</h4>
-          <p>Build the Express server, agent orchestration, E2B sandbox manager, and SSE event stream.</p>
-        </div>
-      </div>
-      <div class="tl-item">
-        <div class="tl-dot"></div>
-        <div class="tl-time">Sat · 2–6pm</div>
-        <div class="tl-body">
-          <h4>GitHub integration</h4>
-          <p>Implement clone, branch, commit, push and PR creation. Test end-to-end with a simple task on a test repo.</p>
-        </div>
-      </div>
-      <div class="tl-item">
-        <div class="tl-dot"></div>
-        <div class="tl-time">Sun · 9am–1pm</div>
-        <div class="tl-body">
-          <h4>Kanban frontend</h4>
-          <p>Build the React board, card components, SSE consumer, and live log/diff viewer.</p>
-        </div>
-      </div>
-      <div class="tl-item">
-        <div class="tl-dot"></div>
-        <div class="tl-time">Sun · 1–4pm</div>
-        <div class="tl-body">
-          <h4>Polish & deploy</h4>
-          <p>Wire frontend ↔ backend, deploy both, end-to-end test with a real task. Add loading states and error handling.</p>
-        </div>
-      </div>
-      <div class="tl-item">
-        <div class="tl-dot"></div>
-        <div class="tl-time">Sun · 4–6pm</div>
-        <div class="tl-body">
-          <h4>Buffer / phase 2</h4>
-          <p>Add Upstash Redis for job history persistence, or add support for GitHub issue URLs as task input.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════ 9. CURSOR PROMPT ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">09</span>
-      <h2 class="section-title">Starting prompt for Cursor Agent</h2>
-    </div>
-    <div class="prompt-box">
-      <div class="prompt-label">Paste this into Cursor Agent to bootstrap the project</div>
-      <p>
-        Build a full-stack autonomous agent dashboard called <strong>agent-dashboard</strong> in <strong>TypeScript</strong> (strict mode, no <code>any</code>, no <code>as</code> casts).
-        It has two parts: a Node.js + Express backend in TypeScript (deployed to Railway, run via <code>tsx</code>) and a React + TypeScript frontend scaffolded with Vite (deployed to Vercel).
-        Both packages have their own <code>tsconfig.json</code> with <code>"strict": true</code>, <code>"noUncheckedIndexedAccess": true</code>, <code>"exactOptionalPropertyTypes": true</code>.<br/><br/>
-
-        <strong>Architecture — Domain-Driven Design, non-negotiable.</strong> Follow Eric Evans' classical DDD layered architecture: <strong>UI → Application → Domain → Infrastructure</strong>. Use DDD tactical patterns inside the domain — aggregates, entities, value objects, domain events, repositories, domain services, factories — plus an <strong>Anti-Corruption Layer</strong> in infrastructure that translates Cursor SDK / E2B / Octokit responses into our domain language. The <code>domain/</code> layer has zero framework or SDK imports, zero I/O, and never reads <code>process.env</code>.<br/><br/>
-
-        <strong>Per-layer rules.</strong>
-        <em>Domain</em> — <code>Job</code> is an aggregate root; <code>Pipeline</code> + <code>PipelineNode</code> are entities inside the aggregate; <code>JobId</code>, <code>JobStatus</code>, <code>NodeType</code>, <code>RepositoryUrl</code>, <code>Branch</code>, <code>PullRequest</code> are value objects (immutable, validated in constructor, equality by value); domain events (<code>JobCreated</code>, <code>NodeCompleted</code>, <code>HumanApprovalRequested</code>, <code>JobCompleted</code>) are raised by the aggregate; the <code>JobRepository</code> interface lives in <code>domain/job/</code>; <code>PipelineExecutor</code> is a domain service.
-        <em>Application</em> — one application service per use case (<code>CreateJobService</code>, <code>RunJobService</code>, <code>ApproveHumanGateService</code>, <code>ListRepositoriesService</code>); they load aggregates via repositories, invoke domain services, save, then dispatch domain events. No business rules here.
-        <em>Infrastructure</em> — <code>InMemoryJobRepository</code> implements <code>JobRepository</code>; the <strong>ACL</strong> (<code>infrastructure/acl/</code>) wraps Cursor SDK, E2B, and Octokit and exposes domain-language methods; <code>NodeExecutor</code> implementations live in <code>infrastructure/executors/</code>, one per <code>NodeType</code> (add a new node type = add a new file, never edit <code>PipelineExecutor</code>).
-        <em>UI</em> — Express controllers (backend) and React (frontend) only. Controllers validate with zod, call an application service, serialize the response.<br/><br/>
-
-        <strong>Ubiquitous language.</strong> Every identifier matches a term in this brief — Job, Pipeline, Node, Spec, Implement, Review, Human Gate, Pull Request, Repository. No abbreviations, no synonyms.<br/><br/>
-
-        <strong>SOLID applied inside DDD.</strong> (S) one class per file, one responsibility. (O) new node behaviour = new <code>NodeExecutor</code>, registered in the registry; never edit the domain service. (L) repository implementations are substitutable — tests use <code>InMemoryJobRepository</code>. (I) split read/write repository interfaces when callers don't need both. (D) application services depend on the domain repository <em>interface</em>, never on Octokit/E2B directly.<br/><br/>
-
-        <strong>Clean Code.</strong> Functions ≤ 20 lines, single purpose. Intention-revealing names. No <code>any</code>, no magic strings — string-literal unions (<code>NodeType</code>) and enums (<code>JobStatus</code>). Fallible operations return <code>Result&lt;T, E&gt;</code> from <code>shared/Result.ts</code>. Comments explain <em>why</em>, never <em>what</em>. Validate env vars with zod in <code>config/env.ts</code> — the only file allowed to touch <code>process.env</code>.<br/><br/>
-
-        <strong>Layer enforcement.</strong> Use <code>eslint-plugin-boundaries</code> to forbid: domain importing anything outside <code>domain/</code> or <code>shared/</code>; application importing infrastructure or UI; UI and infrastructure importing each other.<br/><br/>
-
-        <strong>Backend.</strong> Expose four endpoints behind thin controllers in <code>ui/http/</code> —
-        <strong>GET /github/repos</strong>, <strong>POST /jobs</strong>, <strong>GET /jobs/:id/stream</strong> (SSE), <strong>POST /jobs/:id/approve</strong>.
-        Each controller validates input with zod, calls an application service, serializes the response.
-        Implement the Job aggregate with proper invariants (state transitions enforced in <code>Job</code>; <code>Pipeline</code> rejects cycles and disallows removing locked nodes). The <code>PipelineExecutor</code> domain service walks the execution plan and delegates to a <code>NodeExecutor</code> registry — one implementation per <code>NodeType</code> in <code>infrastructure/executors/</code>. <em>humanGate</em> calls <code>job.requestApproval(nodeId)</code> and awaits a deferred promise resolved by <code>POST /jobs/:id/approve</code>; <em>condition</em> evaluates a sandboxed JS expression and skips one outgoing branch. When the pipeline completes, the <code>GitHubSourceService</code> (ACL) pushes the branch and opens the PR. The repo never travels through env vars — it's a <code>RepositoryUrl</code> value object on the Job aggregate, supplied by the client.
-        Env vars validated by zod in <code>config/env.ts</code>: CURSOR_API_KEY, E2B_API_KEY, GITHUB_TOKEN (with <code>repo</code> + <code>read:user</code>), PORT.<br/><br/>
-
-        <strong>Frontend.</strong> Same four-layer DDD structure. React lives <em>only</em> in <code>ui/</code> — never inside <code>domain/</code> or <code>application/</code>.
-        The frontend's domain holds client-side invariants (e.g. <code>Pipeline</code> rejects cycles before the user can submit), value objects, and a thin read model. <code>infrastructure/</code> wraps <code>fetch</code> and <code>EventSource</code> in clients (<code>JobsApiClient</code>, <code>GitHubApiClient</code>, <code>SSEJobEventStream</code>). Application services (<code>CreateJobService</code>, <code>SubscribeToJobService</code>, …) take those clients via constructor injection — React hooks resolve services from a DI container in <code>config/container.ts</code>.
-        On load, call <code>ListRepositoriesService</code> and cache. Build two views:
-        (1) A <strong>Kanban board</strong> with columns Pending / Running / Waiting Approval / Done — each card shows task name, target repo badge, active node highlighted, live SSE log, PR link when done, Approve button when waiting.
-        (2) A <strong>Workflow Editor</strong> (React Flow) — palette: Spec (locked), Implement (locked), Review, Tests, Docs, Human Gate, Condition, Custom Prompt. Each node has an editable config panel.
-        <strong>New Task form</strong>: task description, searchable repo dropdown (recently pushed first), "Customize workflow" toggle that clones the global default.
-        <strong>Settings page</strong> stores the global default workflow.
-        Use Tailwind CSS. Scaffold with Vite (<code>react-ts</code> template); install <code>typescript</code>, <code>@types/node</code>, <code>@types/express</code>, <code>@types/react</code>, <code>@types/react-dom</code>, <code>tsx</code>, <code>zod</code>, <code>eslint-plugin-boundaries</code>, <code>vitest</code>. Include a root README. Add scripts to both packages: <code>typecheck</code> (<code>tsc --noEmit</code>), <code>lint</code> (ESLint enforcing the layer boundary rule), <code>test</code> (vitest). Provide example unit tests for the <code>Job</code> aggregate (invariants + events), the <code>PipelineExecutor</code> domain service (with fake <code>NodeExecutor</code>s), and <code>RunJobService</code> (with <code>InMemoryJobRepository</code>).
-      </p>
-    </div>
-  </div>
-
-  <!-- ═══════════════════ 10. CHECKLIST ═══════════════════ -->
-  <div class="section">
-    <div class="section-header">
-      <span class="section-number">10</span>
-      <h2 class="section-title">Before you start checklist</h2>
-    </div>
-    <ul class="checklist">
-      <li><div class="check-box"></div><div><strong>Cursor API key</strong> — cursor.com → Settings → API Keys</div></li>
-      <li><div class="check-box"></div><div><strong>E2B account + API key</strong> — e2b.dev (free tier available)</div></li>
-      <li><div class="check-box"></div><div><strong>GitHub Personal Access Token</strong> — with <code>repo</code> scope</div></li>
-      <li><div class="check-box"></div><div><strong>Railway account</strong> — railway.app (free tier available)</div></li>
-      <li><div class="check-box"></div><div><strong>Vercel account</strong> — vercel.com (free tier available)</div></li>
-      <li><div class="check-box"></div><div><strong>Test GitHub repo</strong> — a throwaway repo to run the first agents against</div></li>
-      <li><div class="check-box"></div><div><strong>Node.js 18+</strong> — for local development before deploying</div></li>
-      <li><div class="check-box"></div><div><strong>TypeScript familiarity</strong> — both packages use strict mode; <code>tsx</code> runs the backend, Vite handles the frontend</div></li>
-      <li><div class="check-box"></div><div><strong>DDD tactical patterns</strong> — comfortable with aggregates, value objects, domain events, repositories, domain services, application services, anti-corruption layer</div></li>
-      <li><div class="check-box"></div><div><strong>SOLID &amp; Clean Code refresher</strong> — short functions, intention-revealing names, constructor injection, no magic strings</div></li>
-      <li><div class="check-box"></div><div><strong>React Flow docs open</strong> — reactflow.dev — reference for node/edge API and custom node components</div></li>
-    </ul>
-  </div>
-
-</div>
 </body>
+
 </html>
