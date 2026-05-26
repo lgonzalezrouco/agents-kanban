@@ -2,9 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Status
+## Documentation lookup (Context7)
 
-pnpm monorepo on branch `pr1/bootstrap` (see `.worktrees/pr1-bootstrap` or merge PR): `backend/`, `frontend/`, root tooling, CI. PR 1 hello-world is implemented locally; Railway/Vercel deploy is still manual.
+When you need library, framework, SDK, API, or CLI documentation — setup steps, config options, signatures, migrations, or library-specific debugging — use **Context7** (the `context7` MCP server) instead of relying on training data or web search. Prefer it for React, Express, Vite, Vitest, Zod, `@cursor/sdk`, Octokit, Railway, Vercel, and similar dependencies in this repo.
 
 ## Dependencies (pnpm)
 

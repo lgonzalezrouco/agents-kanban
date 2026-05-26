@@ -18,6 +18,7 @@ Cloud-hosted dashboard for running Cursor SDK agents through a Plan → Human Ga
 
 ```bash
 pnpm install
+# Installs git hooks (Prettier on staged files via husky + lint-staged)
 
 # Backend
 export DASHBOARD_SECRET=dev-secret
@@ -46,8 +47,11 @@ pnpm dev
 | `pnpm typecheck`    | TypeScript strict check (both pkgs) |
 | `pnpm lint`         | ESLint + layer boundaries           |
 | `pnpm test`         | Vitest (both packages)              |
-| `pnpm format:check` | Prettier                            |
+| `pnpm format`       | Prettier (write)                    |
+| `pnpm format:check` | Prettier (CI check)                 |
 | `pnpm build`        | Production frontend build           |
+
+Git hooks run `prettier --write` on staged files before each commit (same rules as CI).
 
 ## Environment variables
 

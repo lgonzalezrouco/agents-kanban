@@ -1,0 +1,151 @@
+import { DomainError } from '../../shared/errors.js';
+import { Entity } from '../shared/Entity.js';
+import { JobId } from './JobId.js';
+import { JobStatus } from './JobStatus.js';
+import type { JobConfig } from './JobConfig.js';
+import { DEFAULT_JOB_CONFIG } from './JobConfig.js';
+import type { JobError } from './JobError.js';
+import type { Pipeline } from '../pipeline/Pipeline.js';
+import type { RepositoryUrl } from '../source/RepositoryUrl.js';
+import type { Plan } from '../plan/Plan.js';
+import type { PullRequest } from '../source/PullRequest.js';
+import type { Review } from '../review/Review.js';
+import { JobCreated } from './events/JobCreated.js';
+import { PlanProduced } from './events/PlanProduced.js';
+import { HumanApprovalRequested } from './events/HumanApprovalRequested.js';
+import { JobApproved } from './events/JobApproved.js';
+import { PullRequestOpened } from './events/PullRequestOpened.js';
+import { ReviewCompleted } from './events/ReviewCompleted.js';
+import { JobCompleted } from './events/JobCompleted.js';
+import { JobFailed } from './events/JobFailed.js';
+import { ReviewFailed } from './events/ReviewFailed.js';
+
+export class Job extends Entity<JobId> {
+  private _status: JobStatus;
+  private _plan: Plan | null = null;
+  private _pullRequest: PullRequest | null = null;
+  private _review: Review | null = null;
+  private _error: JobError | null = null;
+
+  private constructor(
+    id: JobId,
+    readonly task: string,
+    readonly repository: RepositoryUrl,
+    readonly pipeline: Pipeline,
+    readonly config: JobConfig,
+    status: JobStatus,
+  ) {
+    super(id);
+    this._status = status;
+  }
+
+  static create(
+    task: string,
+    repository: RepositoryUrl,
+    pipeline: Pipeline,
+    config: JobConfig = DEFAULT_JOB_CONFIG,
+  ): Job {
+    const job = new Job(JobId.generate(), task, repository, pipeline, config, JobStatus.Pending);
+    job.record(new JobCreated(job.id));
+    return job;
+  }
+
+  get status(): JobStatus {
+    return this._status;
+  }
+
+  get plan(): Plan | null {
+    return this._plan;
+  }
+
+  get pullRequest(): PullRequest | null {
+    return this._pullRequest;
+  }
+
+  get review(): Review | null {
+    return this._review;
+  }
+
+  get error(): JobError | null {
+    return this._error;
+  }
+
+  start(): void {
+    this.transition(JobStatus.Running);
+  }
+
+  recordPlan(plan: Plan): void {
+    if (!this._status.equals(JobStatus.Running)) {
+      throw new DomainError(`recordPlan requires Running status; got ${this._status}`);
+    }
+    this._plan = plan;
+    this.record(new PlanProduced(this.id, plan));
+  }
+
+  requestApproval(): void {
+    if (!this.config.humanGateAfterPlan) {
+      throw new DomainError('humanGateAfterPlan is disabled for this job');
+    }
+    this.transition(JobStatus.WaitingApproval);
+    this.record(new HumanApprovalRequested(this.id));
+  }
+
+  approve(): void {
+    this.transition(JobStatus.Running);
+    this.record(new JobApproved(this.id));
+  }
+
+  recordPullRequest(pr: PullRequest): void {
+    if (!this._status.equals(JobStatus.Running)) {
+      throw new DomainError(`recordPullRequest requires Running status; got ${this._status}`);
+    }
+    this._pullRequest = pr;
+    this.record(new PullRequestOpened(this.id, pr));
+  }
+
+  startReview(): void {
+    if (this.config.reviewer === null) {
+      throw new DomainError('Reviewer is not configured for this job');
+    }
+    this.transition(JobStatus.Reviewing);
+  }
+
+  recordReview(review: Review): void {
+    if (!this._status.equals(JobStatus.Reviewing)) {
+      throw new DomainError(`recordReview requires Reviewing status; got ${this._status}`);
+    }
+    this._review = review;
+    this.record(new ReviewCompleted(this.id, review));
+  }
+
+  // Reviewer failure is non-fatal: job stays in Reviewing, then finish() moves it to Done.
+  recordReviewFailure(error: JobError): void {
+    if (!this._status.equals(JobStatus.Reviewing)) {
+      throw new DomainError(`recordReviewFailure requires Reviewing status; got ${this._status}`);
+    }
+    this._error = error;
+    this.record(new ReviewFailed(this.id, error));
+  }
+
+  finish(): void {
+    this.transition(JobStatus.Done);
+    this.record(new JobCompleted(this.id));
+  }
+
+  fail(error: JobError): void {
+    this._error = error;
+    this.transition(JobStatus.Failed);
+    this.record(new JobFailed(this.id, error));
+  }
+
+  cancel(): void {
+    this.fail({ message: 'Job was cancelled', code: 'Cancelled' });
+  }
+
+  private transition(next: JobStatus): void {
+    if (!this._status.canTransitionTo(next)) {
+      throw new DomainError(`Invalid transition: ${this._status} → ${next}`);
+    }
+    this._status = next;
+  }
+}
