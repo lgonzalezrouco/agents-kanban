@@ -1,0 +1,27 @@
+import type { Job } from '../job/Job.js';
+import type { NodeRunner } from './NodeRunner.js';
+import type { NodeType } from '../pipeline/NodeType.js';
+import { JobStatus } from '../job/JobStatus.js';
+import { DomainError } from '../../shared/errors.js';
+
+export class PipelineRunner {
+  constructor(private readonly runners: ReadonlyMap<NodeType, NodeRunner>) {}
+
+  async run(job: Job): Promise<void> {
+    for (const node of job.pipeline.executionPlan().order()) {
+      // Exit early if job entered a terminal or paused state
+      if (
+        job.status.equals(JobStatus.WaitingApproval) ||
+        job.status.equals(JobStatus.Done) ||
+        job.status.equals(JobStatus.Failed)
+      ) {
+        break;
+      }
+      const runner = this.runners.get(node.type);
+      if (!runner) {
+        throw new DomainError(`No runner registered for node type: "${node.type}"`);
+      }
+      await runner.run(job, node);
+    }
+  }
+}
