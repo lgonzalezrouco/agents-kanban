@@ -4,6 +4,7 @@ import type { EventPublisher } from '../model/shared/EventPublisher.js';
 import type { JobId } from '../model/job/JobId.js';
 import { err, ok } from '../shared/Result.js';
 import type { Result } from '../shared/Result.js';
+import { saveAndPublishJobEvents } from './saveAndPublishJobEvents.js';
 
 export class CancelJobService {
   constructor(
@@ -19,8 +20,7 @@ export class CancelJobService {
     }
 
     job.cancel();
-    await this.jobs.save(job);
-    await this.publisher.dispatch(job.pullEvents());
+    await saveAndPublishJobEvents(this.jobs, this.publisher, job);
     return ok(undefined);
   }
 }

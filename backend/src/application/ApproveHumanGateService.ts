@@ -5,6 +5,7 @@ import type { JobId } from '../model/job/JobId.js';
 import type { RunJobService } from './RunJobService.js';
 import { err, ok } from '../shared/Result.js';
 import type { Result } from '../shared/Result.js';
+import { saveAndPublishJobEvents } from './saveAndPublishJobEvents.js';
 
 export class ApproveHumanGateService {
   constructor(
@@ -19,8 +20,7 @@ export class ApproveHumanGateService {
     if (!job.status.equals(JobStatus.WaitingApproval)) return err('invalid_status');
 
     job.approve();
-    await this.jobs.save(job);
-    await this.publisher.dispatch(job.pullEvents());
+    await saveAndPublishJobEvents(this.jobs, this.publisher, job);
 
     const runResult = await this.runJob.execute(jobId);
     if (runResult.ok === false && runResult.error === 'not_found') {

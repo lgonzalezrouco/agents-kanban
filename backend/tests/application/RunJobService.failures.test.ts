@@ -5,9 +5,9 @@ import { RunJobService } from '../../src/application/RunJobService.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
 import type { JobConfig } from '../../src/model/job/JobConfig.js';
-import { FakePlanExecutor } from './fakes/FakePlanExecutor.js';
-import { FakeImplementExecutor } from './fakes/FakeImplementExecutor.js';
-import { FakeReviewExecutor } from './fakes/FakeReviewExecutor.js';
+import { FakePlanRunner } from './fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildRunner } from './buildRunner.js';
 import { buildPipelineNoGate, makePlan, makePR } from './helpers.js';
@@ -19,26 +19,26 @@ const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
 describe('RunJobService — failure branches', () => {
   let jobs: InMemoryJobRepository;
   let publisher: FakeEventPublisher;
-  let planExec: FakePlanExecutor;
-  let implExec: FakeImplementExecutor;
-  let reviewExec: FakeReviewExecutor;
+  let planRunner: FakePlanRunner;
+  let implRunner: FakeImplementRunner;
+  let reviewRunner: FakeReviewRunner;
   let runJobService: RunJobService;
   let createJobService: CreateJobService;
 
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
-    planExec = new FakePlanExecutor();
-    implExec = new FakeImplementExecutor();
-    reviewExec = new FakeReviewExecutor();
-    implExec.setResult(makePR());
-    const runner = buildRunner(planExec, implExec, reviewExec);
+    planRunner = new FakePlanRunner();
+    implRunner = new FakeImplementRunner();
+    reviewRunner = new FakeReviewRunner();
+    implRunner.setResult(makePR());
+    const runner = buildRunner(planRunner, implRunner, reviewRunner);
     runJobService = new RunJobService(jobs, runner, publisher);
     createJobService = new CreateJobService(jobs, publisher);
   });
 
   it('plan executor throws → JobFailed with code PlanFailed, no PlanProduced event', async () => {
-    planExec.setShouldThrow(true);
+    planRunner.setShouldThrow(true);
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,
@@ -55,8 +55,8 @@ describe('RunJobService — failure branches', () => {
   });
 
   it('implement executor throws → JobFailed with code ImplementFailed, PlanProduced event still emitted', async () => {
-    planExec.setResult(makePlan());
-    implExec.setShouldThrow(true);
+    planRunner.setResult(makePlan());
+    implRunner.setShouldThrow(true);
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,

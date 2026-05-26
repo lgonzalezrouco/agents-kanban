@@ -6,33 +6,90 @@ import { ApproveHumanGateService } from '../../src/application/ApproveHumanGateS
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
 import type { JobConfig } from '../../src/model/job/JobConfig.js';
-import { FakePlanExecutor } from './fakes/FakePlanExecutor.js';
-import { FakeImplementExecutor } from './fakes/FakeImplementExecutor.js';
-import { FakeReviewExecutor } from './fakes/FakeReviewExecutor.js';
+import type { PullRequest } from '../../src/model/source/PullRequest.js';
+import type { DomainEvent } from '../../src/model/shared/DomainEvent.js';
+import type { Job } from '../../src/model/job/Job.js';
+import type { PipelineNode } from '../../src/model/pipeline/PipelineNode.js';
+import type { ImplementRunner } from '../../src/model/runner/ImplementRunner.js';
+import { DomainError } from '../../src/shared/errors.js';
+import { FakePlanRunner } from './fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildRunner } from './buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR, makeReview } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
 
+class DeferredImplementRunner implements ImplementRunner {
+  readonly nodeType = 'implement' as const;
+  private resolvePullRequest: ((pullRequest: PullRequest) => void) | null = null;
+  private markStarted: (() => void) | null = null;
+  readonly started: Promise<void>;
+
+  constructor() {
+    this.started = new Promise((resolve) => {
+      this.markStarted = resolve;
+    });
+  }
+
+  async run(job: Job, _node: PipelineNode): Promise<void> {
+    if (job.pullRequest !== null) return;
+    if (job.plan === null) throw new DomainError('Cannot implement: plan is missing');
+    if (this.markStarted === null) throw new Error('Start marker is missing');
+    this.markStarted();
+    const pullRequest = await new Promise<PullRequest>((resolve) => {
+      this.resolvePullRequest = resolve;
+    });
+    job.recordPullRequest(pullRequest);
+  }
+
+  resolve(pullRequest: PullRequest): void {
+    if (this.resolvePullRequest === null) throw new Error('Implement has not started');
+    this.resolvePullRequest(pullRequest);
+  }
+}
+
+class FailingPlanEventPublisher extends FakeEventPublisher {
+  async dispatch(events: DomainEvent[]): Promise<void> {
+    if (events.some((event) => event.constructor.name === 'PlanProduced')) {
+      throw new Error('Publisher is unavailable');
+    }
+    await super.dispatch(events);
+  }
+}
+
+class FailsOnceOnJobCompletedPublisher extends FakeEventPublisher {
+  private hasFailed = false;
+
+  async dispatch(events: DomainEvent[]): Promise<void> {
+    const hasJobCompleted = events.some((event) => event.constructor.name === 'JobCompleted');
+    if (hasJobCompleted && !this.hasFailed) {
+      this.hasFailed = true;
+      throw new Error('Publisher is unavailable');
+    }
+    await super.dispatch(events);
+  }
+}
+
 describe('RunJobService — golden path', () => {
   let jobs: InMemoryJobRepository;
   let publisher: FakeEventPublisher;
-  let planExec: FakePlanExecutor;
-  let implExec: FakeImplementExecutor;
-  let reviewExec: FakeReviewExecutor;
+  let planRunner: FakePlanRunner;
+  let implRunner: FakeImplementRunner;
+  let reviewRunner: FakeReviewRunner;
   let runJobService: RunJobService;
   let createJobService: CreateJobService;
 
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
-    planExec = new FakePlanExecutor();
-    implExec = new FakeImplementExecutor();
-    reviewExec = new FakeReviewExecutor();
-    planExec.setResult(makePlan());
-    implExec.setResult(makePR());
-    const runner = buildRunner(planExec, implExec, reviewExec);
+    planRunner = new FakePlanRunner();
+    implRunner = new FakeImplementRunner();
+    reviewRunner = new FakeReviewRunner();
+    planRunner.setResult(makePlan());
+    implRunner.setResult(makePR());
+    const runner = buildRunner(planRunner, implRunner, reviewRunner);
     runJobService = new RunJobService(jobs, runner, publisher);
     createJobService = new CreateJobService(jobs, publisher);
   });
@@ -96,9 +153,82 @@ describe('RunJobService — golden path', () => {
     expect(saved?.status.equals(JobStatus.Done)).toBe(true);
   });
 
+  it('dispatches plan events before implementation finishes', async () => {
+    const deferredImpl = new DeferredImplementRunner();
+    const runner = buildRunner(planRunner, deferredImpl, reviewRunner);
+    runJobService = new RunJobService(jobs, runner, publisher);
+    const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
+    const job = await createJobService.execute({
+      task: 'implement feature',
+      repository: repo,
+      pipeline: buildPipelineNoGate(),
+      config: noGate,
+    });
+
+    const runPromise = runJobService.execute(job.id);
+    await deferredImpl.started;
+    const eventTypesWhileImplementPending = publisher.eventTypes;
+    deferredImpl.resolve(makePR());
+    await runPromise;
+
+    expect(eventTypesWhileImplementPending).toContain('PlanProduced');
+    expect(eventTypesWhileImplementPending).not.toContain('PullRequestOpened');
+  });
+
+  it('keeps publication failures separate from pipeline failures', async () => {
+    publisher = new FailingPlanEventPublisher();
+    runJobService = new RunJobService(
+      jobs,
+      buildRunner(planRunner, implRunner, reviewRunner),
+      publisher,
+    );
+    createJobService = new CreateJobService(jobs, publisher);
+    const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
+    const job = await createJobService.execute({
+      task: 'implement feature',
+      repository: repo,
+      pipeline: buildPipelineNoGate(),
+      config: noGate,
+    });
+
+    await expect(runJobService.execute(job.id)).rejects.toThrow('Publisher is unavailable');
+
+    const saved = await jobs.findById(job.id);
+    expect(saved?.status.equals(JobStatus.Failed)).toBe(false);
+    expect(saved?.pullEvents().map((event) => event.constructor.name)).toContain('PlanProduced');
+  });
+
+  it('flushes retained terminal events before returning terminal', async () => {
+    publisher = new FailsOnceOnJobCompletedPublisher();
+    runJobService = new RunJobService(
+      jobs,
+      buildRunner(planRunner, implRunner, reviewRunner),
+      publisher,
+    );
+    createJobService = new CreateJobService(jobs, publisher);
+    const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
+    const job = await createJobService.execute({
+      task: 'implement feature',
+      repository: repo,
+      pipeline: buildPipelineNoGate(),
+      config: noGate,
+    });
+
+    await expect(runJobService.execute(job.id)).rejects.toThrow('Publisher is unavailable');
+    const retryResult = await runJobService.execute(job.id);
+
+    expect(retryResult.ok).toBe(false);
+    if (!retryResult.ok) expect(retryResult.error).toBe('terminal');
+    expect(publisher.eventTypes).toContain('JobCompleted');
+    const saved = await jobs.findById(job.id);
+    expect(saved?.pullEvents().map((event) => event.constructor.name)).not.toContain(
+      'JobCompleted',
+    );
+  });
+
   it('handles reviewer flow: PlanProduced, PullRequestOpened, ReviewCompleted, JobCompleted', async () => {
     const review = makeReview();
-    reviewExec.setResult(review);
+    reviewRunner.setResult(review);
     const withReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: { model: 'opus-4.7' } };
     const job = await createJobService.execute({
       task: 'implement feature',
@@ -120,7 +250,7 @@ describe('RunJobService — golden path', () => {
   });
 
   it('non-fatal reviewer failure: ReviewFailed event emitted, job still reaches Done', async () => {
-    reviewExec.setShouldThrow(true);
+    reviewRunner.setShouldThrow(true);
     const withReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: { model: 'opus-4.7' } };
     const job = await createJobService.execute({
       task: 'implement feature',

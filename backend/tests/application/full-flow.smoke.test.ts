@@ -10,9 +10,9 @@ import { PullRequest } from '../../src/model/source/PullRequest.js';
 import { Branch } from '../../src/model/source/Branch.js';
 import { Review } from '../../src/model/review/Review.js';
 import type { JobConfig } from '../../src/model/job/JobConfig.js';
-import { FakePlanExecutor } from './fakes/FakePlanExecutor.js';
-import { FakeImplementExecutor } from './fakes/FakeImplementExecutor.js';
-import { FakeReviewExecutor } from './fakes/FakeReviewExecutor.js';
+import { FakePlanRunner } from './fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildRunner } from './buildRunner.js';
 import { buildPipeline } from './helpers.js';
@@ -24,17 +24,17 @@ describe('full-flow smoke test', () => {
     // Setup
     const jobs = new InMemoryJobRepository();
     const publisher = new FakeEventPublisher();
-    const planExec = new FakePlanExecutor();
-    const implExec = new FakeImplementExecutor();
-    const reviewExec = new FakeReviewExecutor();
+    const planRunner = new FakePlanRunner();
+    const implRunner = new FakeImplementRunner();
+    const reviewRunner = new FakeReviewRunner();
 
-    planExec.setResult(new Plan('## Plan\n\nStep 1', new Date()));
-    implExec.setResult(
+    planRunner.setResult(new Plan('## Plan\n\nStep 1', new Date()));
+    implRunner.setResult(
       PullRequest.from(1, 'https://github.com/owner/repo/pull/1', Branch.from('feature/x')),
     );
-    reviewExec.setResult(new Review('LGTM', 'opus-4.7', new Date()));
+    reviewRunner.setResult(new Review('LGTM', 'opus-4.7', new Date()));
 
-    const runner = buildRunner(planExec, implExec, reviewExec);
+    const runner = buildRunner(planRunner, implRunner, reviewRunner);
     const runJobService = new RunJobService(jobs, runner, publisher);
     const createJobService = new CreateJobService(jobs, publisher);
     const approveService = new ApproveHumanGateService(jobs, publisher, runJobService);

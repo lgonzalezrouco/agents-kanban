@@ -5,9 +5,9 @@ import { JobStatus } from '../../../src/model/job/JobStatus.js';
 import { RepositoryUrl } from '../../../src/model/source/RepositoryUrl.js';
 import { DomainError } from '../../../src/shared/errors.js';
 import type { JobConfig } from '../../../src/model/job/JobConfig.js';
-import { FakePlanExecutor } from '../../application/fakes/FakePlanExecutor.js';
-import { FakeImplementExecutor } from '../../application/fakes/FakeImplementExecutor.js';
-import { FakeReviewExecutor } from '../../application/fakes/FakeReviewExecutor.js';
+import { FakePlanRunner } from '../../application/fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from '../../application/fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from '../../application/fakes/FakeReviewRunner.js';
 import { buildRunner } from '../../application/buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from '../../application/helpers.js';
 
@@ -17,18 +17,18 @@ const noGateNoReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: null 
 const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
 
 describe('PipelineRunner', () => {
-  let planExec: FakePlanExecutor;
-  let implExec: FakeImplementExecutor;
-  let reviewExec: FakeReviewExecutor;
+  let planRunner: FakePlanRunner;
+  let implRunner: FakeImplementRunner;
+  let reviewRunner: FakeReviewRunner;
   let runner: PipelineRunner;
 
   beforeEach(() => {
-    planExec = new FakePlanExecutor();
-    implExec = new FakeImplementExecutor();
-    reviewExec = new FakeReviewExecutor();
-    runner = buildRunner(planExec, implExec, reviewExec);
-    planExec.setResult(makePlan());
-    implExec.setResult(makePR());
+    planRunner = new FakePlanRunner();
+    implRunner = new FakeImplementRunner();
+    reviewRunner = new FakeReviewRunner();
+    runner = buildRunner(planRunner, implRunner, reviewRunner);
+    planRunner.setResult(makePlan());
+    implRunner.setResult(makePR());
   });
 
   it('walks nodes in execution-plan order: plan → implement', async () => {

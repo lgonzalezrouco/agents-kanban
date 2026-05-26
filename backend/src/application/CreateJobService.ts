@@ -4,6 +4,7 @@ import type { EventPublisher } from '../model/shared/EventPublisher.js';
 import type { RepositoryUrl } from '../model/source/RepositoryUrl.js';
 import type { Pipeline } from '../model/pipeline/Pipeline.js';
 import type { JobConfig } from '../model/job/JobConfig.js';
+import { saveAndPublishJobEvents } from './saveAndPublishJobEvents.js';
 
 export class CreateJobService {
   constructor(
@@ -18,8 +19,7 @@ export class CreateJobService {
     config?: JobConfig;
   }): Promise<Job> {
     const job = Job.create(input.task, input.repository, input.pipeline, input.config);
-    await this.jobs.save(job);
-    await this.publisher.dispatch(job.pullEvents());
+    await saveAndPublishJobEvents(this.jobs, this.publisher, job);
     return job;
   }
 }

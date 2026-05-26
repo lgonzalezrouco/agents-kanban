@@ -6,10 +6,17 @@ import { ListJobsService } from '../../src/application/ListJobsService.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { JobId } from '../../src/model/job/JobId.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
+import type { DomainEvent } from '../../src/model/shared/DomainEvent.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildPipelineNoGate } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
+
+class RejectingEventPublisher extends FakeEventPublisher {
+  async dispatch(_events: DomainEvent[]): Promise<void> {
+    throw new Error('Publisher is unavailable');
+  }
+}
 
 describe('CreateJobService', () => {
   let jobs: InMemoryJobRepository;
@@ -54,6 +61,24 @@ describe('CreateJobService', () => {
     expect(job.status.equals(JobStatus.Pending)).toBe(true);
     expect(job.task).toBe('implement feature');
     expect(job.repository.equals(repo)).toBe(true);
+  });
+
+  it('retains JobCreated when dispatch fails', async () => {
+    publisher = new RejectingEventPublisher();
+    createJobService = new CreateJobService(jobs, publisher);
+
+    await expect(
+      createJobService.execute({
+        task: 'implement feature',
+        repository: repo,
+        pipeline: buildPipelineNoGate(),
+      }),
+    ).rejects.toThrow('Publisher is unavailable');
+
+    const savedJobs = await jobs.findAll();
+    const saved = savedJobs[0];
+    if (!saved) throw new Error('test setup: job not saved');
+    expect(saved.pullEvents().map((event) => event.constructor.name)).toContain('JobCreated');
   });
 });
 

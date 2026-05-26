@@ -4,10 +4,12 @@ import type { NodeType } from '../pipeline/NodeType.js';
 import { JobStatus } from '../job/JobStatus.js';
 import { DomainError } from '../../shared/errors.js';
 
+type NodeCompletedHandler = (job: Job) => Promise<void>;
+
 export class PipelineRunner {
   constructor(private readonly runners: ReadonlyMap<NodeType, NodeRunner>) {}
 
-  async run(job: Job): Promise<void> {
+  async run(job: Job, onNodeCompleted?: NodeCompletedHandler): Promise<void> {
     for (const node of job.pipeline.executionPlan().order()) {
       // Exit early if job entered a terminal or paused state
       if (
@@ -23,6 +25,7 @@ export class PipelineRunner {
         throw new DomainError(`No runner registered for node type: "${node.type}"`);
       }
       await runner.run(job, node);
+      if (onNodeCompleted) await onNodeCompleted(job);
     }
   }
 }

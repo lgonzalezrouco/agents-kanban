@@ -7,9 +7,10 @@ import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { JobId } from '../../src/model/job/JobId.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
 import type { JobConfig } from '../../src/model/job/JobConfig.js';
-import { FakePlanExecutor } from './fakes/FakePlanExecutor.js';
-import { FakeImplementExecutor } from './fakes/FakeImplementExecutor.js';
-import { FakeReviewExecutor } from './fakes/FakeReviewExecutor.js';
+import type { DomainEvent } from '../../src/model/shared/DomainEvent.js';
+import { FakePlanRunner } from './fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildRunner } from './buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from './helpers.js';
@@ -19,12 +20,18 @@ const repo = RepositoryUrl.from('owner', 'repo');
 const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
 const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
 
+class RejectingEventPublisher extends FakeEventPublisher {
+  async dispatch(_events: DomainEvent[]): Promise<void> {
+    throw new Error('Publisher is unavailable');
+  }
+}
+
 describe('CancelJobService', () => {
   let jobs: InMemoryJobRepository;
   let publisher: FakeEventPublisher;
-  let planExec: FakePlanExecutor;
-  let implExec: FakeImplementExecutor;
-  let reviewExec: FakeReviewExecutor;
+  let planRunner: FakePlanRunner;
+  let implRunner: FakeImplementRunner;
+  let reviewRunner: FakeReviewRunner;
   let runJobService: RunJobService;
   let cancelJobService: CancelJobService;
   let createJobService: CreateJobService;
@@ -32,12 +39,12 @@ describe('CancelJobService', () => {
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
-    planExec = new FakePlanExecutor();
-    implExec = new FakeImplementExecutor();
-    reviewExec = new FakeReviewExecutor();
-    planExec.setResult(makePlan());
-    implExec.setResult(makePR());
-    const runner = buildRunner(planExec, implExec, reviewExec);
+    planRunner = new FakePlanRunner();
+    implRunner = new FakeImplementRunner();
+    reviewRunner = new FakeReviewRunner();
+    planRunner.setResult(makePlan());
+    implRunner.setResult(makePR());
+    const runner = buildRunner(planRunner, implRunner, reviewRunner);
     runJobService = new RunJobService(jobs, runner, publisher);
     cancelJobService = new CancelJobService(jobs, publisher);
     createJobService = new CreateJobService(jobs, publisher);
@@ -96,7 +103,7 @@ describe('CancelJobService', () => {
   });
 
   it('cancel from Failed returns err(terminal)', async () => {
-    planExec.setShouldThrow(true);
+    planRunner.setShouldThrow(true);
     const job = await createJobService.execute({
       task: 'task',
       repository: repo,
@@ -129,6 +136,22 @@ describe('CancelJobService', () => {
     if (!result.ok) {
       expect(result.error).toBe('terminal');
     }
+  });
+
+  it('retains JobFailed when dispatch fails during cancel', async () => {
+    const job = await createJobService.execute({
+      task: 'task',
+      repository: repo,
+      pipeline: buildPipelineNoGate(),
+      config: noGate,
+    });
+    publisher = new RejectingEventPublisher();
+    cancelJobService = new CancelJobService(jobs, publisher);
+
+    await expect(cancelJobService.execute(job.id)).rejects.toThrow('Publisher is unavailable');
+
+    const saved = await jobs.findById(job.id);
+    expect(saved?.pullEvents().map((event) => event.constructor.name)).toContain('JobFailed');
   });
 
   it('cancel from Running status → Failed with Cancelled code', async () => {
