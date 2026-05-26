@@ -1,5 +1,11 @@
+# Service root directory in Railway dashboard: backend/
+# Lockfile lives at repo root — install from monorepo root, then start this package.
+# Config path in Railway: /backend/railway.toml
+# https://docs.railway.com/deployments/monorepo
+
 [build]
 builder = "NIXPACKS"
+buildCommand = "cd .. && corepack enable && pnpm install --frozen-lockfile"
 
 [deploy]
 startCommand = "pnpm start"
