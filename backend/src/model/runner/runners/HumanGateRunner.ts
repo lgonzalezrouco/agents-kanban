@@ -9,6 +9,7 @@ export class HumanGateRunner implements NodeRunner {
     if (!job.config.humanGateAfterPlan) return;
     if (job.plan === null) return;
     if (job.pullRequest !== null) return; // already through the gate
+    if (job.humanGateApproved) return; // gate was already approved, pipeline is resuming
     job.requestApproval();
   }
 }

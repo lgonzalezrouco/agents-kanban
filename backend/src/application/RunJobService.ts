@@ -40,7 +40,10 @@ export class RunJobService {
       });
     }
 
-    if (job.status.equals(JobStatus.Running)) {
+    // Running: pipeline completed without a review step.
+    // Reviewing: ReviewRunner ran (success or non-fatal failure) and PipelineRunner exited early.
+    // Both are valid "pipeline done" states that map to Done.
+    if (job.status.equals(JobStatus.Running) || job.status.equals(JobStatus.Reviewing)) {
       job.finish();
     }
 

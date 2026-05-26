@@ -26,6 +26,7 @@ export class Job extends Entity<JobId> {
   private _pullRequest: PullRequest | null = null;
   private _review: Review | null = null;
   private _error: JobError | null = null;
+  private _humanGateApproved = false;
 
   private constructor(
     id: JobId,
@@ -70,6 +71,10 @@ export class Job extends Entity<JobId> {
     return this._error;
   }
 
+  get humanGateApproved(): boolean {
+    return this._humanGateApproved;
+  }
+
   start(): void {
     this.transition(JobStatus.Running);
   }
@@ -92,6 +97,7 @@ export class Job extends Entity<JobId> {
 
   approve(): void {
     this.transition(JobStatus.Running);
+    this._humanGateApproved = true;
     this.record(new JobApproved(this.id));
   }
 
