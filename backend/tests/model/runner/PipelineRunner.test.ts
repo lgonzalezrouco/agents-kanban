@@ -1,0 +1,77 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { PipelineRunner } from '../../../src/model/runner/PipelineRunner.js';
+import { Job } from '../../../src/model/job/Job.js';
+import { JobStatus } from '../../../src/model/job/JobStatus.js';
+import { RepositoryUrl } from '../../../src/model/source/RepositoryUrl.js';
+import { DomainError } from '../../../src/shared/errors.js';
+import type { JobConfig } from '../../../src/model/job/JobConfig.js';
+import { FakePlanRunner } from '../../application/fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from '../../application/fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from '../../application/fakes/FakeReviewRunner.js';
+import { buildRunner } from '../../application/buildRunner.js';
+import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from '../../application/helpers.js';
+
+const repo = RepositoryUrl.from('owner', 'repo');
+
+const noGateNoReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: null };
+const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
+
+describe('PipelineRunner', () => {
+  let planRunner: FakePlanRunner;
+  let implRunner: FakeImplementRunner;
+  let reviewRunner: FakeReviewRunner;
+  let runner: PipelineRunner;
+
+  beforeEach(() => {
+    planRunner = new FakePlanRunner();
+    implRunner = new FakeImplementRunner();
+    reviewRunner = new FakeReviewRunner();
+    runner = buildRunner(planRunner, implRunner, reviewRunner);
+    planRunner.setResult(makePlan());
+    implRunner.setResult(makePR());
+  });
+
+  it('walks nodes in execution-plan order: plan → implement', async () => {
+    const job = Job.create('task', repo, buildPipelineNoGate(), noGateNoReviewer);
+    job.start();
+
+    await runner.run(job);
+
+    expect(job.plan).not.toBeNull();
+    expect(job.pullRequest).not.toBeNull();
+    // Still Running after pipeline (service will call finish)
+    expect(job.status.equals(JobStatus.Running)).toBe(true);
+  });
+
+  it('throws DomainError when a node type has no registered runner', async () => {
+    // Build a runner with no runners registered
+    const emptyRunner = new PipelineRunner(new Map());
+    const job = Job.create('task', repo, buildPipelineNoGate(), noGateNoReviewer);
+    job.start();
+
+    await expect(emptyRunner.run(job)).rejects.toThrow(DomainError);
+  });
+
+  it('exits early when job enters WaitingApproval after plan + gate', async () => {
+    const job = Job.create('task', repo, buildPipeline(), withGate);
+    job.start();
+
+    await runner.run(job);
+
+    expect(job.status.equals(JobStatus.WaitingApproval)).toBe(true);
+    // ImplementRunner should NOT have been called
+    expect(job.pullRequest).toBeNull();
+  });
+
+  it('exits early when job is already Failed before running', async () => {
+    const job = Job.create('task', repo, buildPipelineNoGate(), noGateNoReviewer);
+    job.fail({ message: 'pre-failed', code: 'Unknown' });
+
+    // Should not throw, just exit early
+    await runner.run(job);
+
+    // plan should not have been set since we exited early
+    expect(job.plan).toBeNull();
+    expect(job.status.equals(JobStatus.Failed)).toBe(true);
+  });
+});

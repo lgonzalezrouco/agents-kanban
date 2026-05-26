@@ -13,6 +13,14 @@ export abstract class Entity<TId extends { equals(other: TId): boolean }> {
     return this._events.splice(0);
   }
 
+  peekEvents(): DomainEvent[] {
+    return [...this._events];
+  }
+
+  clearEvents(): void {
+    this._events.splice(0);
+  }
+
   equals(other: Entity<TId>): boolean {
     return this.id.equals(other.id);
   }
