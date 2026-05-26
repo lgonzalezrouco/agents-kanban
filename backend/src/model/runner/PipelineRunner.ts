@@ -12,6 +12,7 @@ export class PipelineRunner {
       // Exit early if job entered a terminal or paused state
       if (
         job.status.equals(JobStatus.WaitingApproval) ||
+        job.status.equals(JobStatus.Reviewing) ||
         job.status.equals(JobStatus.Done) ||
         job.status.equals(JobStatus.Failed)
       ) {
