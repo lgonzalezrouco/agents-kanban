@@ -31,19 +31,16 @@ CURSOR_API_KEY=... pnpm --filter spike-auto-create-pr spike:plan-only-first
 
 ### Observed result
 
-_Fill in after running. Capture:_
+Run date: 2026-05-26
 
-- _Did `code-on-first` open a PR? (sanity check)_
-- _Did `plan-only-first` SEND #1 (plan-only) open a PR before SEND #2 ran?_
-- _Did SEND #2 (implement) open a PR?_
-- _Any unexpected SDK error or status?_
+- **`code-on-first` (sanity):** opened PR #2 (`cursor/spike-a-sanity-7dd4`). Environment confirmed working.
+- **`plan-only-first` SEND #1 (plan-only):** agent read the repo and produced a markdown plan. No commits. **0 new PRs opened.**
+- **`plan-only-first` SEND #2 (implement):** agent created `SPIKE_A_PLAN.md`, committed, pushed, and opened PR #3 (`cursor/spike-a-plan-8fb5`). **1 new PR opened.**
+- Both runs: `result.status=finished`, no `CursorAgentError`.
 
 ### Wiring decision input
 
-_Fill in after observation. Pick one:_
-
-- _**PR only opens when commits exist.** PR 6 can leave `autoCreatePR: true` for the full Plan + Implement run._
-- _**PR opens after every completed run, even with no commits.** PR 6 must create the agent with `autoCreatePR: false`, then either (a) re-create with `autoCreatePR: true` for the implement step, or (b) drive PR creation from the implement-side server flow._
+**PR only opens when commits exist.** After a plan-only send (no commits), `autoCreatePR: true` does nothing. The PR only materialises after the send that produces actual commits. PR 6 can leave `autoCreatePR: true` set for the whole job.
 
 ## Spike B — conversation chaining (resolved by docs, no script)
 
@@ -51,17 +48,23 @@ _Fill in after observation. Pick one:_
 
 **Answer: Yes.** Sources:
 
-1. The project's `cursor-sdk` skill (`../.claude/skills/cursor-sdk/SKILL.md`), section 2 (`Agent.create(...) + agent.send(...)`): explicitly chains two `agent.send` calls and states *"Follow-up keeps full conversation context."*
+1. The project's `cursor-sdk` skill (`../.claude/skills/cursor-sdk/SKILL.md`), section 2 (`Agent.create(...) + agent.send(...)`): explicitly chains two `agent.send` calls and states _"Follow-up keeps full conversation context."_
 2. Canonical Cursor SDK docs at <https://cursor.com/docs/api/sdk/typescript>: `Agent.create` + `agent.send` is the multi-turn conversation primitive.
 
 **Wiring decision input for PR 6:** the same `Agent` instance carries conversation across `agent.send` calls. PR 6 uses **one** cloud `Agent` for Plan + Implement so the implement send has access to the plan's conversation history.
 
 ## PR 6 wiring decision
 
-_Single sentence, filled in after Spike A runs. Example: "PR 6 uses one cloud `Agent` for Plan + Implement; `autoCreatePR` strategy is `<X>` based on Spike A result."_
+PR 6 uses one cloud `Agent` for Plan + Implement with `autoCreatePR: true` set for the full job; the PR opens naturally after the Implement send (the only send that produces commits) and never fires after the plan-only send.
 
 ## Cleanup notes
 
 Track any PRs the spike scripts opened against `lgonzalezrouco/agents-kanban` here. Each spike script prints copy-pasteable `gh pr close ... --delete-branch` commands at the end of its run.
 
-_Empty until a spike has been run._
+- PR #2 `cursor/spike-a-sanity-7dd4` — Add SPIKE_A_SANITY.md — opened by `code-on-first`
+- PR #3 `cursor/spike-a-plan-8fb5` — docs: add SPIKE_A_PLAN.md — opened by `plan-only-first`
+
+```bash
+gh pr close 2 --delete-branch --repo lgonzalezrouco/agents-kanban
+gh pr close 3 --delete-branch --repo lgonzalezrouco/agents-kanban
+```
