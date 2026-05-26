@@ -51,7 +51,7 @@ _Fill in after observation. Pick one:_
 
 **Answer: Yes.** Sources:
 
-1. The project's `cursor-sdk` skill (`/.claude/skills/cursor-sdk/SKILL.md`), Pattern 2: explicitly chains two `agent.send` calls and states *"Follow-up keeps full conversation context."*
+1. The project's `cursor-sdk` skill (`../.claude/skills/cursor-sdk/SKILL.md`), section 2 (`Agent.create(...) + agent.send(...)`): explicitly chains two `agent.send` calls and states *"Follow-up keeps full conversation context."*
 2. Canonical Cursor SDK docs at <https://cursor.com/docs/api/sdk/typescript>: `Agent.create` + `agent.send` is the multi-turn conversation primitive.
 
 **Wiring decision input for PR 6:** the same `Agent` instance carries conversation across `agent.send` calls. PR 6 uses **one** cloud `Agent` for Plan + Implement so the implement send has access to the plan's conversation history.
