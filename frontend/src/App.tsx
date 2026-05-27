@@ -1,6 +1,10 @@
-import { getStatusService } from '@/config/container';
-import { HomePage } from '@/ui/pages/HomePage';
+import { BoardPage } from '@/ui/pages/BoardPage';
+import { ErrorBoundary } from '@/ui/components/ErrorBoundary';
 
 export default function App() {
-  return <HomePage getStatusService={getStatusService} />;
+  return (
+    <ErrorBoundary>
+      <BoardPage />
+    </ErrorBoundary>
+  );
 }
