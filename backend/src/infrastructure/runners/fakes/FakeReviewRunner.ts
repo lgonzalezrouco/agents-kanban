@@ -16,19 +16,20 @@ export class FakeReviewRunner implements ReviewRunner {
     this._shouldThrow = value;
   }
 
-  async run(job: Job, _node: PipelineNode): Promise<void> {
-    if (job.config.reviewer === null) return;
-    if (job.review !== null) return;
-    if (job.pullRequest === null) return;
+  run(job: Job, _node: PipelineNode): Promise<void> {
+    if (job.config.reviewer === null) return Promise.resolve();
+    if (job.review !== null) return Promise.resolve();
+    if (job.pullRequest === null) return Promise.resolve();
     job.startReview();
     if (this._shouldThrow) {
       job.recordReviewFailure({
         message: 'FakeReviewRunner: forced failure',
         code: 'ReviewerFailed',
       });
-      return;
+      return Promise.resolve();
     }
-    if (!this._review) throw new Error('FakeReviewRunner: no review set');
+    if (!this._review) return Promise.reject(new Error('FakeReviewRunner: no review set'));
     job.recordReview(this._review);
+    return Promise.resolve();
   }
 }

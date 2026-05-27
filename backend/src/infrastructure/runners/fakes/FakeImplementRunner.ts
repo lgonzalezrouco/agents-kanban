@@ -18,12 +18,17 @@ export class FakeImplementRunner implements ImplementRunner {
     this._shouldThrow = value;
   }
 
-  async run(job: Job, _node: PipelineNode): Promise<void> {
-    if (job.pullRequest !== null) return;
-    if (job.plan === null) throw new DomainError('Cannot implement: plan is missing');
+  run(job: Job, _node: PipelineNode): Promise<void> {
+    if (job.pullRequest !== null) return Promise.resolve();
+    if (job.plan === null)
+      return Promise.reject(new DomainError('Cannot implement: plan is missing'));
     if (this._shouldThrow)
-      throw new RunnerError('FakeImplementRunner: forced failure', 'ImplementFailed');
-    if (!this._pullRequest) throw new Error('FakeImplementRunner: no pull request set');
+      return Promise.reject(
+        new RunnerError('FakeImplementRunner: forced failure', 'ImplementFailed'),
+      );
+    if (!this._pullRequest)
+      return Promise.reject(new Error('FakeImplementRunner: no pull request set'));
     job.recordPullRequest(this._pullRequest);
+    return Promise.resolve();
   }
 }

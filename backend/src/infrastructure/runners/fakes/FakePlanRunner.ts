@@ -17,10 +17,12 @@ export class FakePlanRunner implements PlanRunner {
     this._shouldThrow = value;
   }
 
-  async run(job: Job, _node: PipelineNode): Promise<void> {
-    if (job.plan !== null) return;
-    if (this._shouldThrow) throw new RunnerError('FakePlanRunner: forced failure', 'PlanFailed');
-    if (!this._plan) throw new Error('FakePlanRunner: no plan set');
+  run(job: Job, _node: PipelineNode): Promise<void> {
+    if (job.plan !== null) return Promise.resolve();
+    if (this._shouldThrow)
+      return Promise.reject(new RunnerError('FakePlanRunner: forced failure', 'PlanFailed'));
+    if (!this._plan) return Promise.reject(new Error('FakePlanRunner: no plan set'));
     job.recordPlan(this._plan);
+    return Promise.resolve();
   }
 }
