@@ -1,5 +1,7 @@
 # Agent Dashboard
 
+[![CI](https://github.com/lgonzalezrouco/agents-kanban/actions/workflows/ci.yml/badge.svg)](https://github.com/lgonzalezrouco/agents-kanban/actions/workflows/ci.yml)
+
 Cloud-hosted dashboard for running Cursor SDK agents through a Plan → Human Gate → Implement → Review pipeline.
 
 ## Packages
