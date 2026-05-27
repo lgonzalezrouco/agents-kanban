@@ -53,20 +53,19 @@ class Subscriber implements AsyncIterable<BufferedEvent> {
   }
 
   [Symbol.asyncIterator](): AsyncIterator<BufferedEvent> {
-    const self = this;
     return {
-      async next(): Promise<IteratorResult<BufferedEvent>> {
+      next: async (): Promise<IteratorResult<BufferedEvent>> => {
         while (true) {
-          const event = self.queue.shift();
+          const event = this.queue.shift();
           if (event !== undefined) return { done: false, value: event };
-          if (self.closed) return { done: true, value: undefined as never };
+          if (this.closed) return { done: true, value: undefined as never };
           await new Promise<void>((resolve) => {
-            self.resolver = resolve;
+            this.resolver = resolve;
           });
         }
       },
-      return(): Promise<IteratorResult<BufferedEvent>> {
-        self.close();
+      return: (): Promise<IteratorResult<BufferedEvent>> => {
+        this.close();
         return Promise.resolve({ done: true, value: undefined as never });
       },
     };
@@ -81,7 +80,7 @@ export class SseEventPublisher implements EventPublisher, EventSubscriber {
 
   constructor(private readonly logger?: Logger) {}
 
-  async dispatch(jobId: JobId, events: readonly DomainEvent[]): Promise<void> {
+  dispatch(jobId: JobId, events: readonly DomainEvent[]): Promise<void> {
     const key = jobId.toString();
     for (const event of events) {
       const seq = (this.sequences.get(key) ?? 0) + 1;
@@ -100,6 +99,7 @@ export class SseEventPublisher implements EventPublisher, EventSubscriber {
         this.scheduleEviction(key);
       }
     }
+    return Promise.resolve();
   }
 
   subscribe(jobId: JobId, lastEventId?: number): AsyncIterable<BufferedEvent> {
@@ -132,10 +132,10 @@ export class SseEventPublisher implements EventPublisher, EventSubscriber {
         const iter = sub[Symbol.asyncIterator]();
         return {
           next: () => iter.next(),
-          return: async () => {
+          return: () => {
             sub.close();
             set.delete(sub);
-            return { done: true as const, value: undefined as never };
+            return Promise.resolve({ done: true as const, value: undefined as never });
           },
         };
       },
@@ -146,6 +146,10 @@ export class SseEventPublisher implements EventPublisher, EventSubscriber {
     const existing = this.evictionTimers.get(key);
     if (existing !== undefined) clearTimeout(existing);
     const timer = setTimeout(() => {
+      for (const sub of this.subscribers.get(key) ?? []) {
+        sub.close();
+      }
+      this.subscribers.delete(key);
       this.buffers.delete(key);
       this.sequences.delete(key);
       this.evictionTimers.delete(key);

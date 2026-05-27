@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { SseEventPublisher } from '@/infrastructure/events/SseEventPublisher.js';
 import { JobCreated } from '@/model/job/events/JobCreated.js';
 import { JobCompleted } from '@/model/job/events/JobCompleted.js';
+import { JobFailed } from '@/model/job/events/JobFailed.js';
 import { JobId } from '@/model/job/JobId.js';
 
 function makeId(): JobId {
@@ -73,6 +74,25 @@ describe('SseEventPublisher', () => {
   it('evicts buffer after EVICTION_DELAY_MS on terminal event', async () => {
     const jobId = makeId();
     await publisher.dispatch(jobId, [new JobCompleted(jobId)]);
+    vi.advanceTimersByTime(5 * 60 * 1000 + 1);
+    const stream = publisher.subscribe(jobId);
+    const iter = stream[Symbol.asyncIterator]();
+    // No buffered events — next() should hang (not resolve immediately)
+    let resolved = false;
+    const p = iter.next().then(() => {
+      resolved = true;
+    });
+    await Promise.resolve(); // flush microtasks
+    expect(resolved).toBe(false);
+    await iter.return?.();
+    await p.catch(() => undefined);
+  });
+
+  it('evicts buffer after EVICTION_DELAY_MS on JobFailed event', async () => {
+    const jobId = makeId();
+    await publisher.dispatch(jobId, [
+      new JobFailed(jobId, { message: 'something went wrong', code: 'Unknown' }),
+    ]);
     vi.advanceTimersByTime(5 * 60 * 1000 + 1);
     const stream = publisher.subscribe(jobId);
     const iter = stream[Symbol.asyncIterator]();
