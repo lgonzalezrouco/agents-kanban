@@ -3,8 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CursorAgentSession } from '@/infrastructure/sdk/CursorAgentSession.js';
 import { PLAN_TIMEOUT_MS } from '@/infrastructure/sdk/cursorConfig.js';
 import { JobId } from '@/model/job/JobId.js';
-import { Branch } from '@/model/source/Branch.js';
-import { PullRequest } from '@/model/source/PullRequest.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 
 const { createAgent } = vi.hoisted(() => ({
@@ -26,12 +24,11 @@ type PromiseOutcome<T> =
 function createDeps() {
   return {
     apiKey: 'cursor-key',
-    github: {
+    defaultBranchReader: {
       getDefaultBranch: vi.fn().mockResolvedValue('main'),
+    },
+    openPullRequestLocator: {
       findOpenPullRequest: vi.fn().mockResolvedValue(null),
-      toPullRequest: vi.fn((summary: { number: number; url: string; branch: string }) =>
-        PullRequest.from(summary.number, summary.url, Branch.from(summary.branch)),
-      ),
     },
     progress: {
       publishProgress: vi.fn().mockResolvedValue(undefined),
@@ -172,7 +169,7 @@ describe('CursorAgentSession', () => {
     await session.implementPlan();
 
     expect(Agent.create).toHaveBeenCalledOnce();
-    expect(deps.github.getDefaultBranch).toHaveBeenCalledOnce();
+    expect(deps.defaultBranchReader.getDefaultBranch).toHaveBeenCalledOnce();
     expect(agent.send).toHaveBeenCalledTimes(2);
   });
 
@@ -237,7 +234,7 @@ describe('CursorAgentSession', () => {
   it('does not create or send an agent when aborted during startup', async () => {
     const deps = createDeps();
     const branch = createDeferred<string>();
-    deps.github.getDefaultBranch.mockReturnValue(branch.promise);
+    deps.defaultBranchReader.getDefaultBranch.mockReturnValue(branch.promise);
     const send = vi.fn();
     createAgent.mockResolvedValue({
       agentId: 'bc-1',

@@ -11,6 +11,7 @@ import { CancelJobUseCaseImpl } from '@/application/CancelJobUseCaseImpl.js';
 import { GetJobUseCaseImpl } from '@/application/GetJobUseCaseImpl.js';
 import { ListJobsUseCaseImpl } from '@/application/ListJobsUseCaseImpl.js';
 import { StreamJobEventsUseCaseImpl } from '@/application/StreamJobEventsUseCaseImpl.js';
+import { ListRepositoriesUseCaseImpl } from '@/application/ListRepositoriesUseCaseImpl.js';
 import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
@@ -20,6 +21,8 @@ import { Branch } from '@/model/source/Branch.js';
 import type { Express } from 'express';
 import { buildRunner } from '../application/buildRunner.js';
 import { TEST_ENV } from '../helpers/testEnv.js';
+import { FakeRepositoryReader } from '../helpers/FakeRepositoryReader.js';
+import { RepositorySummary } from '@/model/source/RepositorySummary.js';
 
 const LOGGER = { info: () => {}, warn: () => {}, error: () => {} };
 
@@ -53,10 +56,30 @@ export function buildTestApp(): TestApp {
   const getJob = new GetJobUseCaseImpl(jobs);
   const listJobs = new ListJobsUseCaseImpl(jobs);
   const streamJobEvents = new StreamJobEventsUseCaseImpl(sse, getJob);
+  const repositoryReader = new FakeRepositoryReader();
+  repositoryReader.setRepos([
+    RepositorySummary.from(
+      'octocat/Hello-World',
+      'octocat',
+      'Hello-World',
+      'https://github.com/octocat/Hello-World',
+      false,
+      new Date('2026-05-20T12:00:00.000Z'),
+    ),
+    RepositorySummary.from(
+      'octocat/agents-kanban',
+      'octocat',
+      'agents-kanban',
+      'https://github.com/octocat/agents-kanban',
+      true,
+      new Date('2026-05-21T12:00:00.000Z'),
+    ),
+  ]);
+  const listRepositories = new ListRepositoriesUseCaseImpl(repositoryReader);
 
   const app = createApp(
     TEST_ENV,
-    { createJob, getJob, listJobs, approveHumanGate, cancelJob, streamJobEvents },
+    { createJob, getJob, listJobs, approveHumanGate, cancelJob, streamJobEvents, listRepositories },
     LOGGER,
   );
   return { app, launcher };

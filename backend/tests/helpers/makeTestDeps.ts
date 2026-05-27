@@ -1,7 +1,7 @@
-import type { JobsRouterDeps } from '@/ui/http/routes/jobsRouter.js';
+import type { AppDeps } from '@/ui/http/server.js';
 
 // Stub no-op deps for tests that only exercise routes unrelated to jobs (health, status)
-export function makeTestDeps(): Omit<JobsRouterDeps, 'secret'> {
+export function makeTestDeps(): AppDeps {
   return {
     createJob: {
       execute: () => Promise.reject(new Error('not implemented')),
@@ -20,6 +20,9 @@ export function makeTestDeps(): Omit<JobsRouterDeps, 'secret'> {
     },
     streamJobEvents: {
       execute: () => Promise.reject(new Error('not implemented')),
+    },
+    listRepositories: {
+      execute: () => Promise.resolve([]),
     },
   };
 }
