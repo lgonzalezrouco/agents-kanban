@@ -11,6 +11,11 @@ function formatProgressLine(kind: string, text: string): string {
   return `${prefix}${text}`;
 }
 
+function readStringField(data: Record<string, unknown>, key: string, fallback: string): string {
+  const value = data[key];
+  return typeof value === 'string' ? value : fallback;
+}
+
 export function patchCardFromSse(
   card: JobCardState,
   eventName: string,
@@ -18,9 +23,9 @@ export function patchCardFromSse(
 ): JobCardState {
   switch (eventName) {
     case 'JobProgressed': {
-      const phase = String(data['phase'] ?? '');
-      const kind = String(data['kind'] ?? 'status');
-      const text = String(data['text'] ?? '');
+      const phase = readStringField(data, 'phase', '');
+      const kind = readStringField(data, 'kind', 'status');
+      const text = readStringField(data, 'text', '');
       return {
         ...card,
         stage: stageFromPhase(phase),

@@ -1,7 +1,17 @@
+import type { GetJobService } from '@/application/GetJobService.js';
 import type { JobId } from '@/model/job/JobId.js';
 import type { JobStatus } from '@/model/job/JobStatus.js';
 import type { JobEventStreamPort } from '@/model/job/ports/JobEventStreamPort.js';
 import type { JobsStore } from './jobsStore.js';
+
+const REFRESH_DETAIL_EVENTS = new Set([
+  'PlanProduced',
+  'HumanApprovalRequested',
+  'PullRequestOpened',
+  'ReviewCompleted',
+  'JobCompleted',
+  'JobFailed',
+]);
 
 function shouldStream(status: JobStatus): boolean {
   return status === 'Pending' || status === 'Running' || status === 'Reviewing';
@@ -16,10 +26,12 @@ export class JobStreamRegistry {
   private readonly active = new Map<JobId, ActiveStream>();
   private readonly store: JobsStore;
   private readonly stream: JobEventStreamPort;
+  private readonly getJob: GetJobService;
 
-  constructor(store: JobsStore, stream: JobEventStreamPort) {
+  constructor(store: JobsStore, stream: JobEventStreamPort, getJob: GetJobService) {
     this.store = store;
     this.stream = stream;
+    this.getJob = getJob;
   }
 
   sync(): void {
@@ -46,7 +58,11 @@ export class JobStreamRegistry {
         const entry = this.active.get(id);
         if (entry && event.id) entry.lastEventId = event.id;
         this.store.setStreamConnected(id, true);
-        this.sync();
+        if (REFRESH_DETAIL_EVENTS.has(event.event)) {
+          void this.refreshJobDetail(id);
+        } else {
+          this.sync();
+        }
       },
       onDisconnect: () => {
         this.store.setStreamConnected(id, false);
@@ -71,5 +87,15 @@ export class JobStreamRegistry {
     for (const id of [...this.active.keys()]) {
       this.close(id);
     }
+  }
+
+  private async refreshJobDetail(id: JobId): Promise<void> {
+    try {
+      const detail = await this.getJob.execute(id);
+      this.store.upsertFromDetail(detail);
+    } catch {
+      // Keep SSE-patched card when detail refresh fails.
+    }
+    this.sync();
   }
 }

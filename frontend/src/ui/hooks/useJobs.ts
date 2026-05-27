@@ -11,19 +11,19 @@ export function useJobs(): {
   columns: Record<KanbanColumn, JobCardState[]>;
 } {
   const snapshot = useSyncExternalStore(
-    jobsStore.subscribe,
-    jobsStore.getSnapshot,
-    jobsStore.getSnapshot,
+    (listener) => jobsStore.subscribe(listener),
+    () => jobsStore.getSnapshot(),
+    () => jobsStore.getSnapshot(),
   );
   const showFailed = useSyncExternalStore(
-    jobsStore.subscribe,
-    jobsStore.getShowFailed,
-    jobsStore.getShowFailed,
+    (listener) => jobsStore.subscribe(listener),
+    () => jobsStore.getShowFailed(),
+    () => jobsStore.getShowFailed(),
   );
   const listError = useSyncExternalStore(
-    jobsStore.subscribe,
-    jobsStore.getListError,
-    jobsStore.getListError,
+    (listener) => jobsStore.subscribe(listener),
+    () => jobsStore.getListError(),
+    () => jobsStore.getListError(),
   );
 
   const columns: Record<KanbanColumn, JobCardState[]> = {

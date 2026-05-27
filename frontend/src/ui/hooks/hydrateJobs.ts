@@ -1,4 +1,4 @@
-import { ApiError } from '@/infrastructure/api/apiError.js';
+import { isUnauthorizedError } from '@/model/error/isUnauthorizedError.js';
 import { jobId } from '@/model/job/JobId.js';
 import { parseJobStatus } from '@/model/job/JobStatus.js';
 import type { JobSummaryDto } from '@/model/job/JobDtos.js';
@@ -9,9 +9,7 @@ import type { JobsStore } from '@/ui/state/jobsStore.js';
 
 const DETAIL_FETCH_CONCURRENCY = 6;
 
-export function isUnauthorizedError(err: unknown): boolean {
-  return err instanceof ApiError && err.status === 401;
-}
+export { isUnauthorizedError };
 
 function needsDetailFetch(summary: JobSummaryDto): boolean {
   const status = parseJobStatus(summary.status);

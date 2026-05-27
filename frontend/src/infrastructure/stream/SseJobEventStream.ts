@@ -29,16 +29,17 @@ export function createSseJobEventStream(baseUrl: string, apiKey: string): JobEve
             'X-Api-Key': apiKey,
             ...(lastEventId ? { 'Last-Event-ID': lastEventId } : {}),
           },
-          onopen: async (res) => {
+          onopen: (res) => {
             if (res.status === 401) {
               handlers.onUnauthorized();
               aborted = true;
-              return;
+              return Promise.resolve();
             }
             if (!res.ok) {
-              throw new Error(`SSE failed: ${res.status}`);
+              return Promise.reject(new Error(`SSE failed: ${res.status}`));
             }
             backoff = MIN_BACKOFF_MS;
+            return Promise.resolve();
           },
           onmessage: (msg) => {
             if (!msg.data || msg.event === 'heartbeat') return;
