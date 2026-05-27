@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
-import { CreateJobService } from '@/application/CreateJobService.js';
-import { RunJobService } from '@/application/RunJobService.js';
-import { ApproveHumanGateService } from '@/application/ApproveHumanGateService.js';
+import { CreateJobUseCaseImpl } from '@/application/CreateJobUseCaseImpl.js';
+import { RunJobUseCaseImpl } from '@/application/RunJobUseCaseImpl.js';
+import { ApproveHumanGateUseCaseImpl } from '@/application/ApproveHumanGateUseCaseImpl.js';
 import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { JobId } from '@/model/job/JobId.js';
@@ -13,6 +13,7 @@ import { FakePlanRunner } from './fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
+import { FakeJobLauncher } from './fakes/FakeJobLauncher.js';
 import { buildRunner } from './buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from './helpers.js';
 
@@ -27,19 +28,21 @@ class RejectingEventPublisher extends FakeEventPublisher {
   }
 }
 
-describe('ApproveHumanGateService', () => {
+describe('ApproveHumanGateUseCaseImpl', () => {
   let jobs: InMemoryJobRepository;
   let publisher: FakeEventPublisher;
+  let launcher: FakeJobLauncher;
   let planRunner: FakePlanRunner;
   let implRunner: FakeImplementRunner;
   let reviewRunner: FakeReviewRunner;
-  let runJobService: RunJobService;
-  let approveService: ApproveHumanGateService;
-  let createJobService: CreateJobService;
+  let runJobService: RunJobUseCaseImpl;
+  let approveService: ApproveHumanGateUseCaseImpl;
+  let createJobService: CreateJobUseCaseImpl;
 
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
+    launcher = new FakeJobLauncher();
     planRunner = new FakePlanRunner();
     implRunner = new FakeImplementRunner();
     reviewRunner = new FakeReviewRunner();
@@ -47,9 +50,9 @@ describe('ApproveHumanGateService', () => {
     implRunner.setResult(makePR());
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
     const dispatcher = new JobEventDispatcher(jobs, publisher);
-    runJobService = new RunJobService(jobs, runner, dispatcher);
-    approveService = new ApproveHumanGateService(jobs, dispatcher, runJobService);
-    createJobService = new CreateJobService(dispatcher);
+    runJobService = new RunJobUseCaseImpl(jobs, runner, dispatcher);
+    approveService = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, runJobService);
+    createJobService = new CreateJobUseCaseImpl(dispatcher, launcher);
   });
 
   it('approve from WaitingApproval → resumes pipeline → Done', async () => {
@@ -60,8 +63,8 @@ describe('ApproveHumanGateService', () => {
       config: withGate,
     });
 
-    await runJobService.execute(job.id); // → WaitingApproval
-    const result = await approveService.execute(job.id);
+    await runJobService.execute({ jobId: job.id }); // → WaitingApproval
+    const result = await approveService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(true);
     const saved = await jobs.findById(job.id);
@@ -78,7 +81,7 @@ describe('ApproveHumanGateService', () => {
     });
 
     // Job is in Pending state (not yet run)
-    const result = await approveService.execute(job.id);
+    const result = await approveService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -101,7 +104,7 @@ describe('ApproveHumanGateService', () => {
     loaded.start();
     await jobs.save(loaded);
 
-    const result = await approveService.execute(job.id);
+    const result = await approveService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -117,9 +120,9 @@ describe('ApproveHumanGateService', () => {
       config: noGate,
     });
 
-    await runJobService.execute(job.id); // → Done
+    await runJobService.execute({ jobId: job.id }); // → Done
 
-    const result = await approveService.execute(job.id);
+    const result = await approveService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -134,15 +137,17 @@ describe('ApproveHumanGateService', () => {
       pipeline: buildPipeline(),
       config: withGate,
     });
-    await runJobService.execute(job.id);
+    await runJobService.execute({ jobId: job.id });
     publisher = new RejectingEventPublisher();
-    approveService = new ApproveHumanGateService(
+    approveService = new ApproveHumanGateUseCaseImpl(
       jobs,
       new JobEventDispatcher(jobs, publisher),
       runJobService,
     );
 
-    await expect(approveService.execute(job.id)).rejects.toThrow('Publisher is unavailable');
+    await expect(approveService.execute({ jobId: job.id })).rejects.toThrow(
+      'Publisher is unavailable',
+    );
 
     const saved = await jobs.findById(job.id);
     expect(saved?.pullEvents().map((event) => event.constructor.name)).toContain('JobApproved');
@@ -150,7 +155,7 @@ describe('ApproveHumanGateService', () => {
 
   it('approve from non-existent job returns err(not_found)', async () => {
     const nonExistentId = JobId.generate();
-    const result = await approveService.execute(nonExistentId);
+    const result = await approveService.execute({ jobId: nonExistentId });
 
     expect(result.ok).toBe(false);
     if (!result.ok) {

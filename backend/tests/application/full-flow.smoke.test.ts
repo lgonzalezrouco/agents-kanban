@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
-import { CreateJobService } from '@/application/CreateJobService.js';
-import { RunJobService } from '@/application/RunJobService.js';
-import { ApproveHumanGateService } from '@/application/ApproveHumanGateService.js';
+import { CreateJobUseCaseImpl } from '@/application/CreateJobUseCaseImpl.js';
+import { RunJobUseCaseImpl } from '@/application/RunJobUseCaseImpl.js';
+import { ApproveHumanGateUseCaseImpl } from '@/application/ApproveHumanGateUseCaseImpl.js';
 import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
@@ -15,6 +15,7 @@ import { FakePlanRunner } from './fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
+import { FakeJobLauncher } from './fakes/FakeJobLauncher.js';
 import { buildRunner } from './buildRunner.js';
 import { buildPipeline } from './helpers.js';
 
@@ -35,11 +36,12 @@ describe('full-flow smoke test', () => {
     );
     reviewRunner.setResult(new Review('LGTM', 'opus-4.7', new Date()));
 
+    const launcher = new FakeJobLauncher();
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
     const dispatcher = new JobEventDispatcher(jobs, publisher);
-    const runJobService = new RunJobService(jobs, runner, dispatcher);
-    const createJobService = new CreateJobService(dispatcher);
-    const approveService = new ApproveHumanGateService(jobs, dispatcher, runJobService);
+    const runJobService = new RunJobUseCaseImpl(jobs, runner, dispatcher);
+    const createJobService = new CreateJobUseCaseImpl(dispatcher, launcher);
+    const approveService = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, runJobService);
 
     const config: JobConfig = { humanGateAfterPlan: true, reviewer: { model: 'opus-4.7' } };
 
@@ -52,12 +54,12 @@ describe('full-flow smoke test', () => {
     });
 
     // Step 2: Run → WaitingApproval (plan produced, gate triggered)
-    await runJobService.execute(job.id);
+    await runJobService.execute({ jobId: job.id });
     const afterRun = await jobs.findById(job.id);
     expect(afterRun?.status.equals(JobStatus.WaitingApproval)).toBe(true);
 
     // Step 3: Approve → resumes → Done (implement + review)
-    await approveService.execute(job.id);
+    await approveService.execute({ jobId: job.id });
 
     // Step 4: Assert final state
     const finalJob = await jobs.findById(job.id);

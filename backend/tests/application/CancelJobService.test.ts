@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
-import { CreateJobService } from '@/application/CreateJobService.js';
-import { RunJobService } from '@/application/RunJobService.js';
-import { CancelJobService } from '@/application/CancelJobService.js';
+import { CreateJobUseCaseImpl } from '@/application/CreateJobUseCaseImpl.js';
+import { RunJobUseCaseImpl } from '@/application/RunJobUseCaseImpl.js';
+import { CancelJobUseCaseImpl } from '@/application/CancelJobUseCaseImpl.js';
 import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { JobId } from '@/model/job/JobId.js';
@@ -13,6 +13,7 @@ import { FakePlanRunner } from './fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
+import { FakeJobLauncher } from './fakes/FakeJobLauncher.js';
 import { buildRunner } from './buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from './helpers.js';
 
@@ -27,19 +28,21 @@ class RejectingEventPublisher extends FakeEventPublisher {
   }
 }
 
-describe('CancelJobService', () => {
+describe('CancelJobUseCaseImpl', () => {
   let jobs: InMemoryJobRepository;
   let publisher: FakeEventPublisher;
+  let launcher: FakeJobLauncher;
   let planRunner: FakePlanRunner;
   let implRunner: FakeImplementRunner;
   let reviewRunner: FakeReviewRunner;
-  let runJobService: RunJobService;
-  let cancelJobService: CancelJobService;
-  let createJobService: CreateJobService;
+  let runJobService: RunJobUseCaseImpl;
+  let cancelJobService: CancelJobUseCaseImpl;
+  let createJobService: CreateJobUseCaseImpl;
 
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
+    launcher = new FakeJobLauncher();
     planRunner = new FakePlanRunner();
     implRunner = new FakeImplementRunner();
     reviewRunner = new FakeReviewRunner();
@@ -47,9 +50,9 @@ describe('CancelJobService', () => {
     implRunner.setResult(makePR());
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
     const dispatcher = new JobEventDispatcher(jobs, publisher);
-    runJobService = new RunJobService(jobs, runner, dispatcher);
-    cancelJobService = new CancelJobService(jobs, dispatcher);
-    createJobService = new CreateJobService(dispatcher);
+    runJobService = new RunJobUseCaseImpl(jobs, runner, dispatcher);
+    cancelJobService = new CancelJobUseCaseImpl(jobs, dispatcher);
+    createJobService = new CreateJobUseCaseImpl(dispatcher, launcher);
   });
 
   it('cancel from Pending → Failed with code Cancelled', async () => {
@@ -60,7 +63,7 @@ describe('CancelJobService', () => {
       config: noGate,
     });
 
-    const result = await cancelJobService.execute(job.id);
+    const result = await cancelJobService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(true);
     const saved = await jobs.findById(job.id);
@@ -77,8 +80,8 @@ describe('CancelJobService', () => {
       config: withGate,
     });
 
-    await runJobService.execute(job.id); // runs to WaitingApproval
-    const result = await cancelJobService.execute(job.id);
+    await runJobService.execute({ jobId: job.id }); // runs to WaitingApproval
+    const result = await cancelJobService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(true);
     const saved = await jobs.findById(job.id);
@@ -94,9 +97,9 @@ describe('CancelJobService', () => {
       config: noGate,
     });
 
-    await runJobService.execute(job.id); // runs to Done
+    await runJobService.execute({ jobId: job.id }); // runs to Done
 
-    const result = await cancelJobService.execute(job.id);
+    const result = await cancelJobService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -113,9 +116,9 @@ describe('CancelJobService', () => {
       config: noGate,
     });
 
-    await runJobService.execute(job.id); // fails from plan throw
+    await runJobService.execute({ jobId: job.id }); // fails from plan throw
 
-    const result = await cancelJobService.execute(job.id);
+    const result = await cancelJobService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -131,8 +134,8 @@ describe('CancelJobService', () => {
       config: noGate,
     });
 
-    await cancelJobService.execute(job.id);
-    const result = await runJobService.execute(job.id);
+    await cancelJobService.execute({ jobId: job.id });
+    const result = await runJobService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -148,9 +151,11 @@ describe('CancelJobService', () => {
       config: noGate,
     });
     publisher = new RejectingEventPublisher();
-    cancelJobService = new CancelJobService(jobs, new JobEventDispatcher(jobs, publisher));
+    cancelJobService = new CancelJobUseCaseImpl(jobs, new JobEventDispatcher(jobs, publisher));
 
-    await expect(cancelJobService.execute(job.id)).rejects.toThrow('Publisher is unavailable');
+    await expect(cancelJobService.execute({ jobId: job.id })).rejects.toThrow(
+      'Publisher is unavailable',
+    );
 
     const saved = await jobs.findById(job.id);
     expect(saved?.pullEvents().map((event) => event.constructor.name)).toContain('JobFailed');
@@ -171,7 +176,7 @@ describe('CancelJobService', () => {
     loaded.start();
     await jobs.save(loaded);
 
-    const result = await cancelJobService.execute(job.id);
+    const result = await cancelJobService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(true);
     const saved = await jobs.findById(job.id);
@@ -181,7 +186,7 @@ describe('CancelJobService', () => {
 
   it('cancel non-existent job returns err(not_found)', async () => {
     const nonExistentId = JobId.generate();
-    const result = await cancelJobService.execute(nonExistentId);
+    const result = await cancelJobService.execute({ jobId: nonExistentId });
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
