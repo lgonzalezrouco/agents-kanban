@@ -65,7 +65,7 @@ Every identifier matches a term from the brief: **Job, Pipeline, Node, Plan, Imp
 All endpoints sit behind a shared-secret middleware that checks `X-Api-Key: $DASHBOARD_SECRET`.
 
 ```text
-GET    /github/repos
+GET    /repositories
 POST   /jobs
 GET    /jobs
 GET    /jobs/:id

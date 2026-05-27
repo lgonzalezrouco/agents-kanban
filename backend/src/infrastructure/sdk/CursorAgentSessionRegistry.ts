@@ -2,23 +2,22 @@ import type { Job } from '@/model/job/Job.js';
 import type { JobId } from '@/model/job/JobId.js';
 import type { Logger } from '@/infrastructure/logging/Logger.js';
 import type { SseEventPublisher } from '@/infrastructure/events/SseEventPublisher.js';
-import { GitHubRepositoryClient } from '@/infrastructure/github/GitHubRepositoryClient.js';
+import type { DefaultBranchReader } from '@/model/source/DefaultBranchReader.js';
+import type { OpenPullRequestLocator } from '@/model/source/OpenPullRequestLocator.js';
 import { CursorAgentSession } from '@/infrastructure/sdk/CursorAgentSession.js';
 
 type RegistryDeps = {
   readonly apiKey: string;
-  readonly githubToken: string;
+  readonly defaultBranchReader: DefaultBranchReader;
+  readonly openPullRequestLocator: OpenPullRequestLocator;
   readonly progress: SseEventPublisher;
   readonly logger?: Logger;
 };
 
 export class CursorAgentSessionRegistry {
   private readonly sessions = new Map<string, CursorAgentSession>();
-  private readonly github: GitHubRepositoryClient;
 
-  constructor(private readonly deps: RegistryDeps) {
-    this.github = new GitHubRepositoryClient(deps.githubToken);
-  }
+  constructor(private readonly deps: RegistryDeps) {}
 
   getOrCreate(job: Job): CursorAgentSession {
     const key = job.id.toString();
@@ -27,7 +26,8 @@ export class CursorAgentSessionRegistry {
 
     const session = new CursorAgentSession(job.id, job.task, job.repository, {
       apiKey: this.deps.apiKey,
-      github: this.github,
+      defaultBranchReader: this.deps.defaultBranchReader,
+      openPullRequestLocator: this.deps.openPullRequestLocator,
       progress: this.deps.progress,
       ...(this.deps.logger !== undefined ? { logger: this.deps.logger } : {}),
     });

@@ -4,6 +4,7 @@ import type { Result } from '@/model/result/Result.js';
 import { ValueObject } from '@/model/entity/ValueObject.js';
 import { Branch } from '@/model/source/Branch.js';
 import type { Branch as BranchType } from '@/model/source/Branch.js';
+import type { OpenPullRequestSummary } from '@/model/source/OpenPullRequestSummary.js';
 
 export class PullRequest extends ValueObject<PullRequest> {
   private constructor(
@@ -12,6 +13,10 @@ export class PullRequest extends ValueObject<PullRequest> {
     readonly branch: BranchType,
   ) {
     super();
+  }
+
+  static fromOpenSummary(summary: OpenPullRequestSummary): PullRequest {
+    return PullRequest.from(summary.number, summary.url, Branch.from(summary.branch));
   }
 
   static from(number: number, url: string, branch: BranchType): PullRequest {

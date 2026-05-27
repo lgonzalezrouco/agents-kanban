@@ -10,6 +10,7 @@ const ENDPOINTS = [
   { method: 'post', path: '/jobs/some-id/approve' },
   { method: 'post', path: '/jobs/some-id/cancel' },
   { method: 'get', path: '/jobs/some-id/stream' },
+  { method: 'get', path: '/repositories' },
 ] as const;
 
 describe('Auth middleware', () => {

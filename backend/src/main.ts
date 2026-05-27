@@ -20,6 +20,12 @@ import { CursorImplementRunner } from '@/infrastructure/runners/CursorImplementR
 import { CursorAgentSessionRegistry } from '@/infrastructure/sdk/CursorAgentSessionRegistry.js';
 import { CursorPlanService } from '@/infrastructure/sdk/CursorPlanService.js';
 import { CursorImplementService } from '@/infrastructure/sdk/CursorImplementService.js';
+import { GitHubApiTransport } from '@/infrastructure/github/GitHubApiTransport.js';
+import { GitHubUserRepositoryLister } from '@/infrastructure/github/GitHubUserRepositoryLister.js';
+import { GitHubDefaultBranchReader } from '@/infrastructure/github/GitHubDefaultBranchReader.js';
+import { GitHubOpenPullRequestLocator } from '@/infrastructure/github/GitHubOpenPullRequestLocator.js';
+import type { RepositoryReader } from '@/model/source/RepositoryReader.js';
+import { ListRepositoriesUseCaseImpl } from '@/application/ListRepositoriesUseCaseImpl.js';
 import type { PlanService } from '@/model/plan/PlanService.js';
 import type { ImplementService } from '@/model/implement/ImplementService.js';
 import type { PlanRunner } from '@/model/runner/PlanRunner.js';
@@ -35,9 +41,15 @@ const jobs = new InMemoryJobRepository();
 const eventPublisher = new SseEventPublisher(logger);
 const dispatcher = new JobEventDispatcher(jobs, eventPublisher);
 
+const githubApi = new GitHubApiTransport(env.GITHUB_TOKEN);
+const repositoryReader: RepositoryReader = new GitHubUserRepositoryLister(githubApi);
+const defaultBranchReader = new GitHubDefaultBranchReader(githubApi);
+const openPullRequestLocator = new GitHubOpenPullRequestLocator(githubApi);
+
 const cursorSessions = new CursorAgentSessionRegistry({
   apiKey: env.CURSOR_API_KEY,
-  githubToken: env.GITHUB_TOKEN,
+  defaultBranchReader,
+  openPullRequestLocator,
   progress: eventPublisher,
   logger,
 });
@@ -70,10 +82,11 @@ const listJobs = new ListJobsUseCaseImpl(jobs);
 const approveHumanGate = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, launcher);
 const cancelJob = new CancelJobUseCaseImpl(jobs, dispatcher, launcher);
 const streamJobEvents = new StreamJobEventsUseCaseImpl(eventPublisher, getJob);
+const listRepositories = new ListRepositoriesUseCaseImpl(repositoryReader);
 
 const app = createApp(
   env,
-  { createJob, getJob, listJobs, approveHumanGate, cancelJob, streamJobEvents },
+  { createJob, getJob, listJobs, approveHumanGate, cancelJob, streamJobEvents, listRepositories },
   logger,
 );
 

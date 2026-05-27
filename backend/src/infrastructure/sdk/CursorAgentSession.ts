@@ -4,13 +4,12 @@ import type { SDKMessage } from '@cursor/sdk';
 import type { JobId } from '@/model/job/JobId.js';
 import type { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import { Plan } from '@/model/plan/Plan.js';
-import type { PullRequest } from '@/model/source/PullRequest.js';
+import { PullRequest } from '@/model/source/PullRequest.js';
+import type { OpenPullRequestSummary } from '@/model/source/OpenPullRequestSummary.js';
+import type { DefaultBranchReader } from '@/model/source/DefaultBranchReader.js';
+import type { OpenPullRequestLocator } from '@/model/source/OpenPullRequestLocator.js';
 import type { Logger } from '@/infrastructure/logging/Logger.js';
 import type { SseEventPublisher } from '@/infrastructure/events/SseEventPublisher.js';
-import type {
-  GitHubRepositoryClient,
-  OpenPullRequestSummary,
-} from '@/infrastructure/github/GitHubRepositoryClient.js';
 import {
   CURSOR_MODEL_ID,
   IMPLEMENT_TIMEOUT_MS,
@@ -38,10 +37,8 @@ export class CursorPhaseError extends Error {
 
 type SessionDeps = {
   readonly apiKey: string;
-  readonly github: Pick<
-    GitHubRepositoryClient,
-    'getDefaultBranch' | 'findOpenPullRequest' | 'toPullRequest'
-  >;
+  readonly defaultBranchReader: DefaultBranchReader;
+  readonly openPullRequestLocator: OpenPullRequestLocator;
   readonly progress: Pick<SseEventPublisher, 'publishProgress'>;
   readonly logger?: Logger;
 };
@@ -90,13 +87,16 @@ export class CursorAgentSession {
     }
 
     const fromGit = this.extractPullRequestFromGit(result, branch);
-    if (fromGit) return this.deps.github.toPullRequest(fromGit);
+    if (fromGit) return PullRequest.fromOpenSummary(fromGit);
 
-    const located = await this.deps.github.findOpenPullRequest(this.repository, branch);
+    const located = await this.deps.openPullRequestLocator.findOpenPullRequest(
+      this.repository,
+      branch,
+    );
     if (!located) {
       throw new CursorPhaseError('implement', `No open pull request found for branch ${branch}`);
     }
-    return this.deps.github.toPullRequest(located);
+    return PullRequest.fromOpenSummary(located);
   }
 
   cancel(): void {
@@ -120,7 +120,7 @@ export class CursorAgentSession {
 
   private async ensureAgent(phase: JobProgressPhase, signal: AbortSignal): Promise<SDKAgent> {
     if (this.agent) return this.agent;
-    const startingRef = await this.deps.github.getDefaultBranch(this.repository);
+    const startingRef = await this.deps.defaultBranchReader.getDefaultBranch(this.repository);
     this.throwIfAborted(phase, signal);
     const repoUrl = this.toGitHubUrl(this.repository);
     this.deps.logger?.info(
