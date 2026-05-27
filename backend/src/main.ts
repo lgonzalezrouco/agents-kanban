@@ -50,7 +50,7 @@ const launcher = new BackgroundJobLauncher(runJob, logger);
 const createJob = new CreateJobUseCaseImpl(dispatcher, launcher);
 const listJobs = new ListJobsUseCaseImpl(jobs);
 const approveHumanGate = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, launcher);
-const cancelJob = new CancelJobUseCaseImpl(jobs, dispatcher);
+const cancelJob = new CancelJobUseCaseImpl(jobs, dispatcher, launcher);
 const streamJobEvents = new StreamJobEventsUseCaseImpl(eventPublisher, getJob);
 
 const app = createApp(

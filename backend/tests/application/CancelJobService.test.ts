@@ -51,7 +51,7 @@ describe('CancelJobUseCaseImpl', () => {
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
     const dispatcher = new JobEventDispatcher(jobs, publisher);
     runJobService = new RunJobUseCaseImpl(jobs, runner, dispatcher);
-    cancelJobService = new CancelJobUseCaseImpl(jobs, dispatcher);
+    cancelJobService = new CancelJobUseCaseImpl(jobs, dispatcher, launcher);
     createJobService = new CreateJobUseCaseImpl(dispatcher, launcher);
   });
 
@@ -70,6 +70,7 @@ describe('CancelJobUseCaseImpl', () => {
     expect(saved?.status.equals(JobStatus.Failed)).toBe(true);
     expect(saved?.error?.code).toBe('Cancelled');
     expect(publisher.eventTypes).toContain('JobFailed');
+    expect(launcher.cancelled).toEqual([job.id.toString()]);
   });
 
   it('cancel from WaitingApproval → Failed', async () => {
@@ -151,7 +152,11 @@ describe('CancelJobUseCaseImpl', () => {
       config: noGate,
     });
     publisher = new RejectingEventPublisher();
-    cancelJobService = new CancelJobUseCaseImpl(jobs, new JobEventDispatcher(jobs, publisher));
+    cancelJobService = new CancelJobUseCaseImpl(
+      jobs,
+      new JobEventDispatcher(jobs, publisher),
+      launcher,
+    );
 
     await expect(cancelJobService.execute({ jobId: job.id })).rejects.toThrow(
       'Publisher is unavailable',

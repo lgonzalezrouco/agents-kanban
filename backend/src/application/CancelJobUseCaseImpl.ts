@@ -3,12 +3,14 @@ import type { JobRepository } from '@/model/job/JobRepository.js';
 import { err, ok } from '@/model/result/Result.js';
 import type { Result } from '@/model/result/Result.js';
 import type { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
+import type { JobLauncher } from '@/model/JobLauncher.js';
 import type { CancelJobUseCase, CancelJobCommand } from '@/model/job/services/CancelJobUseCase.js';
 
 export class CancelJobUseCaseImpl implements CancelJobUseCase {
   constructor(
     private readonly jobs: JobRepository,
     private readonly dispatcher: JobEventDispatcher,
+    private readonly launcher: JobLauncher,
   ) {}
 
   async execute(command: CancelJobCommand): Promise<Result<void, 'not_found' | 'terminal'>> {
@@ -19,6 +21,7 @@ export class CancelJobUseCaseImpl implements CancelJobUseCase {
     }
 
     job.cancel();
+    this.launcher.cancel(command.jobId);
     await this.dispatcher.dispatch(job);
     return ok(undefined);
   }

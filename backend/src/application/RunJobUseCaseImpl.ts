@@ -4,7 +4,6 @@ import type { JobErrorCode } from '@/model/job/JobError.js';
 import type { JobRepository } from '@/model/job/JobRepository.js';
 import type { PipelineRunner } from '@/model/runner/PipelineRunner.js';
 import { RunnerError } from '@/model/runner/RunnerError.js';
-import { DomainError } from '@/model/error/DomainError.js';
 import { err, ok } from '@/model/result/Result.js';
 import type { Result } from '@/model/result/Result.js';
 import type { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
@@ -22,7 +21,7 @@ export class RunJobUseCaseImpl implements RunJobUseCase {
     if (!job) return err('not_found');
     if (this.isTerminal(job)) return this.flushTerminal(job);
     if (job.status.equals(JobStatus.Pending)) job.start();
-    await this.runPipelineHandlingFailures(job);
+    await this.runPipelineHandlingFailures(job, command.signal);
     this.finalizeIfRunnable(job);
     await this.dispatcher.dispatch(job);
     return ok(undefined);
@@ -39,22 +38,26 @@ export class RunJobUseCaseImpl implements RunJobUseCase {
     return err('terminal');
   }
 
-  private async runPipelineHandlingFailures(job: Job): Promise<void> {
+  private async runPipelineHandlingFailures(job: Job, signal?: AbortSignal): Promise<void> {
     let publicationFailed = false;
     let publicationCause: unknown;
     try {
-      await this.runner.run(job, async (updatedJob) => {
-        try {
-          await this.dispatcher.dispatch(updatedJob);
-        } catch (cause: unknown) {
-          publicationFailed = true;
-          publicationCause = cause;
-          throw cause;
-        }
-      });
+      await this.runner.run(
+        job,
+        async (updatedJob) => {
+          try {
+            await this.dispatcher.dispatch(updatedJob);
+          } catch (cause: unknown) {
+            publicationFailed = true;
+            publicationCause = cause;
+            throw cause;
+          }
+        },
+        signal,
+      );
     } catch (cause: unknown) {
       if (publicationFailed && cause === publicationCause) throw cause;
-      if (!(cause instanceof RunnerError) && !(cause instanceof DomainError)) throw cause;
+      if (this.isTerminal(job)) return;
       job.fail({
         message: cause instanceof Error ? cause.message : 'Pipeline execution failed',
         code: RunJobUseCaseImpl.extractErrorCode(cause),

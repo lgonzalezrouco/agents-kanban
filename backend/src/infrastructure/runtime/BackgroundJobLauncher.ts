@@ -5,6 +5,7 @@ import type { Logger } from '@/infrastructure/logging/Logger.js';
 
 export class BackgroundJobLauncher implements JobLauncher {
   private readonly inFlight = new Set<Promise<void>>();
+  private readonly controllers = new Map<string, AbortController>();
 
   constructor(
     private readonly runJob: RunJobUseCase,
@@ -12,18 +13,25 @@ export class BackgroundJobLauncher implements JobLauncher {
   ) {}
 
   launch(jobId: JobId): void {
+    const key = jobId.toString();
+    const controller = new AbortController();
+    this.controllers.set(key, controller);
     const promise = (async () => {
       try {
-        await this.runJob.execute({ jobId });
+        await this.runJob.execute({ jobId, signal: controller.signal });
       } catch (cause: unknown) {
-        this.logger?.error(
-          { jobId: jobId.toString(), cause },
-          'Background pipeline execution crashed',
-        );
+        this.logger?.error({ jobId: key, cause }, 'Background pipeline execution crashed');
       }
     })();
     this.inFlight.add(promise);
-    void promise.finally(() => this.inFlight.delete(promise));
+    void promise.finally(() => {
+      this.inFlight.delete(promise);
+      if (this.controllers.get(key) === controller) this.controllers.delete(key);
+    });
+  }
+
+  cancel(jobId: JobId): void {
+    this.controllers.get(jobId.toString())?.abort();
   }
 
   async awaitAll(): Promise<void> {

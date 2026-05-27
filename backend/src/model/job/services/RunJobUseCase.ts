@@ -3,6 +3,7 @@ import type { Result } from '@/model/result/Result.js';
 
 export interface RunJobCommand {
   readonly jobId: JobId;
+  readonly signal?: AbortSignal;
 }
 
 export interface RunJobUseCase {

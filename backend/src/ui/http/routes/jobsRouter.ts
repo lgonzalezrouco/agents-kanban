@@ -134,26 +134,48 @@ export function createJobsRouter(deps: JobsRouterDeps): Router {
       Connection: 'keep-alive',
       'X-Accel-Buffering': 'no',
     });
+    res.flushHeaders();
 
     const heartbeat = setInterval(() => {
       res.write(': hb\n\n');
     }, 15_000).unref();
 
-    req.on('close', () => {
-      clearInterval(heartbeat);
+    const iterator = result.value[Symbol.asyncIterator]();
+    let resolveClosed: (() => void) | null = null;
+    const closed = new Promise<void>((resolve) => {
+      resolveClosed = resolve;
     });
+    let closedStream = false;
 
-    for await (const buffered of result.value) {
-      res.write(domainEventToSseFrame(buffered));
-      if (isTerminalEvent(buffered.event)) {
-        clearInterval(heartbeat);
-        res.end();
-        return;
+    const closeStream = (): void => {
+      if (closedStream) return;
+      closedStream = true;
+      clearInterval(heartbeat);
+      void iterator.return?.();
+      resolveClosed?.();
+    };
+
+    req.on('close', closeStream);
+    req.on('aborted', closeStream);
+    res.on('close', closeStream);
+
+    try {
+      while (!res.writableEnded) {
+        const buffered = await Promise.race([
+          iterator.next(),
+          closed.then(() => ({ done: true as const, value: undefined as never })),
+        ]);
+        if (buffered.done) break;
+        res.write(domainEventToSseFrame(buffered.value));
+        if (isTerminalEvent(buffered.value.event)) break;
       }
+    } finally {
+      req.off('close', closeStream);
+      req.off('aborted', closeStream);
+      res.off('close', closeStream);
+      closeStream();
+      if (!res.writableEnded) res.end();
     }
-
-    clearInterval(heartbeat);
-    res.end();
   });
 
   return router;

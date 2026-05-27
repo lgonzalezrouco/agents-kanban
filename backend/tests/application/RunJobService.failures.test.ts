@@ -77,4 +77,21 @@ describe('RunJobUseCaseImpl — failure branches', () => {
     expect(publisher.eventTypes).toContain('PlanProduced');
     expect(publisher.eventTypes).not.toContain('PullRequestOpened');
   });
+
+  it('unexpected runner error → JobFailed with code Unknown', async () => {
+    const job = await createJobService.execute({
+      task: 'implement feature',
+      repository: repo,
+      pipeline: buildPipelineNoGate(),
+      config: noGate,
+    });
+
+    const result = await runJobService.execute({ jobId: job.id });
+
+    expect(result.ok).toBe(true);
+    const saved = await jobs.findById(job.id);
+    expect(saved?.status.equals(JobStatus.Failed)).toBe(true);
+    expect(saved?.error?.code).toBe('Unknown');
+    expect(saved?.error?.message).toBe('FakePlanRunner: no plan set');
+  });
 });

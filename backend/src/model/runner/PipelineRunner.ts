@@ -9,8 +9,9 @@ type NodeCompletedHandler = (job: Job) => Promise<void>;
 export class PipelineRunner {
   constructor(private readonly runners: ReadonlyMap<NodeType, NodeRunner>) {}
 
-  async run(job: Job, onNodeCompleted?: NodeCompletedHandler): Promise<void> {
+  async run(job: Job, onNodeCompleted?: NodeCompletedHandler, signal?: AbortSignal): Promise<void> {
     for (const node of job.pipeline.executionPlan().order()) {
+      if (signal?.aborted) break;
       // Exit early if job entered a terminal or paused state
       if (
         job.status.equals(JobStatus.WaitingApproval) ||
@@ -24,7 +25,8 @@ export class PipelineRunner {
       if (!runner) {
         throw new DomainError(`No runner registered for node type: "${node.type}"`);
       }
-      await runner.run(job, node);
+      await runner.run(job, node, signal);
+      if (signal?.aborted) break;
       if (onNodeCompleted) await onNodeCompleted(job);
     }
   }

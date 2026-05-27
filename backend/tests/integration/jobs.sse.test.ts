@@ -2,6 +2,10 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 import * as http from 'node:http';
+import { createApp } from '@/ui/http/server.js';
+import { ok } from '@/model/result/Result.js';
+import { JobId } from '@/model/job/JobId.js';
+import { makeTestDeps } from '../helpers/makeTestDeps.js';
 import { buildTestApp } from './buildTestApp.js';
 import { collectSseFrames } from './sseClient.js';
 import type { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
@@ -101,5 +105,61 @@ describe('SSE stream', () => {
 
     const eventNames = frames.map((f) => f.event);
     expect(eventNames).toContain('JobCompleted');
+  });
+
+  it('closes the event iterator when the client disconnects', async () => {
+    let returned = false;
+    const neverEndingStream: AsyncIterable<never> = {
+      [Symbol.asyncIterator]: () => ({
+        next: () => new Promise<IteratorResult<never>>(() => {}),
+        return: () => {
+          returned = true;
+          return Promise.resolve({ done: true, value: undefined as never });
+        },
+      }),
+    };
+    const env = {
+      NODE_ENV: 'test' as const,
+      PORT: 0,
+      DASHBOARD_SECRET: SECRET,
+      CORS_ORIGIN: 'http://localhost:5173',
+    };
+    const appWithHangingStream = createApp(
+      env,
+      {
+        ...makeTestDeps(),
+        streamJobEvents: {
+          execute: () => Promise.resolve(ok(neverEndingStream)),
+        },
+      },
+      { error: () => {} },
+    );
+    const hangingServer = http.createServer(appWithHangingStream);
+    await new Promise<void>((resolve) => hangingServer.listen(0, resolve));
+
+    const address = hangingServer.address();
+    if (address === null || typeof address === 'string') throw new Error('missing test port');
+
+    await new Promise<void>((resolve) => {
+      http.get(
+        {
+          hostname: '127.0.0.1',
+          port: address.port,
+          path: `/jobs/${JobId.generate().toString()}/stream`,
+          headers: { 'X-Api-Key': SECRET },
+        },
+        (res) => {
+          expect(res.statusCode).toBe(200);
+          res.destroy();
+          resolve();
+        },
+      );
+    });
+    for (let attempt = 0; attempt < 10 && !returned; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    await new Promise<void>((resolve) => hangingServer.close(() => resolve()));
+
+    expect(returned).toBe(true);
   });
 });
