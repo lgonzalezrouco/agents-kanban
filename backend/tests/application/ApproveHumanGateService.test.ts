@@ -4,14 +4,13 @@ import { CreateJobUseCaseImpl } from '@/application/CreateJobUseCaseImpl.js';
 import { RunJobUseCaseImpl } from '@/application/RunJobUseCaseImpl.js';
 import { ApproveHumanGateUseCaseImpl } from '@/application/ApproveHumanGateUseCaseImpl.js';
 import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
-import { JobStatus } from '@/model/job/JobStatus.js';
 import { JobId } from '@/model/job/JobId.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import type { JobConfig } from '@/model/job/JobConfig.js';
 import type { DomainEvent } from '@/model/entity/DomainEvent.js';
-import { FakePlanRunner } from './fakes/FakePlanRunner.js';
-import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
-import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
+import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { FakeJobLauncher } from './fakes/FakeJobLauncher.js';
 import { buildRunner } from './buildRunner.js';
@@ -51,11 +50,11 @@ describe('ApproveHumanGateUseCaseImpl', () => {
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
     const dispatcher = new JobEventDispatcher(jobs, publisher);
     runJobService = new RunJobUseCaseImpl(jobs, runner, dispatcher);
-    approveService = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, runJobService);
+    approveService = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, launcher);
     createJobService = new CreateJobUseCaseImpl(dispatcher, launcher);
   });
 
-  it('approve from WaitingApproval → resumes pipeline → Done', async () => {
+  it('approve from WaitingApproval → calls launcher.launch', async () => {
     const job = await createJobService.execute({
       task: 'task',
       repository: repo,
@@ -67,9 +66,7 @@ describe('ApproveHumanGateUseCaseImpl', () => {
     const result = await approveService.execute({ jobId: job.id });
 
     expect(result.ok).toBe(true);
-    const saved = await jobs.findById(job.id);
-    expect(saved?.status.equals(JobStatus.Done)).toBe(true);
-    expect(saved?.pullRequest).not.toBeNull();
+    expect(launcher.launched).toContain(job.id.toString());
   });
 
   it('approve from Pending returns err(invalid_status)', async () => {
@@ -142,7 +139,7 @@ describe('ApproveHumanGateUseCaseImpl', () => {
     approveService = new ApproveHumanGateUseCaseImpl(
       jobs,
       new JobEventDispatcher(jobs, publisher),
-      runJobService,
+      launcher,
     );
 
     await expect(approveService.execute({ jobId: job.id })).rejects.toThrow(

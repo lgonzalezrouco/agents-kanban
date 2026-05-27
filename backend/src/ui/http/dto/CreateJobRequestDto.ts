@@ -7,7 +7,7 @@ export const createJobRequestSchema = z.object({
     .object({
       humanGate: z.boolean().default(true),
       reviewer: z
-        .object({ model: z.string().min(1) })
+        .object({ model: z.enum(['opus-4.7', 'sonnet-4.6', 'haiku-4.5']) })
         .nullable()
         .default(null),
     })

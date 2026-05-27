@@ -47,7 +47,7 @@ export function buildTestApp(): TestApp {
   const runJob = new RunJobUseCaseImpl(jobs, runner, dispatcher);
   const launcher = new BackgroundJobLauncher(runJob, LOGGER);
   const createJob = new CreateJobUseCaseImpl(dispatcher, launcher);
-  const approveHumanGate = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, runJob);
+  const approveHumanGate = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, launcher);
   const cancelJob = new CancelJobUseCaseImpl(jobs, dispatcher);
   const getJob = new GetJobUseCaseImpl(jobs);
   const listJobs = new ListJobsUseCaseImpl(jobs);

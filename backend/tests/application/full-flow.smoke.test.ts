@@ -11,9 +11,10 @@ import { PullRequest } from '@/model/source/PullRequest.js';
 import { Branch } from '@/model/source/Branch.js';
 import { Review } from '@/model/review/Review.js';
 import type { JobConfig } from '@/model/job/JobConfig.js';
-import { FakePlanRunner } from './fakes/FakePlanRunner.js';
-import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
-import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
+import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
+import { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { FakeJobLauncher } from './fakes/FakeJobLauncher.js';
 import { buildRunner } from './buildRunner.js';
@@ -36,12 +37,13 @@ describe('full-flow smoke test', () => {
     );
     reviewRunner.setResult(new Review('LGTM', 'opus-4.7', new Date()));
 
-    const launcher = new FakeJobLauncher();
+    const createLauncher = new FakeJobLauncher();
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
     const dispatcher = new JobEventDispatcher(jobs, publisher);
     const runJobService = new RunJobUseCaseImpl(jobs, runner, dispatcher);
-    const createJobService = new CreateJobUseCaseImpl(dispatcher, launcher);
-    const approveService = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, runJobService);
+    const createJobService = new CreateJobUseCaseImpl(dispatcher, createLauncher);
+    const approveLauncher = new BackgroundJobLauncher(runJobService);
+    const approveService = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, approveLauncher);
 
     const config: JobConfig = { humanGateAfterPlan: true, reviewer: { model: 'opus-4.7' } };
 
@@ -58,8 +60,9 @@ describe('full-flow smoke test', () => {
     const afterRun = await jobs.findById(job.id);
     expect(afterRun?.status.equals(JobStatus.WaitingApproval)).toBe(true);
 
-    // Step 3: Approve → resumes → Done (implement + review)
+    // Step 3: Approve → fires background pipeline → Done (implement + review)
     await approveService.execute({ jobId: job.id });
+    await approveLauncher.awaitAll();
 
     // Step 4: Assert final state
     const finalJob = await jobs.findById(job.id);

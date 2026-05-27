@@ -49,7 +49,7 @@ const runJob = new RunJobUseCaseImpl(jobs, pipelineRunner, dispatcher);
 const launcher = new BackgroundJobLauncher(runJob, logger);
 const createJob = new CreateJobUseCaseImpl(dispatcher, launcher);
 const listJobs = new ListJobsUseCaseImpl(jobs);
-const approveHumanGate = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, runJob);
+const approveHumanGate = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, launcher);
 const cancelJob = new CancelJobUseCaseImpl(jobs, dispatcher);
 const streamJobEvents = new StreamJobEventsUseCaseImpl(eventPublisher, getJob);
 
@@ -65,6 +65,7 @@ const server = app.listen(env.PORT, () => {
 
 async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, 'Shutdown initiated');
+  eventPublisher.closeAll();
   server.close();
   await launcher.awaitAll();
   process.exit(0);

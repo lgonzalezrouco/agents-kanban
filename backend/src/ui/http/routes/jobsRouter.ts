@@ -10,7 +10,6 @@ import { JobId } from '@/model/job/JobId.js';
 import { DomainError } from '@/model/error/DomainError.js';
 import { buildPresetPipeline } from '@/model/pipeline/buildPresetPipeline.js';
 import type { JobConfig } from '@/model/job/JobConfig.js';
-import type { ReviewerConfig } from '@/model/job/ReviewerConfig.js';
 import type { CreateJobUseCase } from '@/model/job/services/CreateJobUseCase.js';
 import type { GetJobUseCase } from '@/model/job/services/GetJobUseCase.js';
 import type { ListJobsUseCase } from '@/model/job/services/ListJobsUseCase.js';
@@ -49,13 +48,9 @@ export function createJobsRouter(deps: JobsRouterDeps): Router {
 
     const pipeline = buildPresetPipeline(body.options);
 
-    // The reviewer model string is passed through as-is; validation is the DTO's responsibility.
-    const reviewer: ReviewerConfig | null =
-      body.options.reviewer !== null ? (body.options.reviewer as ReviewerConfig) : null;
-
     const config: JobConfig = {
       humanGateAfterPlan: body.options.humanGate,
-      reviewer,
+      reviewer: body.options.reviewer,
     };
 
     const job = await deps.createJob.execute({
@@ -94,12 +89,7 @@ export function createJobsRouter(deps: JobsRouterDeps): Router {
       res.status(409).json(conflict(result.error, `Cannot approve: ${result.error}`));
       return;
     }
-    const job = await deps.getJob.execute({ jobId });
-    if (!job) {
-      res.status(404).json(notFound());
-      return;
-    }
-    res.json(toJobResponseDto(job));
+    res.status(204).end();
   });
 
   router.post('/jobs/:id/cancel', auth, async (req, res) => {
@@ -147,7 +137,7 @@ export function createJobsRouter(deps: JobsRouterDeps): Router {
 
     const heartbeat = setInterval(() => {
       res.write(': hb\n\n');
-    }, 15_000);
+    }, 15_000).unref();
 
     req.on('close', () => {
       clearInterval(heartbeat);

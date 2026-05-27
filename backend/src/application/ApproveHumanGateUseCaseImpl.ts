@@ -1,6 +1,6 @@
 import { JobStatus } from '@/model/job/JobStatus.js';
 import type { JobRepository } from '@/model/job/JobRepository.js';
-import type { RunJobUseCase } from '@/model/job/services/RunJobUseCase.js';
+import type { JobLauncher } from '@/model/JobLauncher.js';
 import { err, ok } from '@/model/result/Result.js';
 import type { Result } from '@/model/result/Result.js';
 import type { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
@@ -13,7 +13,7 @@ export class ApproveHumanGateUseCaseImpl implements ApproveHumanGateUseCase {
   constructor(
     private readonly jobs: JobRepository,
     private readonly dispatcher: JobEventDispatcher,
-    private readonly runJob: RunJobUseCase,
+    private readonly launcher: JobLauncher,
   ) {}
 
   async execute(
@@ -25,13 +25,7 @@ export class ApproveHumanGateUseCaseImpl implements ApproveHumanGateUseCase {
 
     job.approve();
     await this.dispatcher.dispatch(job);
-
-    const runResult = await this.runJob.execute({ jobId: command.jobId });
-    if (runResult.ok === false && runResult.error === 'not_found') {
-      return err('not_found');
-    }
-    // err('terminal') is acceptable — the pipeline may have failed the job
-    // during run, which is a valid terminal state, not an approval error.
+    this.launcher.launch(command.jobId);
     return ok(undefined);
   }
 }

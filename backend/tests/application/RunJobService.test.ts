@@ -14,9 +14,10 @@ import type { Job } from '@/model/job/Job.js';
 import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
 import type { ImplementRunner } from '@/model/runner/ImplementRunner.js';
 import { DomainError } from '@/model/error/DomainError.js';
-import { FakePlanRunner } from './fakes/FakePlanRunner.js';
-import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
-import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
+import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
+import { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { FakeJobLauncher } from './fakes/FakeJobLauncher.js';
 import { buildRunner } from './buildRunner.js';
@@ -132,12 +133,14 @@ describe('RunJobUseCaseImpl — golden path', () => {
 
     await runJobService.execute({ jobId: job.id });
 
+    const approveLauncher = new BackgroundJobLauncher(runJobService);
     const approveService = new ApproveHumanGateUseCaseImpl(
       jobs,
       new JobEventDispatcher(jobs, publisher),
-      runJobService,
+      approveLauncher,
     );
     await approveService.execute({ jobId: job.id });
+    await approveLauncher.awaitAll();
 
     const saved = await jobs.findById(job.id);
     expect(saved?.status.equals(JobStatus.Done)).toBe(true);

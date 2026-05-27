@@ -142,6 +142,17 @@ export class SseEventPublisher implements EventPublisher, EventSubscriber {
     };
   }
 
+  closeAll(): void {
+    for (const subs of this.subscribers.values()) {
+      for (const sub of subs) sub.close();
+    }
+    this.subscribers.clear();
+    for (const timer of this.evictionTimers.values()) clearTimeout(timer);
+    this.evictionTimers.clear();
+    this.buffers.clear();
+    this.sequences.clear();
+  }
+
   private scheduleEviction(key: string): void {
     const existing = this.evictionTimers.get(key);
     if (existing !== undefined) clearTimeout(existing);
@@ -153,7 +164,7 @@ export class SseEventPublisher implements EventPublisher, EventSubscriber {
       this.buffers.delete(key);
       this.sequences.delete(key);
       this.evictionTimers.delete(key);
-    }, EVICTION_DELAY_MS);
+    }, EVICTION_DELAY_MS).unref();
     this.evictionTimers.set(key, timer);
   }
 }
