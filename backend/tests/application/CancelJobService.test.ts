@@ -3,6 +3,7 @@ import { InMemoryJobRepository } from '../../src/infrastructure/persistence/InMe
 import { CreateJobService } from '../../src/application/CreateJobService.js';
 import { RunJobService } from '../../src/application/RunJobService.js';
 import { CancelJobService } from '../../src/application/CancelJobService.js';
+import { JobEventDispatcher } from '../../src/application/JobEventDispatcher.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { JobId } from '../../src/model/job/JobId.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
@@ -45,9 +46,10 @@ describe('CancelJobService', () => {
     planRunner.setResult(makePlan());
     implRunner.setResult(makePR());
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
-    runJobService = new RunJobService(jobs, runner, publisher);
-    cancelJobService = new CancelJobService(jobs, publisher);
-    createJobService = new CreateJobService(jobs, publisher);
+    const dispatcher = new JobEventDispatcher(jobs, publisher);
+    runJobService = new RunJobService(jobs, runner, dispatcher);
+    cancelJobService = new CancelJobService(jobs, dispatcher);
+    createJobService = new CreateJobService(dispatcher);
   });
 
   it('cancel from Pending → Failed with code Cancelled', async () => {
@@ -146,7 +148,7 @@ describe('CancelJobService', () => {
       config: noGate,
     });
     publisher = new RejectingEventPublisher();
-    cancelJobService = new CancelJobService(jobs, publisher);
+    cancelJobService = new CancelJobService(jobs, new JobEventDispatcher(jobs, publisher));
 
     await expect(cancelJobService.execute(job.id)).rejects.toThrow('Publisher is unavailable');
 

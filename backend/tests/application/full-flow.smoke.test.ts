@@ -3,6 +3,7 @@ import { InMemoryJobRepository } from '../../src/infrastructure/persistence/InMe
 import { CreateJobService } from '../../src/application/CreateJobService.js';
 import { RunJobService } from '../../src/application/RunJobService.js';
 import { ApproveHumanGateService } from '../../src/application/ApproveHumanGateService.js';
+import { JobEventDispatcher } from '../../src/application/JobEventDispatcher.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
 import { Plan } from '../../src/model/plan/Plan.js';
@@ -35,9 +36,10 @@ describe('full-flow smoke test', () => {
     reviewRunner.setResult(new Review('LGTM', 'opus-4.7', new Date()));
 
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
-    const runJobService = new RunJobService(jobs, runner, publisher);
-    const createJobService = new CreateJobService(jobs, publisher);
-    const approveService = new ApproveHumanGateService(jobs, publisher, runJobService);
+    const dispatcher = new JobEventDispatcher(jobs, publisher);
+    const runJobService = new RunJobService(jobs, runner, dispatcher);
+    const createJobService = new CreateJobService(dispatcher);
+    const approveService = new ApproveHumanGateService(jobs, dispatcher, runJobService);
 
     const config: JobConfig = { humanGateAfterPlan: true, reviewer: { model: 'opus-4.7' } };
 

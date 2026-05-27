@@ -3,6 +3,7 @@ import { InMemoryJobRepository } from '../../src/infrastructure/persistence/InMe
 import { CreateJobService } from '../../src/application/CreateJobService.js';
 import { RunJobService } from '../../src/application/RunJobService.js';
 import { ApproveHumanGateService } from '../../src/application/ApproveHumanGateService.js';
+import { JobEventDispatcher } from '../../src/application/JobEventDispatcher.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { JobId } from '../../src/model/job/JobId.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
@@ -45,9 +46,10 @@ describe('ApproveHumanGateService', () => {
     planRunner.setResult(makePlan());
     implRunner.setResult(makePR());
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
-    runJobService = new RunJobService(jobs, runner, publisher);
-    approveService = new ApproveHumanGateService(jobs, publisher, runJobService);
-    createJobService = new CreateJobService(jobs, publisher);
+    const dispatcher = new JobEventDispatcher(jobs, publisher);
+    runJobService = new RunJobService(jobs, runner, dispatcher);
+    approveService = new ApproveHumanGateService(jobs, dispatcher, runJobService);
+    createJobService = new CreateJobService(dispatcher);
   });
 
   it('approve from WaitingApproval → resumes pipeline → Done', async () => {
@@ -134,7 +136,11 @@ describe('ApproveHumanGateService', () => {
     });
     await runJobService.execute(job.id);
     publisher = new RejectingEventPublisher();
-    approveService = new ApproveHumanGateService(jobs, publisher, runJobService);
+    approveService = new ApproveHumanGateService(
+      jobs,
+      new JobEventDispatcher(jobs, publisher),
+      runJobService,
+    );
 
     await expect(approveService.execute(job.id)).rejects.toThrow('Publisher is unavailable');
 

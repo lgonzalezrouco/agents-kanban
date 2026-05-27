@@ -3,6 +3,7 @@ import { InMemoryJobRepository } from '../../src/infrastructure/persistence/InMe
 import { CreateJobService } from '../../src/application/CreateJobService.js';
 import { GetJobService } from '../../src/application/GetJobService.js';
 import { ListJobsService } from '../../src/application/ListJobsService.js';
+import { JobEventDispatcher } from '../../src/application/JobEventDispatcher.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { JobId } from '../../src/model/job/JobId.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
@@ -26,7 +27,7 @@ describe('CreateJobService', () => {
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
-    createJobService = new CreateJobService(jobs, publisher);
+    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
   });
 
   it('creates a job and saves it to the repository', async () => {
@@ -65,7 +66,7 @@ describe('CreateJobService', () => {
 
   it('retains JobCreated when dispatch fails', async () => {
     publisher = new RejectingEventPublisher();
-    createJobService = new CreateJobService(jobs, publisher);
+    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
 
     await expect(
       createJobService.execute({
@@ -91,7 +92,7 @@ describe('GetJobService', () => {
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
-    createJobService = new CreateJobService(jobs, publisher);
+    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
     getJobService = new GetJobService(jobs);
   });
 
@@ -124,7 +125,7 @@ describe('ListJobsService', () => {
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
-    createJobService = new CreateJobService(jobs, publisher);
+    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
     listJobsService = new ListJobsService(jobs);
   });
 

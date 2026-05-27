@@ -1,16 +1,15 @@
 import { JobStatus } from '../model/job/JobStatus.js';
 import type { JobRepository } from '../model/job/JobRepository.js';
-import type { EventPublisher } from '../model/shared/EventPublisher.js';
 import type { JobId } from '../model/job/JobId.js';
 import type { RunJobService } from './RunJobService.js';
 import { err, ok } from '../shared/Result.js';
 import type { Result } from '../shared/Result.js';
-import { saveAndPublishJobEvents } from './saveAndPublishJobEvents.js';
+import type { JobEventDispatcher } from './JobEventDispatcher.js';
 
 export class ApproveHumanGateService {
   constructor(
     private readonly jobs: JobRepository,
-    private readonly publisher: EventPublisher,
+    private readonly dispatcher: JobEventDispatcher,
     private readonly runJob: RunJobService,
   ) {}
 
@@ -20,7 +19,7 @@ export class ApproveHumanGateService {
     if (!job.status.equals(JobStatus.WaitingApproval)) return err('invalid_status');
 
     job.approve();
-    await saveAndPublishJobEvents(this.jobs, this.publisher, job);
+    await this.dispatcher.dispatch(job);
 
     const runResult = await this.runJob.execute(jobId);
     if (runResult.ok === false && runResult.error === 'not_found') {

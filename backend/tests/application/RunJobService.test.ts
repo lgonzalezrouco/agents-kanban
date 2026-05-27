@@ -3,6 +3,7 @@ import { InMemoryJobRepository } from '../../src/infrastructure/persistence/InMe
 import { CreateJobService } from '../../src/application/CreateJobService.js';
 import { RunJobService } from '../../src/application/RunJobService.js';
 import { ApproveHumanGateService } from '../../src/application/ApproveHumanGateService.js';
+import { JobEventDispatcher } from '../../src/application/JobEventDispatcher.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
 import type { JobConfig } from '../../src/model/job/JobConfig.js';
@@ -90,8 +91,9 @@ describe('RunJobService — golden path', () => {
     planRunner.setResult(makePlan());
     implRunner.setResult(makePR());
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
-    runJobService = new RunJobService(jobs, runner, publisher);
-    createJobService = new CreateJobService(jobs, publisher);
+    const dispatcher = new JobEventDispatcher(jobs, publisher);
+    runJobService = new RunJobService(jobs, runner, dispatcher);
+    createJobService = new CreateJobService(dispatcher);
   });
 
   it('transitions Pending → Running → WaitingApproval when humanGateAfterPlan is true', async () => {
@@ -126,7 +128,11 @@ describe('RunJobService — golden path', () => {
 
     await runJobService.execute(job.id);
 
-    const approveService = new ApproveHumanGateService(jobs, publisher, runJobService);
+    const approveService = new ApproveHumanGateService(
+      jobs,
+      new JobEventDispatcher(jobs, publisher),
+      runJobService,
+    );
     await approveService.execute(job.id);
 
     const saved = await jobs.findById(job.id);
@@ -156,7 +162,7 @@ describe('RunJobService — golden path', () => {
   it('dispatches plan events before implementation finishes', async () => {
     const deferredImpl = new DeferredImplementRunner();
     const runner = buildRunner(planRunner, deferredImpl, reviewRunner);
-    runJobService = new RunJobService(jobs, runner, publisher);
+    runJobService = new RunJobService(jobs, runner, new JobEventDispatcher(jobs, publisher));
     const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',
@@ -180,9 +186,9 @@ describe('RunJobService — golden path', () => {
     runJobService = new RunJobService(
       jobs,
       buildRunner(planRunner, implRunner, reviewRunner),
-      publisher,
+      new JobEventDispatcher(jobs, publisher),
     );
-    createJobService = new CreateJobService(jobs, publisher);
+    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
     const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',
@@ -203,9 +209,9 @@ describe('RunJobService — golden path', () => {
     runJobService = new RunJobService(
       jobs,
       buildRunner(planRunner, implRunner, reviewRunner),
-      publisher,
+      new JobEventDispatcher(jobs, publisher),
     );
-    createJobService = new CreateJobService(jobs, publisher);
+    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
     const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',

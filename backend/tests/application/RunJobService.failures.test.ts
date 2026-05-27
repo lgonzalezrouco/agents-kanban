@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { InMemoryJobRepository } from '../../src/infrastructure/persistence/InMemoryJobRepository.js';
 import { CreateJobService } from '../../src/application/CreateJobService.js';
 import { RunJobService } from '../../src/application/RunJobService.js';
+import { JobEventDispatcher } from '../../src/application/JobEventDispatcher.js';
 import { JobStatus } from '../../src/model/job/JobStatus.js';
 import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
 import type { JobConfig } from '../../src/model/job/JobConfig.js';
@@ -33,8 +34,9 @@ describe('RunJobService — failure branches', () => {
     reviewRunner = new FakeReviewRunner();
     implRunner.setResult(makePR());
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
-    runJobService = new RunJobService(jobs, runner, publisher);
-    createJobService = new CreateJobService(jobs, publisher);
+    const dispatcher = new JobEventDispatcher(jobs, publisher);
+    runJobService = new RunJobService(jobs, runner, dispatcher);
+    createJobService = new CreateJobService(dispatcher);
   });
 
   it('plan executor throws → JobFailed with code PlanFailed, no PlanProduced event', async () => {

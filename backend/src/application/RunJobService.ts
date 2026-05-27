@@ -1,47 +1,51 @@
 import { JobStatus } from '../model/job/JobStatus.js';
+import type { Job } from '../model/job/Job.js';
 import type { JobErrorCode } from '../model/job/JobError.js';
 import type { JobRepository } from '../model/job/JobRepository.js';
 import type { PipelineRunner } from '../model/runner/PipelineRunner.js';
-import type { EventPublisher } from '../model/shared/EventPublisher.js';
 import type { JobId } from '../model/job/JobId.js';
 import { RunnerError } from '../model/runner/RunnerError.js';
 import { DomainError } from '../shared/errors.js';
 import { err, ok } from '../shared/Result.js';
 import type { Result } from '../shared/Result.js';
-import { saveAndPublishJobEvents } from './saveAndPublishJobEvents.js';
-
-function extractErrorCode(cause: unknown): JobErrorCode {
-  if (cause instanceof RunnerError) return cause.jobErrorCode;
-  return 'Unknown';
-}
+import type { JobEventDispatcher } from './JobEventDispatcher.js';
 
 export class RunJobService {
   constructor(
     private readonly jobs: JobRepository,
     private readonly runner: PipelineRunner,
-    private readonly publisher: EventPublisher,
+    private readonly dispatcher: JobEventDispatcher,
   ) {}
 
   async execute(jobId: JobId): Promise<Result<void, 'not_found' | 'terminal'>> {
     const job = await this.jobs.findById(jobId);
     if (!job) return err('not_found');
-    if (job.status.equals(JobStatus.Done) || job.status.equals(JobStatus.Failed)) {
-      if (job.peekEvents().length > 0) {
-        await saveAndPublishJobEvents(this.jobs, this.publisher, job);
-      }
-      return err('terminal');
-    }
+    if (this.isTerminal(job)) return this.flushTerminal(job);
+    if (job.status.equals(JobStatus.Pending)) job.start();
+    await this.runPipelineHandlingFailures(job);
+    this.finalizeIfRunnable(job);
+    await this.dispatcher.dispatch(job);
+    return ok(undefined);
+  }
 
-    if (job.status.equals(JobStatus.Pending)) {
-      job.start();
-    }
+  private isTerminal(job: Job): boolean {
+    return job.status.equals(JobStatus.Done) || job.status.equals(JobStatus.Failed);
+  }
 
+  private async flushTerminal(job: Job): Promise<Result<void, 'terminal'>> {
+    if (job.peekEvents().length > 0) {
+      await this.dispatcher.dispatch(job);
+    }
+    return err('terminal');
+  }
+
+  private async runPipelineHandlingFailures(job: Job): Promise<void> {
     let publicationFailed = false;
     let publicationCause: unknown;
     try {
       await this.runner.run(job, async (updatedJob) => {
         try {
-          await saveAndPublishJobEvents(this.jobs, this.publisher, updatedJob);
+          await this.dispatcher.dispatch(updatedJob);
         } catch (cause: unknown) {
           publicationFailed = true;
           publicationCause = cause;
@@ -50,23 +54,25 @@ export class RunJobService {
       });
     } catch (cause: unknown) {
       if (publicationFailed && cause === publicationCause) throw cause;
-      if (!(cause instanceof RunnerError) && !(cause instanceof DomainError)) {
-        throw cause;
-      }
+      if (!(cause instanceof RunnerError) && !(cause instanceof DomainError)) throw cause;
       job.fail({
         message: cause instanceof Error ? cause.message : 'Pipeline execution failed',
-        code: extractErrorCode(cause),
+        code: RunJobService.extractErrorCode(cause),
       });
     }
+  }
 
+  private finalizeIfRunnable(job: Job): void {
     // Running: pipeline completed without a review step.
     // Reviewing: ReviewRunner ran (success or non-fatal failure) and PipelineRunner exited early.
     // Both are valid "pipeline done" states that map to Done.
     if (job.status.equals(JobStatus.Running) || job.status.equals(JobStatus.Reviewing)) {
       job.finish();
     }
+  }
 
-    await saveAndPublishJobEvents(this.jobs, this.publisher, job);
-    return ok(undefined);
+  private static extractErrorCode(cause: unknown): JobErrorCode {
+    if (cause instanceof RunnerError) return cause.jobErrorCode;
+    return 'Unknown';
   }
 }

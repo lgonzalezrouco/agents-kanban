@@ -77,8 +77,14 @@ export class Pipeline extends ValueObject<Pipeline> {
     if (this.nodes.length !== other.nodes.length) return false;
     if (this.edges.length !== other.edges.length) return false;
     return (
-      this.nodes.every((n, i) => n.equals(other.nodes[i]!)) &&
-      this.edges.every(([f, t], i) => f === other.edges[i]![0] && t === other.edges[i]![1])
+      this.nodes.every((n, i) => {
+        const otherNode = other.nodes[i];
+        return otherNode !== undefined && n.equals(otherNode);
+      }) &&
+      this.edges.every(([f, t], i) => {
+        const otherEdge = other.edges[i];
+        return otherEdge !== undefined && f === otherEdge[0] && t === otherEdge[1];
+      })
     );
   }
 }
@@ -89,7 +95,9 @@ function buildAdjacency(
 ): Map<string, string[]> {
   const adjacency = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
   for (const [from, to] of edges) {
-    adjacency.get(from)!.push(to);
+    const bucket = adjacency.get(from);
+    if (bucket === undefined) throw new DomainError(`Edge references unknown node id: "${from}"`);
+    bucket.push(to);
   }
   return adjacency;
 }

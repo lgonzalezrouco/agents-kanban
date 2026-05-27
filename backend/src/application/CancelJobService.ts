@@ -1,15 +1,14 @@
 import { JobStatus } from '../model/job/JobStatus.js';
 import type { JobRepository } from '../model/job/JobRepository.js';
-import type { EventPublisher } from '../model/shared/EventPublisher.js';
 import type { JobId } from '../model/job/JobId.js';
 import { err, ok } from '../shared/Result.js';
 import type { Result } from '../shared/Result.js';
-import { saveAndPublishJobEvents } from './saveAndPublishJobEvents.js';
+import type { JobEventDispatcher } from './JobEventDispatcher.js';
 
 export class CancelJobService {
   constructor(
     private readonly jobs: JobRepository,
-    private readonly publisher: EventPublisher,
+    private readonly dispatcher: JobEventDispatcher,
   ) {}
 
   async execute(jobId: JobId): Promise<Result<void, 'not_found' | 'terminal'>> {
@@ -20,7 +19,7 @@ export class CancelJobService {
     }
 
     job.cancel();
-    await saveAndPublishJobEvents(this.jobs, this.publisher, job);
+    await this.dispatcher.dispatch(job);
     return ok(undefined);
   }
 }

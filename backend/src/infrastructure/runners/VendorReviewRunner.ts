@@ -9,7 +9,7 @@ type ReviewPullRequest = (
   reviewer: NonNullable<Job['config']['reviewer']>,
 ) => Promise<Review>;
 
-export class AnthropicReviewRunner implements ReviewRunner {
+export class VendorReviewRunner implements ReviewRunner {
   readonly nodeType = 'review' as const;
 
   constructor(private readonly reviewPullRequest: ReviewPullRequest) {}
