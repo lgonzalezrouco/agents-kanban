@@ -19,6 +19,7 @@ import { PullRequest } from '@/model/source/PullRequest.js';
 import { Branch } from '@/model/source/Branch.js';
 import type { Express } from 'express';
 import { buildRunner } from '../application/buildRunner.js';
+import { TEST_ENV } from '../helpers/testEnv.js';
 
 const LOGGER = { info: () => {}, warn: () => {}, error: () => {} };
 
@@ -53,15 +54,8 @@ export function buildTestApp(): TestApp {
   const listJobs = new ListJobsUseCaseImpl(jobs);
   const streamJobEvents = new StreamJobEventsUseCaseImpl(sse, getJob);
 
-  const env = {
-    NODE_ENV: 'test' as const,
-    PORT: 0,
-    DASHBOARD_SECRET: 'test-secret',
-    CORS_ORIGIN: 'http://localhost:5173',
-  };
-
   const app = createApp(
-    env,
+    TEST_ENV,
     { createJob, getJob, listJobs, approveHumanGate, cancelJob, streamJobEvents },
     LOGGER,
   );

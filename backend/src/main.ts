@@ -13,26 +13,42 @@ import { StreamJobEventsUseCaseImpl } from '@/application/StreamJobEventsUseCase
 import { RunJobUseCaseImpl } from '@/application/RunJobUseCaseImpl.js';
 import { PipelineRunner } from '@/model/runner/PipelineRunner.js';
 import { HumanGateRunner } from '@/infrastructure/runners/HumanGateRunner.js';
-import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
-import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
 import { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
+import { CursorPlanRunner } from '@/infrastructure/runners/CursorPlanRunner.js';
+import { CursorImplementRunner } from '@/infrastructure/runners/CursorImplementRunner.js';
+import { CursorAgentSessionRegistry } from '@/infrastructure/sdk/CursorAgentSessionRegistry.js';
+import { CursorPlanService } from '@/infrastructure/sdk/CursorPlanService.js';
+import { CursorImplementService } from '@/infrastructure/sdk/CursorImplementService.js';
+import type { PlanService } from '@/model/plan/PlanService.js';
+import type { ImplementService } from '@/model/implement/ImplementService.js';
+import type { PlanRunner } from '@/model/runner/PlanRunner.js';
+import type { ImplementRunner } from '@/model/runner/ImplementRunner.js';
+import type { ReviewRunner } from '@/model/runner/ReviewRunner.js';
 import type { NodeType } from '@/model/pipeline/NodeType.js';
 import type { NodeRunner } from '@/model/runner/NodeRunner.js';
 
 const env = loadEnv();
 const logger = createLogger();
 
-// Infrastructure
 const jobs = new InMemoryJobRepository();
 const eventPublisher = new SseEventPublisher(logger);
 const dispatcher = new JobEventDispatcher(jobs, eventPublisher);
 
-// Node runners — plan and implement will be replaced with real Cursor runners in a future PR
-const planRunner = new FakePlanRunner();
-const implementRunner = new FakeImplementRunner();
-const reviewRunner = new FakeReviewRunner();
-const humanGateRunner = new HumanGateRunner();
+const cursorSessions = new CursorAgentSessionRegistry({
+  apiKey: env.CURSOR_API_KEY,
+  githubToken: env.GITHUB_TOKEN,
+  progress: eventPublisher,
+  logger,
+});
+
+const planService: PlanService = new CursorPlanService(cursorSessions);
+const implementService: ImplementService = new CursorImplementService(cursorSessions);
+
+const planRunner: PlanRunner = new CursorPlanRunner(planService);
+const implementRunner: ImplementRunner = new CursorImplementRunner(implementService);
+const reviewRunner: ReviewRunner = new FakeReviewRunner();
+const humanGateRunner: NodeRunner = new HumanGateRunner();
 
 const runners = new Map<NodeType, NodeRunner>([
   ['plan', planRunner],
@@ -43,10 +59,12 @@ const runners = new Map<NodeType, NodeRunner>([
 
 const pipelineRunner = new PipelineRunner(runners);
 
-// Application services
 const getJob = new GetJobUseCaseImpl(jobs);
 const runJob = new RunJobUseCaseImpl(jobs, pipelineRunner, dispatcher);
-const launcher = new BackgroundJobLauncher(runJob, logger);
+const launcher = new BackgroundJobLauncher(runJob, logger, (jobId) => {
+  cursorSessions.cancel(jobId);
+  void cursorSessions.dispose(jobId);
+});
 const createJob = new CreateJobUseCaseImpl(dispatcher, launcher);
 const listJobs = new ListJobsUseCaseImpl(jobs);
 const approveHumanGate = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, launcher);
@@ -66,6 +84,7 @@ const server = app.listen(env.PORT, () => {
 async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, 'Shutdown initiated');
   eventPublisher.closeAll();
+  await cursorSessions.disposeAll();
   server.close();
   await launcher.awaitAll();
   process.exit(0);

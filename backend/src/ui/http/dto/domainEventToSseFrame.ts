@@ -9,6 +9,7 @@ import { ReviewCompleted } from '@/model/job/events/ReviewCompleted.js';
 import { ReviewFailed } from '@/model/job/events/ReviewFailed.js';
 import { JobCompleted } from '@/model/job/events/JobCompleted.js';
 import { JobFailed } from '@/model/job/events/JobFailed.js';
+import { JobProgressed } from '@/model/job/events/JobProgressed.js';
 
 function serializeEventData(event: DomainEvent): unknown {
   if (event instanceof JobCreated) {
@@ -59,6 +60,15 @@ function serializeEventData(event: DomainEvent): unknown {
     return {
       jobId: event.jobId.toString(),
       error: { message: event.error.message, code: event.error.code },
+    };
+  }
+  if (event instanceof JobProgressed) {
+    return {
+      jobId: event.jobId.toString(),
+      phase: event.phase,
+      kind: event.kind,
+      text: event.text,
+      ...(event.detail !== null ? { detail: event.detail } : {}),
     };
   }
   // Unknown event type: serialize base fields only

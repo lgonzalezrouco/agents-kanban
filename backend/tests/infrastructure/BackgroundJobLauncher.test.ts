@@ -36,6 +36,15 @@ describe('BackgroundJobLauncher', () => {
     expect(runUseCase.execute).toHaveBeenCalledTimes(2);
   });
 
+  it('cancel() invokes the optional onCancel hook', () => {
+    const onCancel = vi.fn();
+    const launcher = new BackgroundJobLauncher(makeRunUseCase(), undefined, onCancel);
+    const jobId = JobId.generate();
+    launcher.launch(jobId);
+    launcher.cancel(jobId);
+    expect(onCancel).toHaveBeenCalledWith(jobId);
+  });
+
   it('launch() catching rejection does not prevent awaitAll from resolving', async () => {
     const runUseCase: RunJobUseCase = {
       execute: vi.fn().mockRejectedValue(new Error('pipeline crashed')),
