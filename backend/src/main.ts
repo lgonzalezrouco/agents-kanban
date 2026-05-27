@@ -59,6 +59,20 @@ const app = createApp(
   logger,
 );
 
-app.listen(env.PORT, () => {
-  logger.info({ port: env.PORT }, `Backend listening on port ${env.PORT}`);
+const server = app.listen(env.PORT, () => {
+  logger.info({ port: env.PORT }, 'Backend listening');
+});
+
+async function shutdown(signal: string): Promise<void> {
+  logger.info({ signal }, 'Shutdown initiated');
+  server.close();
+  await launcher.awaitAll();
+  process.exit(0);
+}
+
+process.on('SIGTERM', () => {
+  void shutdown('SIGTERM');
+});
+process.on('SIGINT', () => {
+  void shutdown('SIGINT');
 });
