@@ -3,22 +3,22 @@ import type { Job } from '@/model/job/Job.js';
 import type { JobErrorCode } from '@/model/job/JobError.js';
 import type { JobRepository } from '@/model/job/JobRepository.js';
 import type { PipelineRunner } from '@/model/runner/PipelineRunner.js';
-import type { JobId } from '@/model/job/JobId.js';
 import { RunnerError } from '@/model/runner/RunnerError.js';
 import { DomainError } from '@/model/error/DomainError.js';
 import { err, ok } from '@/model/result/Result.js';
 import type { Result } from '@/model/result/Result.js';
 import type { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
+import type { RunJobUseCase, RunJobCommand } from '@/model/job/services/RunJobUseCase.js';
 
-export class RunJobService {
+export class RunJobUseCaseImpl implements RunJobUseCase {
   constructor(
     private readonly jobs: JobRepository,
     private readonly runner: PipelineRunner,
     private readonly dispatcher: JobEventDispatcher,
   ) {}
 
-  async execute(jobId: JobId): Promise<Result<void, 'not_found' | 'terminal'>> {
-    const job = await this.jobs.findById(jobId);
+  async execute(command: RunJobCommand): Promise<Result<void, 'not_found' | 'terminal'>> {
+    const job = await this.jobs.findById(command.jobId);
     if (!job) return err('not_found');
     if (this.isTerminal(job)) return this.flushTerminal(job);
     if (job.status.equals(JobStatus.Pending)) job.start();
@@ -57,7 +57,7 @@ export class RunJobService {
       if (!(cause instanceof RunnerError) && !(cause instanceof DomainError)) throw cause;
       job.fail({
         message: cause instanceof Error ? cause.message : 'Pipeline execution failed',
-        code: RunJobService.extractErrorCode(cause),
+        code: RunJobUseCaseImpl.extractErrorCode(cause),
       });
     }
   }

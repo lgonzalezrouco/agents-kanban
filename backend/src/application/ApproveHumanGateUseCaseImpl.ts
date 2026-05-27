@@ -1,27 +1,32 @@
 import { JobStatus } from '@/model/job/JobStatus.js';
 import type { JobRepository } from '@/model/job/JobRepository.js';
-import type { JobId } from '@/model/job/JobId.js';
-import type { RunJobService } from '@/application/RunJobService.js';
+import type { RunJobUseCase } from '@/model/job/services/RunJobUseCase.js';
 import { err, ok } from '@/model/result/Result.js';
 import type { Result } from '@/model/result/Result.js';
 import type { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
+import type {
+  ApproveHumanGateUseCase,
+  ApproveHumanGateCommand,
+} from '@/model/job/services/ApproveHumanGateUseCase.js';
 
-export class ApproveHumanGateService {
+export class ApproveHumanGateUseCaseImpl implements ApproveHumanGateUseCase {
   constructor(
     private readonly jobs: JobRepository,
     private readonly dispatcher: JobEventDispatcher,
-    private readonly runJob: RunJobService,
+    private readonly runJob: RunJobUseCase,
   ) {}
 
-  async execute(jobId: JobId): Promise<Result<void, 'not_found' | 'invalid_status'>> {
-    const job = await this.jobs.findById(jobId);
+  async execute(
+    command: ApproveHumanGateCommand,
+  ): Promise<Result<void, 'not_found' | 'invalid_status'>> {
+    const job = await this.jobs.findById(command.jobId);
     if (!job) return err('not_found');
     if (!job.status.equals(JobStatus.WaitingApproval)) return err('invalid_status');
 
     job.approve();
     await this.dispatcher.dispatch(job);
 
-    const runResult = await this.runJob.execute(jobId);
+    const runResult = await this.runJob.execute({ jobId: command.jobId });
     if (runResult.ok === false && runResult.error === 'not_found') {
       return err('not_found');
     }
