@@ -14,11 +14,13 @@ type ActiveStream = {
 
 export class JobStreamRegistry {
   private readonly active = new Map<JobId, ActiveStream>();
+  private readonly store: JobsStore;
+  private readonly stream: JobEventStreamPort;
 
-  constructor(
-    private readonly store: JobsStore,
-    private readonly stream: JobEventStreamPort,
-  ) {}
+  constructor(store: JobsStore, stream: JobEventStreamPort) {
+    this.store = store;
+    this.stream = stream;
+  }
 
   sync(): void {
     const snapshot = this.store.getSnapshot();

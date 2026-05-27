@@ -2,7 +2,11 @@ import type { JobEventStreamPort } from '@/model/job/ports/JobEventStreamPort.js
 import type { JobId } from '@/model/job/JobId.js';
 
 export class SubscribeToJobService {
-  constructor(private readonly stream: JobEventStreamPort) {}
+  private readonly stream: JobEventStreamPort;
+
+  constructor(stream: JobEventStreamPort) {
+    this.stream = stream;
+  }
 
   connect(
     jobId: JobId,

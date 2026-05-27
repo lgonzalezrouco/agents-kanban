@@ -116,11 +116,6 @@
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -219,14 +214,14 @@ code {
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --primary: oklch(0.75 0.18 75);
+  --primary-foreground: oklch(0.2 0.02 75);
+  --background: oklch(0.12 0.01 260);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.16 0.01 260);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.16 0.01 260);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -234,9 +229,10 @@ code {
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(0.28 0.02 260);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+  --mono: ui-monospace, 'Geist Mono', monospace;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -250,6 +246,22 @@ code {
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+.status-pending {
+  color: oklch(0.65 0.02 260);
+}
+.status-running {
+  color: oklch(0.75 0.12 200);
+}
+.status-waiting {
+  color: oklch(0.78 0.16 75);
+}
+.status-done {
+  color: oklch(0.72 0.14 145);
+}
+.status-failed {
+  color: oklch(0.65 0.2 25);
 }
 
 @layer base {
