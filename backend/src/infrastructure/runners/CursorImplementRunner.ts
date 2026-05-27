@@ -1,9 +1,9 @@
-import type { Job } from '../../model/job/Job.js';
-import type { PipelineNode } from '../../model/pipeline/PipelineNode.js';
-import type { PullRequest } from '../../model/source/PullRequest.js';
-import type { ImplementRunner } from '../../model/runner/ImplementRunner.js';
-import { RunnerError } from '../../model/runner/RunnerError.js';
-import { DomainError } from '../../shared/errors.js';
+import type { Job } from '@/model/job/Job.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import type { PullRequest } from '@/model/source/PullRequest.js';
+import type { ImplementRunner } from '@/model/runner/ImplementRunner.js';
+import { RunnerError } from '@/model/runner/RunnerError.js';
+import { DomainError } from '@/shared/errors.js';
 
 type ImplementPlan = (
   plan: NonNullable<Job['plan']>,

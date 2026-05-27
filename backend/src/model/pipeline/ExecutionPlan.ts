@@ -1,5 +1,5 @@
-import { DomainError } from '../../shared/errors.js';
-import type { PipelineNode } from './PipelineNode.js';
+import { DomainError } from '@/shared/errors.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
 
 type TopoGraph = {
   nodeMap: Map<string, PipelineNode>;

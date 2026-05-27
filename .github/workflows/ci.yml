@@ -37,17 +37,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Check formatting
-        run: pnpm format:check
-
-      - name: Test
-        run: pnpm test
+      - name: Typecheck, lint, format, and test
+        run: pnpm check
 
       - name: Build
         run: pnpm build

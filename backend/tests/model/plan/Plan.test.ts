@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Plan } from '../../../src/model/plan/Plan.js';
-import { DomainError } from '../../../src/shared/errors.js';
+import { Plan } from '@/model/plan/Plan.js';
+import { DomainError } from '@/shared/errors.js';
 
 describe('Plan', () => {
   it('constructs with valid markdown', () => {

@@ -1,4 +1,4 @@
-import type { JobErrorCode } from '../job/JobError.js';
+import type { JobErrorCode } from '@/model/job/JobError.js';
 
 export class RunnerError extends Error {
   constructor(

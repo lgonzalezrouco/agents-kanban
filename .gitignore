@@ -11,4 +11,8 @@ coverage/
 .DS_Store
 
 # CodeGraph
-.codegraph/
+*.db-shm
+*.db-wal
+*.log
+*.pid
+*.sock

@@ -1,7 +1,7 @@
-import type { Job } from '../../../src/model/job/Job.js';
-import type { PipelineNode } from '../../../src/model/pipeline/PipelineNode.js';
-import type { Review } from '../../../src/model/review/Review.js';
-import type { ReviewRunner } from '../../../src/model/runner/ReviewRunner.js';
+import type { Job } from '@/model/job/Job.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import type { Review } from '@/model/review/Review.js';
+import type { ReviewRunner } from '@/model/runner/ReviewRunner.js';
 
 export class FakeReviewRunner implements ReviewRunner {
   readonly nodeType = 'review' as const;

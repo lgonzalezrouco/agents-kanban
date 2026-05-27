@@ -1,6 +1,6 @@
-import type { Job } from '../model/job/Job.js';
-import type { JobRepository } from '../model/job/JobRepository.js';
-import type { EventPublisher } from '../model/shared/EventPublisher.js';
+import type { Job } from '@/model/job/Job.js';
+import type { JobRepository } from '@/model/job/JobRepository.js';
+import type { EventPublisher } from '@/model/shared/EventPublisher.js';
 
 export class JobEventDispatcher {
   constructor(

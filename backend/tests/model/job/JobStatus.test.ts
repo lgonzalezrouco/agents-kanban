@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JobStatus } from '../../../src/model/job/JobStatus.js';
+import { JobStatus } from '@/model/job/JobStatus.js';
 
 describe('JobStatus transitions', () => {
   it('Pending → Running', () => {

@@ -1,5 +1,5 @@
-import { DomainEvent } from '../../shared/DomainEvent.js';
-import type { JobId } from '../JobId.js';
+import { DomainEvent } from '@/model/shared/DomainEvent.js';
+import type { JobId } from '@/model/job/JobId.js';
 
 export class HumanApprovalRequested extends DomainEvent {
   constructor(readonly jobId: JobId) {

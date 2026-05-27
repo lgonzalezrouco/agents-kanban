@@ -1,24 +1,24 @@
-import { DomainError } from '../../shared/errors.js';
-import { Entity } from '../shared/Entity.js';
-import { JobId } from './JobId.js';
-import { JobStatus } from './JobStatus.js';
-import type { JobConfig } from './JobConfig.js';
-import { DEFAULT_JOB_CONFIG } from './JobConfig.js';
-import type { JobError } from './JobError.js';
-import type { Pipeline } from '../pipeline/Pipeline.js';
-import type { RepositoryUrl } from '../source/RepositoryUrl.js';
-import type { Plan } from '../plan/Plan.js';
-import type { PullRequest } from '../source/PullRequest.js';
-import type { Review } from '../review/Review.js';
-import { JobCreated } from './events/JobCreated.js';
-import { PlanProduced } from './events/PlanProduced.js';
-import { HumanApprovalRequested } from './events/HumanApprovalRequested.js';
-import { JobApproved } from './events/JobApproved.js';
-import { PullRequestOpened } from './events/PullRequestOpened.js';
-import { ReviewCompleted } from './events/ReviewCompleted.js';
-import { JobCompleted } from './events/JobCompleted.js';
-import { JobFailed } from './events/JobFailed.js';
-import { ReviewFailed } from './events/ReviewFailed.js';
+import { DomainError } from '@/shared/errors.js';
+import { Entity } from '@/model/shared/Entity.js';
+import { JobId } from '@/model/job/JobId.js';
+import { JobStatus } from '@/model/job/JobStatus.js';
+import type { JobConfig } from '@/model/job/JobConfig.js';
+import { DEFAULT_JOB_CONFIG } from '@/model/job/JobConfig.js';
+import type { JobError } from '@/model/job/JobError.js';
+import type { Pipeline } from '@/model/pipeline/Pipeline.js';
+import type { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
+import type { Plan } from '@/model/plan/Plan.js';
+import type { PullRequest } from '@/model/source/PullRequest.js';
+import type { Review } from '@/model/review/Review.js';
+import { JobCreated } from '@/model/job/events/JobCreated.js';
+import { PlanProduced } from '@/model/job/events/PlanProduced.js';
+import { HumanApprovalRequested } from '@/model/job/events/HumanApprovalRequested.js';
+import { JobApproved } from '@/model/job/events/JobApproved.js';
+import { PullRequestOpened } from '@/model/job/events/PullRequestOpened.js';
+import { ReviewCompleted } from '@/model/job/events/ReviewCompleted.js';
+import { JobCompleted } from '@/model/job/events/JobCompleted.js';
+import { JobFailed } from '@/model/job/events/JobFailed.js';
+import { ReviewFailed } from '@/model/job/events/ReviewFailed.js';
 
 export class Job extends Entity<JobId> {
   private _status: JobStatus;
@@ -81,7 +81,7 @@ export class Job extends Entity<JobId> {
 
   recordPlan(plan: Plan): void {
     if (!this._status.equals(JobStatus.Running)) {
-      throw new DomainError(`recordPlan requires Running status; got ${this._status}`);
+      throw new DomainError(`recordPlan requires Running status; got ${this._status.toString()}`);
     }
     this._plan = plan;
     this.record(new PlanProduced(this.id, plan));
@@ -103,7 +103,9 @@ export class Job extends Entity<JobId> {
 
   recordPullRequest(pr: PullRequest): void {
     if (!this._status.equals(JobStatus.Running)) {
-      throw new DomainError(`recordPullRequest requires Running status; got ${this._status}`);
+      throw new DomainError(
+        `recordPullRequest requires Running status; got ${this._status.toString()}`,
+      );
     }
     this._pullRequest = pr;
     this.record(new PullRequestOpened(this.id, pr));
@@ -118,7 +120,9 @@ export class Job extends Entity<JobId> {
 
   recordReview(review: Review): void {
     if (!this._status.equals(JobStatus.Reviewing)) {
-      throw new DomainError(`recordReview requires Reviewing status; got ${this._status}`);
+      throw new DomainError(
+        `recordReview requires Reviewing status; got ${this._status.toString()}`,
+      );
     }
     this._review = review;
     this.record(new ReviewCompleted(this.id, review));
@@ -127,7 +131,9 @@ export class Job extends Entity<JobId> {
   // Reviewer failure is non-fatal: job stays in Reviewing, then finish() moves it to Done.
   recordReviewFailure(error: JobError): void {
     if (!this._status.equals(JobStatus.Reviewing)) {
-      throw new DomainError(`recordReviewFailure requires Reviewing status; got ${this._status}`);
+      throw new DomainError(
+        `recordReviewFailure requires Reviewing status; got ${this._status.toString()}`,
+      );
     }
     this._error = error;
     this.record(new ReviewFailed(this.id, error));
@@ -150,7 +156,7 @@ export class Job extends Entity<JobId> {
 
   private transition(next: JobStatus): void {
     if (!this._status.canTransitionTo(next)) {
-      throw new DomainError(`Invalid transition: ${this._status} → ${next}`);
+      throw new DomainError(`Invalid transition: ${this._status.toString()} → ${next.toString()}`);
     }
     this._status = next;
   }

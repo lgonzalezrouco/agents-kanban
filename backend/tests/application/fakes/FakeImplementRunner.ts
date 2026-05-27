@@ -1,9 +1,9 @@
-import type { Job } from '../../../src/model/job/Job.js';
-import type { PipelineNode } from '../../../src/model/pipeline/PipelineNode.js';
-import type { PullRequest } from '../../../src/model/source/PullRequest.js';
-import type { ImplementRunner } from '../../../src/model/runner/ImplementRunner.js';
-import { RunnerError } from '../../../src/model/runner/RunnerError.js';
-import { DomainError } from '../../../src/shared/errors.js';
+import type { Job } from '@/model/job/Job.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import type { PullRequest } from '@/model/source/PullRequest.js';
+import type { ImplementRunner } from '@/model/runner/ImplementRunner.js';
+import { RunnerError } from '@/model/runner/RunnerError.js';
+import { DomainError } from '@/shared/errors.js';
 
 export class FakeImplementRunner implements ImplementRunner {
   readonly nodeType = 'implement' as const;

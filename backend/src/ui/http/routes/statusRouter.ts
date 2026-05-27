@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import type { Env } from '../../../shared/Env.js';
-import { sharedSecretAuth } from '../middleware/sharedSecretAuth.js';
+import type { Env } from '@/shared/Env.js';
+import { sharedSecretAuth } from '@/ui/http/middleware/sharedSecretAuth.js';
 
 export function createStatusRouter(env: Env): Router {
   const router = Router();

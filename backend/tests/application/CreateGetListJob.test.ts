@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryJobRepository } from '../../src/infrastructure/persistence/InMemoryJobRepository.js';
-import { CreateJobService } from '../../src/application/CreateJobService.js';
-import { GetJobService } from '../../src/application/GetJobService.js';
-import { ListJobsService } from '../../src/application/ListJobsService.js';
-import { JobEventDispatcher } from '../../src/application/JobEventDispatcher.js';
-import { JobStatus } from '../../src/model/job/JobStatus.js';
-import { JobId } from '../../src/model/job/JobId.js';
-import { RepositoryUrl } from '../../src/model/source/RepositoryUrl.js';
-import type { DomainEvent } from '../../src/model/shared/DomainEvent.js';
+import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
+import { CreateJobService } from '@/application/CreateJobService.js';
+import { GetJobService } from '@/application/GetJobService.js';
+import { ListJobsService } from '@/application/ListJobsService.js';
+import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
+import { JobStatus } from '@/model/job/JobStatus.js';
+import { JobId } from '@/model/job/JobId.js';
+import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
+import type { DomainEvent } from '@/model/shared/DomainEvent.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildPipelineNoGate } from './helpers.js';
 

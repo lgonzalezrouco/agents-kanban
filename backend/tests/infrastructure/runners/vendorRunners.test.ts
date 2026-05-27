@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { CursorPlanRunner } from '../../../src/infrastructure/runners/CursorPlanRunner.js';
-import { CursorImplementRunner } from '../../../src/infrastructure/runners/CursorImplementRunner.js';
-import { VendorReviewRunner } from '../../../src/infrastructure/runners/VendorReviewRunner.js';
-import { Job } from '../../../src/model/job/Job.js';
-import { JobStatus } from '../../../src/model/job/JobStatus.js';
-import type { PipelineNode } from '../../../src/model/pipeline/PipelineNode.js';
-import { Plan } from '../../../src/model/plan/Plan.js';
-import { Review } from '../../../src/model/review/Review.js';
-import { Branch } from '../../../src/model/source/Branch.js';
-import { PullRequest } from '../../../src/model/source/PullRequest.js';
-import { RepositoryUrl } from '../../../src/model/source/RepositoryUrl.js';
+import { CursorPlanRunner } from '@/infrastructure/runners/CursorPlanRunner.js';
+import { CursorImplementRunner } from '@/infrastructure/runners/CursorImplementRunner.js';
+import { VendorReviewRunner } from '@/infrastructure/runners/VendorReviewRunner.js';
+import { Job } from '@/model/job/Job.js';
+import { JobStatus } from '@/model/job/JobStatus.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import { Plan } from '@/model/plan/Plan.js';
+import { Review } from '@/model/review/Review.js';
+import { Branch } from '@/model/source/Branch.js';
+import { PullRequest } from '@/model/source/PullRequest.js';
+import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import { buildPipeline, buildPipelineNoGate } from '../../application/helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');

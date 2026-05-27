@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Branch } from '../../../src/model/source/Branch.js';
-import { DomainError } from '../../../src/shared/errors.js';
+import { Branch } from '@/model/source/Branch.js';
+import { DomainError } from '@/shared/errors.js';
 
 describe('Branch', () => {
   describe('from()', () => {

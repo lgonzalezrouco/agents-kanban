@@ -1,5 +1,5 @@
-import type { NodeType } from './NodeType.js';
-import { ValueObject } from '../shared/ValueObject.js';
+import type { NodeType } from '@/model/pipeline/NodeType.js';
+import { ValueObject } from '@/model/shared/ValueObject.js';
 
 export class PipelineNode extends ValueObject<PipelineNode> {
   constructor(

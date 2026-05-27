@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { JobId } from '../../../src/model/job/JobId.js';
-import { DomainError } from '../../../src/shared/errors.js';
+import { JobId } from '@/model/job/JobId.js';
+import { DomainError } from '@/shared/errors.js';
 
 describe('JobId', () => {
   it('generate() returns a valid UUID', () => {

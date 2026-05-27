@@ -1,5 +1,5 @@
-import type { EventPublisher } from '../../../src/model/shared/EventPublisher.js';
-import type { DomainEvent } from '../../../src/model/shared/DomainEvent.js';
+import type { EventPublisher } from '@/model/shared/EventPublisher.js';
+import type { DomainEvent } from '@/model/shared/DomainEvent.js';
 
 export class FakeEventPublisher implements EventPublisher {
   readonly dispatched: DomainEvent[] = [];

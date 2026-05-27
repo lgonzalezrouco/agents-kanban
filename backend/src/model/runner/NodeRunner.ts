@@ -1,6 +1,6 @@
-import type { NodeType } from '../pipeline/NodeType.js';
-import type { Job } from '../job/Job.js';
-import type { PipelineNode } from '../pipeline/PipelineNode.js';
+import type { NodeType } from '@/model/pipeline/NodeType.js';
+import type { Job } from '@/model/job/Job.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
 
 export interface NodeRunner {
   readonly nodeType: NodeType;

@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 When you need library, framework, SDK, API, or CLI documentation — setup steps, config options, signatures, migrations, or library-specific debugging — use **Context7** (the `context7` MCP server) instead of relying on training data or web search. Prefer it for React, Express, Vite, Vitest, Zod, `@cursor/sdk`, Octokit, Railway, Vercel, and similar dependencies in this repo.
 
+For the **Cursor TypeScript SDK** specifically, the canonical reference is <https://cursor.com/es/docs/sdk/typescript>. Use it (alongside the `cursor-sdk` skill) for `Agent.create`, `Agent.prompt`, `Agent.resume`, `agent.send`, `run.stream`, error types, and runtime configuration.
+
 ## Dependencies (pnpm)
 
 **Never add or bump dependencies by editing `package.json` by hand.** Always use pnpm so the lockfile stays correct:

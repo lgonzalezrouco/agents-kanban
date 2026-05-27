@@ -1,8 +1,8 @@
-import { Job } from '../model/job/Job.js';
-import type { RepositoryUrl } from '../model/source/RepositoryUrl.js';
-import type { Pipeline } from '../model/pipeline/Pipeline.js';
-import type { JobConfig } from '../model/job/JobConfig.js';
-import type { JobEventDispatcher } from './JobEventDispatcher.js';
+import { Job } from '@/model/job/Job.js';
+import type { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
+import type { Pipeline } from '@/model/pipeline/Pipeline.js';
+import type { JobConfig } from '@/model/job/JobConfig.js';
+import type { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 
 export class CreateJobService {
   constructor(private readonly dispatcher: JobEventDispatcher) {}

@@ -1,4 +1,4 @@
-import type { DomainEvent } from './DomainEvent.js';
+import type { DomainEvent } from '@/model/shared/DomainEvent.js';
 
 export abstract class Entity<TId extends { equals(other: TId): boolean }> {
   private readonly _events: DomainEvent[] = [];

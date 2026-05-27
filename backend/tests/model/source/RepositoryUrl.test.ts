@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RepositoryUrl } from '../../../src/model/source/RepositoryUrl.js';
+import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 
 describe('RepositoryUrl', () => {
   describe('from()', () => {

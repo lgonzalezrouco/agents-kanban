@@ -1,7 +1,7 @@
-import type { Job } from '../../model/job/Job.js';
-import type { PipelineNode } from '../../model/pipeline/PipelineNode.js';
-import type { Review } from '../../model/review/Review.js';
-import type { ReviewRunner } from '../../model/runner/ReviewRunner.js';
+import type { Job } from '@/model/job/Job.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import type { Review } from '@/model/review/Review.js';
+import type { ReviewRunner } from '@/model/runner/ReviewRunner.js';
 
 type ReviewPullRequest = (
   pullRequest: NonNullable<Job['pullRequest']>,

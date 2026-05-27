@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Pipeline } from '../../../src/model/pipeline/Pipeline.js';
-import { PipelineNode } from '../../../src/model/pipeline/PipelineNode.js';
-import { DomainError } from '../../../src/shared/errors.js';
+import { Pipeline } from '@/model/pipeline/Pipeline.js';
+import { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import { DomainError } from '@/shared/errors.js';
 
 function planNode(id = 'plan-1'): PipelineNode {
   return new PipelineNode(id, 'plan');

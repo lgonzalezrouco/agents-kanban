@@ -1,6 +1,6 @@
-import { DomainEvent } from '../../shared/DomainEvent.js';
-import type { JobId } from '../JobId.js';
-import type { JobError } from '../JobError.js';
+import { DomainEvent } from '@/model/shared/DomainEvent.js';
+import type { JobId } from '@/model/job/JobId.js';
+import type { JobError } from '@/model/job/JobError.js';
 
 export class JobFailed extends DomainEvent {
   constructor(

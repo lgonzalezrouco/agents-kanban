@@ -1,8 +1,8 @@
-import { DomainError } from '../../shared/errors.js';
-import { ValueObject } from '../shared/ValueObject.js';
-import { ExecutionPlan } from './ExecutionPlan.js';
-import type { PipelineNode } from './PipelineNode.js';
-import { isLockedNodeType } from './NodeType.js';
+import { DomainError } from '@/shared/errors.js';
+import { ValueObject } from '@/model/shared/ValueObject.js';
+import { ExecutionPlan } from '@/model/pipeline/ExecutionPlan.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import { isLockedNodeType } from '@/model/pipeline/NodeType.js';
 
 export class Pipeline extends ValueObject<Pipeline> {
   private constructor(

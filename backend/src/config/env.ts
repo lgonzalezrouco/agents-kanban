@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Env } from '../shared/Env.js';
+import type { Env } from '@/shared/Env.js';
 
 const envSchema = z
   .object({

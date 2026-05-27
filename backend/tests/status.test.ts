@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../src/ui/http/server.js';
+import { createApp } from '@/ui/http/server.js';
 
 const env = {
   NODE_ENV: 'test' as const,

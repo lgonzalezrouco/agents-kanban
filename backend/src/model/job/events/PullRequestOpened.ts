@@ -1,6 +1,6 @@
-import { DomainEvent } from '../../shared/DomainEvent.js';
-import type { JobId } from '../JobId.js';
-import type { PullRequest } from '../../source/PullRequest.js';
+import { DomainEvent } from '@/model/shared/DomainEvent.js';
+import type { JobId } from '@/model/job/JobId.js';
+import type { PullRequest } from '@/model/source/PullRequest.js';
 
 export class PullRequestOpened extends DomainEvent {
   constructor(

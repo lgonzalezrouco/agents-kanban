@@ -1,8 +1,8 @@
-import type { Job } from '../../model/job/Job.js';
-import type { PipelineNode } from '../../model/pipeline/PipelineNode.js';
-import type { Plan } from '../../model/plan/Plan.js';
-import type { PlanRunner } from '../../model/runner/PlanRunner.js';
-import { RunnerError } from '../../model/runner/RunnerError.js';
+import type { Job } from '@/model/job/Job.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import type { Plan } from '@/model/plan/Plan.js';
+import type { PlanRunner } from '@/model/runner/PlanRunner.js';
+import { RunnerError } from '@/model/runner/RunnerError.js';
 
 type ProducePlan = (task: string, repository: Job['repository']) => Promise<Plan>;
 

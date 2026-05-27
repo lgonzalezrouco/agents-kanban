@@ -1,5 +1,5 @@
-import { loadEnv } from './config/env.js';
-import { createApp } from './ui/http/server.js';
+import { loadEnv } from '@/config/env.js';
+import { createApp } from '@/ui/http/server.js';
 
 const env = loadEnv();
 const app = createApp(env);

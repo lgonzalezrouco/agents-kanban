@@ -1,9 +1,9 @@
-import { Pipeline } from '../../src/model/pipeline/Pipeline.js';
-import { PipelineNode } from '../../src/model/pipeline/PipelineNode.js';
-import { Plan } from '../../src/model/plan/Plan.js';
-import { PullRequest } from '../../src/model/source/PullRequest.js';
-import { Branch } from '../../src/model/source/Branch.js';
-import { Review } from '../../src/model/review/Review.js';
+import { Pipeline } from '@/model/pipeline/Pipeline.js';
+import { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import { Plan } from '@/model/plan/Plan.js';
+import { PullRequest } from '@/model/source/PullRequest.js';
+import { Branch } from '@/model/source/Branch.js';
+import { Review } from '@/model/review/Review.js';
 
 export function makePlan(): Plan {
   return new Plan('## Plan\n\nStep 1', new Date());

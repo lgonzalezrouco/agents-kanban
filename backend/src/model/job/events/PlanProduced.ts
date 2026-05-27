@@ -1,6 +1,6 @@
-import { DomainEvent } from '../../shared/DomainEvent.js';
-import type { JobId } from '../JobId.js';
-import type { Plan } from '../../plan/Plan.js';
+import { DomainEvent } from '@/model/shared/DomainEvent.js';
+import type { JobId } from '@/model/job/JobId.js';
+import type { Plan } from '@/model/plan/Plan.js';
 
 export class PlanProduced extends DomainEvent {
   constructor(

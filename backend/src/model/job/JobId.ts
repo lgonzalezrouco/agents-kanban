@@ -1,7 +1,7 @@
-import { DomainError } from '../../shared/errors.js';
-import { err, ok } from '../../shared/Result.js';
-import type { Result } from '../../shared/Result.js';
-import { ValueObject } from '../shared/ValueObject.js';
+import { DomainError } from '@/shared/errors.js';
+import { err, ok } from '@/shared/Result.js';
+import type { Result } from '@/shared/Result.js';
+import { ValueObject } from '@/model/shared/ValueObject.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

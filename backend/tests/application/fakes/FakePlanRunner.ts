@@ -1,8 +1,8 @@
-import type { Job } from '../../../src/model/job/Job.js';
-import type { PipelineNode } from '../../../src/model/pipeline/PipelineNode.js';
-import type { Plan } from '../../../src/model/plan/Plan.js';
-import type { PlanRunner } from '../../../src/model/runner/PlanRunner.js';
-import { RunnerError } from '../../../src/model/runner/RunnerError.js';
+import type { Job } from '@/model/job/Job.js';
+import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import type { Plan } from '@/model/plan/Plan.js';
+import type { PlanRunner } from '@/model/runner/PlanRunner.js';
+import { RunnerError } from '@/model/runner/RunnerError.js';
 
 export class FakePlanRunner implements PlanRunner {
   readonly nodeType = 'plan' as const;

@@ -1,5 +1,5 @@
-import type { Job } from './Job.js';
-import type { JobId } from './JobId.js';
+import type { Job } from '@/model/job/Job.js';
+import type { JobId } from '@/model/job/JobId.js';
 
 export interface JobRepository {
   findById(id: JobId): Promise<Job | null>;

@@ -1,14 +1,14 @@
-import { JobStatus } from '../model/job/JobStatus.js';
-import type { Job } from '../model/job/Job.js';
-import type { JobErrorCode } from '../model/job/JobError.js';
-import type { JobRepository } from '../model/job/JobRepository.js';
-import type { PipelineRunner } from '../model/runner/PipelineRunner.js';
-import type { JobId } from '../model/job/JobId.js';
-import { RunnerError } from '../model/runner/RunnerError.js';
-import { DomainError } from '../shared/errors.js';
-import { err, ok } from '../shared/Result.js';
-import type { Result } from '../shared/Result.js';
-import type { JobEventDispatcher } from './JobEventDispatcher.js';
+import { JobStatus } from '@/model/job/JobStatus.js';
+import type { Job } from '@/model/job/Job.js';
+import type { JobErrorCode } from '@/model/job/JobError.js';
+import type { JobRepository } from '@/model/job/JobRepository.js';
+import type { PipelineRunner } from '@/model/runner/PipelineRunner.js';
+import type { JobId } from '@/model/job/JobId.js';
+import { RunnerError } from '@/model/runner/RunnerError.js';
+import { DomainError } from '@/shared/errors.js';
+import { err, ok } from '@/shared/Result.js';
+import type { Result } from '@/shared/Result.js';
+import type { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 
 export class RunJobService {
   constructor(

@@ -1,10 +1,10 @@
-import { JobStatus } from '../model/job/JobStatus.js';
-import type { JobRepository } from '../model/job/JobRepository.js';
-import type { JobId } from '../model/job/JobId.js';
-import type { RunJobService } from './RunJobService.js';
-import { err, ok } from '../shared/Result.js';
-import type { Result } from '../shared/Result.js';
-import type { JobEventDispatcher } from './JobEventDispatcher.js';
+import { JobStatus } from '@/model/job/JobStatus.js';
+import type { JobRepository } from '@/model/job/JobRepository.js';
+import type { JobId } from '@/model/job/JobId.js';
+import type { RunJobService } from '@/application/RunJobService.js';
+import { err, ok } from '@/shared/Result.js';
+import type { Result } from '@/shared/Result.js';
+import type { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 
 export class ApproveHumanGateService {
   constructor(

@@ -1,6 +1,6 @@
-import { DomainError } from '../../shared/errors.js';
-import { ValueObject } from '../shared/ValueObject.js';
-import type { ReviewerModel } from '../job/ReviewerConfig.js';
+import { DomainError } from '@/shared/errors.js';
+import { ValueObject } from '@/model/shared/ValueObject.js';
+import type { ReviewerModel } from '@/model/job/ReviewerConfig.js';
 
 export class Review extends ValueObject<Review> {
   constructor(

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { PipelineRunner } from '../../../src/model/runner/PipelineRunner.js';
-import { Job } from '../../../src/model/job/Job.js';
-import { JobStatus } from '../../../src/model/job/JobStatus.js';
-import { RepositoryUrl } from '../../../src/model/source/RepositoryUrl.js';
-import { DomainError } from '../../../src/shared/errors.js';
-import type { JobConfig } from '../../../src/model/job/JobConfig.js';
+import { PipelineRunner } from '@/model/runner/PipelineRunner.js';
+import { Job } from '@/model/job/Job.js';
+import { JobStatus } from '@/model/job/JobStatus.js';
+import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
+import { DomainError } from '@/shared/errors.js';
+import type { JobConfig } from '@/model/job/JobConfig.js';
 import { FakePlanRunner } from '../../application/fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from '../../application/fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from '../../application/fakes/FakeReviewRunner.js';

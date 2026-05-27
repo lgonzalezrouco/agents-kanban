@@ -1,7 +1,7 @@
-import { DomainError } from '../../shared/errors.js';
-import { err, ok } from '../../shared/Result.js';
-import type { Result } from '../../shared/Result.js';
-import { ValueObject } from '../shared/ValueObject.js';
+import { DomainError } from '@/shared/errors.js';
+import { err, ok } from '@/shared/Result.js';
+import type { Result } from '@/shared/Result.js';
+import { ValueObject } from '@/model/shared/ValueObject.js';
 
 const SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
 

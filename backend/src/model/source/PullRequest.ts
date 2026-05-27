@@ -1,9 +1,9 @@
-import { DomainError } from '../../shared/errors.js';
-import { err, ok } from '../../shared/Result.js';
-import type { Result } from '../../shared/Result.js';
-import { ValueObject } from '../shared/ValueObject.js';
-import { Branch } from './Branch.js';
-import type { Branch as BranchType } from './Branch.js';
+import { DomainError } from '@/shared/errors.js';
+import { err, ok } from '@/shared/Result.js';
+import type { Result } from '@/shared/Result.js';
+import { ValueObject } from '@/model/shared/ValueObject.js';
+import { Branch } from '@/model/source/Branch.js';
+import type { Branch as BranchType } from '@/model/source/Branch.js';
 
 export class PullRequest extends ValueObject<PullRequest> {
   private constructor(

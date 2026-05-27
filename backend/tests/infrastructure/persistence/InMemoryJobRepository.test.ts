@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryJobRepository } from '../../../src/infrastructure/persistence/InMemoryJobRepository.js';
-import { Job } from '../../../src/model/job/Job.js';
-import { RepositoryUrl } from '../../../src/model/source/RepositoryUrl.js';
-import { Pipeline } from '../../../src/model/pipeline/Pipeline.js';
-import { PipelineNode } from '../../../src/model/pipeline/PipelineNode.js';
-import { JobId } from '../../../src/model/job/JobId.js';
+import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
+import { Job } from '@/model/job/Job.js';
+import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
+import { Pipeline } from '@/model/pipeline/Pipeline.js';
+import { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import { JobId } from '@/model/job/JobId.js';
 
 function makeJob(): Job {
   const pipeline = Pipeline.create([

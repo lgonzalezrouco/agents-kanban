@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../src/ui/http/server.js';
+import { createApp } from '@/ui/http/server.js';
 
 describe('GET /health', () => {
   it('returns 200 without auth', async () => {

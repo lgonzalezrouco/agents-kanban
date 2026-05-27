@@ -1,4 +1,4 @@
-import type { ReviewerConfig } from './ReviewerConfig.js';
+import type { ReviewerConfig } from '@/model/job/ReviewerConfig.js';
 
 export interface JobConfig {
   readonly humanGateAfterPlan: boolean;
