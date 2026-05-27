@@ -5,9 +5,9 @@ import type { JobRepository } from '@/model/job/JobRepository.js';
 import type { PipelineRunner } from '@/model/runner/PipelineRunner.js';
 import type { JobId } from '@/model/job/JobId.js';
 import { RunnerError } from '@/model/runner/RunnerError.js';
-import { DomainError } from '@/shared/errors.js';
-import { err, ok } from '@/shared/Result.js';
-import type { Result } from '@/shared/Result.js';
+import { DomainError } from '@/model/error/DomainError.js';
+import { err, ok } from '@/model/result/Result.js';
+import type { Result } from '@/model/result/Result.js';
 import type { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 
 export class RunJobService {

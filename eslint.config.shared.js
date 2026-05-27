@@ -7,23 +7,15 @@ export const boundariesRules = {
       rules: [
         {
           from: { type: 'model' },
-          allow: [{ to: { type: 'model' } }, { to: { type: 'shared' } }],
+          allow: [{ to: { type: 'model' } }],
         },
         {
           from: { type: 'application' },
-          allow: [
-            { to: { type: 'application' } },
-            { to: { type: 'model' } },
-            { to: { type: 'shared' } },
-          ],
+          allow: [{ to: { type: 'application' } }, { to: { type: 'model' } }],
         },
         {
           from: { type: 'infrastructure' },
-          allow: [
-            { to: { type: 'infrastructure' } },
-            { to: { type: 'model' } },
-            { to: { type: 'shared' } },
-          ],
+          allow: [{ to: { type: 'infrastructure' } }, { to: { type: 'model' } }],
         },
         {
           from: { type: 'ui' },
@@ -31,7 +23,7 @@ export const boundariesRules = {
             { to: { type: 'ui' } },
             { to: { type: 'application' } },
             { to: { type: 'model' } },
-            { to: { type: 'shared' } },
+            { to: { type: 'config' } },
             { to: { type: 'components' } },
           ],
         },
@@ -41,7 +33,7 @@ export const boundariesRules = {
         },
         {
           from: { type: 'components' },
-          allow: [{ to: { type: 'components' } }, { to: { type: 'shared' } }],
+          allow: [{ to: { type: 'components' } }],
         },
       ],
     },
@@ -60,7 +52,6 @@ export const boundariesSettings = {
     { type: 'application', pattern: 'src/application/**' },
     { type: 'infrastructure', pattern: 'src/infrastructure/**' },
     { type: 'ui', pattern: 'src/ui/**' },
-    { type: 'shared', pattern: 'src/shared/**' },
     { type: 'config', pattern: 'src/config/**' },
     { type: 'components', pattern: 'src/components/**' },
     { type: 'composition', pattern: 'src/main.ts' },

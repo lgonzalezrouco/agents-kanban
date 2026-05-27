@@ -8,7 +8,7 @@ import { Plan } from '@/model/plan/Plan.js';
 import { Review } from '@/model/review/Review.js';
 import { PullRequest } from '@/model/source/PullRequest.js';
 import { Branch } from '@/model/source/Branch.js';
-import { DomainError } from '@/shared/errors.js';
+import { DomainError } from '@/model/error/DomainError.js';
 import type { JobConfig } from '@/model/job/JobConfig.js';
 import { JobCreated } from '@/model/job/events/JobCreated.js';
 import { PlanProduced } from '@/model/job/events/PlanProduced.js';

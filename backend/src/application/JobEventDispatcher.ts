@@ -1,6 +1,6 @@
 import type { Job } from '@/model/job/Job.js';
 import type { JobRepository } from '@/model/job/JobRepository.js';
-import type { EventPublisher } from '@/model/shared/EventPublisher.js';
+import type { EventPublisher } from '@/model/EventPublisher.js';
 
 export class JobEventDispatcher {
   constructor(
@@ -11,7 +11,7 @@ export class JobEventDispatcher {
   async dispatch(job: Job): Promise<void> {
     const events = job.peekEvents();
     await this.repository.save(job);
-    await this.publisher.dispatch(events);
+    await this.publisher.dispatch(job.id, events);
     job.clearEvents();
   }
 }

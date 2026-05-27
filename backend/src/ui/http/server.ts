@@ -1,6 +1,6 @@
 import cors from 'cors';
 import express from 'express';
-import type { Env } from '@/shared/Env.js';
+import type { Env } from '@/config/env.js';
 import { healthRouter } from '@/ui/http/routes/healthRouter.js';
 import { createStatusRouter } from '@/ui/http/routes/statusRouter.js';
 

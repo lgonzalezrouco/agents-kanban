@@ -8,7 +8,7 @@ import { JobStatus } from '@/model/job/JobStatus.js';
 import { JobId } from '@/model/job/JobId.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import type { JobConfig } from '@/model/job/JobConfig.js';
-import type { DomainEvent } from '@/model/shared/DomainEvent.js';
+import type { DomainEvent } from '@/model/entity/DomainEvent.js';
 import { FakePlanRunner } from './fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
@@ -22,7 +22,7 @@ const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
 const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
 
 class RejectingEventPublisher extends FakeEventPublisher {
-  async dispatch(_events: DomainEvent[]): Promise<void> {
+  async dispatch(_jobId: JobId, _events: readonly DomainEvent[]): Promise<void> {
     throw new Error('Publisher is unavailable');
   }
 }

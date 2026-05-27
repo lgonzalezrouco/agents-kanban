@@ -1,5 +1,5 @@
-import { DomainError } from '@/shared/errors.js';
-import { ValueObject } from '@/model/shared/ValueObject.js';
+import { DomainError } from '@/model/error/DomainError.js';
+import { ValueObject } from '@/model/entity/ValueObject.js';
 
 export class Plan extends ValueObject<Plan> {
   constructor(

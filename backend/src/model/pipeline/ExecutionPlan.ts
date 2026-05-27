@@ -1,4 +1,4 @@
-import { DomainError } from '@/shared/errors.js';
+import { DomainError } from '@/model/error/DomainError.js';
 import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
 
 type TopoGraph = {

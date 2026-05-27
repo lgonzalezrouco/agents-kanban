@@ -1,7 +1,7 @@
-import { DomainError } from '@/shared/errors.js';
-import { err, ok } from '@/shared/Result.js';
-import type { Result } from '@/shared/Result.js';
-import { ValueObject } from '@/model/shared/ValueObject.js';
+import { DomainError } from '@/model/error/DomainError.js';
+import { err, ok } from '@/model/result/Result.js';
+import type { Result } from '@/model/result/Result.js';
+import { ValueObject } from '@/model/entity/ValueObject.js';
 import { Branch } from '@/model/source/Branch.js';
 import type { Branch as BranchType } from '@/model/source/Branch.js';
 

@@ -1,5 +1,5 @@
-import { DomainError } from '@/shared/errors.js';
-import { Entity } from '@/model/shared/Entity.js';
+import { DomainError } from '@/model/error/DomainError.js';
+import { AggregateRoot } from '@/model/entity/AggregateRoot.js';
 import { JobId } from '@/model/job/JobId.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import type { JobConfig } from '@/model/job/JobConfig.js';
@@ -20,7 +20,7 @@ import { JobCompleted } from '@/model/job/events/JobCompleted.js';
 import { JobFailed } from '@/model/job/events/JobFailed.js';
 import { ReviewFailed } from '@/model/job/events/ReviewFailed.js';
 
-export class Job extends Entity<JobId> {
+export class Job extends AggregateRoot<JobId> {
   private _status: JobStatus;
   private _plan: Plan | null = null;
   private _pullRequest: PullRequest | null = null;

@@ -2,7 +2,7 @@ import type { Job } from '@/model/job/Job.js';
 import type { NodeRunner } from '@/model/runner/NodeRunner.js';
 import type { NodeType } from '@/model/pipeline/NodeType.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
-import { DomainError } from '@/shared/errors.js';
+import { DomainError } from '@/model/error/DomainError.js';
 
 type NodeCompletedHandler = (job: Job) => Promise<void>;
 

@@ -1,4 +1,4 @@
-import { DomainEvent } from '@/model/shared/DomainEvent.js';
+import { DomainEvent } from '@/model/entity/DomainEvent.js';
 import type { JobId } from '@/model/job/JobId.js';
 
 export class JobApproved extends DomainEvent {

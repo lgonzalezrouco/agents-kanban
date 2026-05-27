@@ -8,11 +8,12 @@ import { JobStatus } from '@/model/job/JobStatus.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import type { JobConfig } from '@/model/job/JobConfig.js';
 import type { PullRequest } from '@/model/source/PullRequest.js';
-import type { DomainEvent } from '@/model/shared/DomainEvent.js';
+import type { DomainEvent } from '@/model/entity/DomainEvent.js';
+import type { JobId } from '@/model/job/JobId.js';
 import type { Job } from '@/model/job/Job.js';
 import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
 import type { ImplementRunner } from '@/model/runner/ImplementRunner.js';
-import { DomainError } from '@/shared/errors.js';
+import { DomainError } from '@/model/error/DomainError.js';
 import { FakePlanRunner } from './fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
@@ -52,24 +53,24 @@ class DeferredImplementRunner implements ImplementRunner {
 }
 
 class FailingPlanEventPublisher extends FakeEventPublisher {
-  async dispatch(events: DomainEvent[]): Promise<void> {
+  async dispatch(jobId: JobId, events: readonly DomainEvent[]): Promise<void> {
     if (events.some((event) => event.constructor.name === 'PlanProduced')) {
       throw new Error('Publisher is unavailable');
     }
-    await super.dispatch(events);
+    await super.dispatch(jobId, events);
   }
 }
 
 class FailsOnceOnJobCompletedPublisher extends FakeEventPublisher {
   private hasFailed = false;
 
-  async dispatch(events: DomainEvent[]): Promise<void> {
+  async dispatch(jobId: JobId, events: readonly DomainEvent[]): Promise<void> {
     const hasJobCompleted = events.some((event) => event.constructor.name === 'JobCompleted');
     if (hasJobCompleted && !this.hasFailed) {
       this.hasFailed = true;
       throw new Error('Publisher is unavailable');
     }
-    await super.dispatch(events);
+    await super.dispatch(jobId, events);
   }
 }
 

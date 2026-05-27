@@ -7,14 +7,14 @@ import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { JobId } from '@/model/job/JobId.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
-import type { DomainEvent } from '@/model/shared/DomainEvent.js';
+import type { DomainEvent } from '@/model/entity/DomainEvent.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { buildPipelineNoGate } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
 
 class RejectingEventPublisher extends FakeEventPublisher {
-  async dispatch(_events: DomainEvent[]): Promise<void> {
+  async dispatch(_jobId: JobId, _events: readonly DomainEvent[]): Promise<void> {
     throw new Error('Publisher is unavailable');
   }
 }

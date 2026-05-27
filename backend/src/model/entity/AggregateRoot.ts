@@ -13,6 +13,11 @@ export abstract class AggregateRoot<Id extends ValueObject<Id>> extends Entity<I
     return this._events;
   }
 
+  // Draining read — returns a snapshot and clears the queue in one step.
+  pullEvents(): DomainEvent[] {
+    return this._events.splice(0);
+  }
+
   clearEvents(): void {
     this._events.length = 0;
   }
