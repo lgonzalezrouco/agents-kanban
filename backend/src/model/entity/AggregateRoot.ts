@@ -10,7 +10,7 @@ export abstract class AggregateRoot<Id extends ValueObject<Id>> extends Entity<I
   }
 
   peekEvents(): readonly DomainEvent[] {
-    return this._events;
+    return [...this._events];
   }
 
   // Draining read — returns a snapshot and clears the queue in one step.
