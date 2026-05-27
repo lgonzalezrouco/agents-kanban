@@ -1,22 +1,25 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
-import { CreateJobService } from '@/application/CreateJobService.js';
-import { RunJobService } from '@/application/RunJobService.js';
-import { ApproveHumanGateService } from '@/application/ApproveHumanGateService.js';
+import { CreateJobUseCaseImpl } from '@/application/CreateJobUseCaseImpl.js';
+import { RunJobUseCaseImpl } from '@/application/RunJobUseCaseImpl.js';
+import { ApproveHumanGateUseCaseImpl } from '@/application/ApproveHumanGateUseCaseImpl.js';
 import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import type { JobConfig } from '@/model/job/JobConfig.js';
 import type { PullRequest } from '@/model/source/PullRequest.js';
-import type { DomainEvent } from '@/model/shared/DomainEvent.js';
+import type { DomainEvent } from '@/model/entity/DomainEvent.js';
+import type { JobId } from '@/model/job/JobId.js';
 import type { Job } from '@/model/job/Job.js';
 import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
 import type { ImplementRunner } from '@/model/runner/ImplementRunner.js';
-import { DomainError } from '@/shared/errors.js';
-import { FakePlanRunner } from './fakes/FakePlanRunner.js';
-import { FakeImplementRunner } from './fakes/FakeImplementRunner.js';
-import { FakeReviewRunner } from './fakes/FakeReviewRunner.js';
+import { DomainError } from '@/model/error/DomainError.js';
+import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
+import { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
+import { FakeJobLauncher } from './fakes/FakeJobLauncher.js';
 import { buildRunner } from './buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR, makeReview } from './helpers.js';
 
@@ -52,39 +55,41 @@ class DeferredImplementRunner implements ImplementRunner {
 }
 
 class FailingPlanEventPublisher extends FakeEventPublisher {
-  async dispatch(events: DomainEvent[]): Promise<void> {
+  async dispatch(jobId: JobId, events: readonly DomainEvent[]): Promise<void> {
     if (events.some((event) => event.constructor.name === 'PlanProduced')) {
       throw new Error('Publisher is unavailable');
     }
-    await super.dispatch(events);
+    await super.dispatch(jobId, events);
   }
 }
 
 class FailsOnceOnJobCompletedPublisher extends FakeEventPublisher {
   private hasFailed = false;
 
-  async dispatch(events: DomainEvent[]): Promise<void> {
+  async dispatch(jobId: JobId, events: readonly DomainEvent[]): Promise<void> {
     const hasJobCompleted = events.some((event) => event.constructor.name === 'JobCompleted');
     if (hasJobCompleted && !this.hasFailed) {
       this.hasFailed = true;
       throw new Error('Publisher is unavailable');
     }
-    await super.dispatch(events);
+    await super.dispatch(jobId, events);
   }
 }
 
-describe('RunJobService — golden path', () => {
+describe('RunJobUseCaseImpl — golden path', () => {
   let jobs: InMemoryJobRepository;
   let publisher: FakeEventPublisher;
+  let launcher: FakeJobLauncher;
   let planRunner: FakePlanRunner;
   let implRunner: FakeImplementRunner;
   let reviewRunner: FakeReviewRunner;
-  let runJobService: RunJobService;
-  let createJobService: CreateJobService;
+  let runJobService: RunJobUseCaseImpl;
+  let createJobService: CreateJobUseCaseImpl;
 
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
+    launcher = new FakeJobLauncher();
     planRunner = new FakePlanRunner();
     implRunner = new FakeImplementRunner();
     reviewRunner = new FakeReviewRunner();
@@ -92,8 +97,8 @@ describe('RunJobService — golden path', () => {
     implRunner.setResult(makePR());
     const runner = buildRunner(planRunner, implRunner, reviewRunner);
     const dispatcher = new JobEventDispatcher(jobs, publisher);
-    runJobService = new RunJobService(jobs, runner, dispatcher);
-    createJobService = new CreateJobService(dispatcher);
+    runJobService = new RunJobUseCaseImpl(jobs, runner, dispatcher);
+    createJobService = new CreateJobUseCaseImpl(dispatcher, launcher);
   });
 
   it('transitions Pending → Running → WaitingApproval when humanGateAfterPlan is true', async () => {
@@ -105,7 +110,7 @@ describe('RunJobService — golden path', () => {
       config: withGate,
     });
 
-    await runJobService.execute(job.id);
+    await runJobService.execute({ jobId: job.id });
 
     const saved = await jobs.findById(job.id);
     expect(saved?.status.equals(JobStatus.WaitingApproval)).toBe(true);
@@ -126,14 +131,16 @@ describe('RunJobService — golden path', () => {
       config: withGate,
     });
 
-    await runJobService.execute(job.id);
+    await runJobService.execute({ jobId: job.id });
 
-    const approveService = new ApproveHumanGateService(
+    const approveLauncher = new BackgroundJobLauncher(runJobService);
+    const approveService = new ApproveHumanGateUseCaseImpl(
       jobs,
       new JobEventDispatcher(jobs, publisher),
-      runJobService,
+      approveLauncher,
     );
-    await approveService.execute(job.id);
+    await approveService.execute({ jobId: job.id });
+    await approveLauncher.awaitAll();
 
     const saved = await jobs.findById(job.id);
     expect(saved?.status.equals(JobStatus.Done)).toBe(true);
@@ -153,7 +160,7 @@ describe('RunJobService — golden path', () => {
       config: noGate,
     });
 
-    await runJobService.execute(job.id);
+    await runJobService.execute({ jobId: job.id });
 
     const saved = await jobs.findById(job.id);
     expect(saved?.status.equals(JobStatus.Done)).toBe(true);
@@ -162,7 +169,7 @@ describe('RunJobService — golden path', () => {
   it('dispatches plan events before implementation finishes', async () => {
     const deferredImpl = new DeferredImplementRunner();
     const runner = buildRunner(planRunner, deferredImpl, reviewRunner);
-    runJobService = new RunJobService(jobs, runner, new JobEventDispatcher(jobs, publisher));
+    runJobService = new RunJobUseCaseImpl(jobs, runner, new JobEventDispatcher(jobs, publisher));
     const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',
@@ -171,7 +178,7 @@ describe('RunJobService — golden path', () => {
       config: noGate,
     });
 
-    const runPromise = runJobService.execute(job.id);
+    const runPromise = runJobService.execute({ jobId: job.id });
     await deferredImpl.started;
     const eventTypesWhileImplementPending = publisher.eventTypes;
     deferredImpl.resolve(makePR());
@@ -183,12 +190,12 @@ describe('RunJobService — golden path', () => {
 
   it('keeps publication failures separate from pipeline failures', async () => {
     publisher = new FailingPlanEventPublisher();
-    runJobService = new RunJobService(
+    runJobService = new RunJobUseCaseImpl(
       jobs,
       buildRunner(planRunner, implRunner, reviewRunner),
       new JobEventDispatcher(jobs, publisher),
     );
-    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
+    createJobService = new CreateJobUseCaseImpl(new JobEventDispatcher(jobs, publisher), launcher);
     const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',
@@ -197,7 +204,9 @@ describe('RunJobService — golden path', () => {
       config: noGate,
     });
 
-    await expect(runJobService.execute(job.id)).rejects.toThrow('Publisher is unavailable');
+    await expect(runJobService.execute({ jobId: job.id })).rejects.toThrow(
+      'Publisher is unavailable',
+    );
 
     const saved = await jobs.findById(job.id);
     expect(saved?.status.equals(JobStatus.Failed)).toBe(false);
@@ -206,12 +215,12 @@ describe('RunJobService — golden path', () => {
 
   it('flushes retained terminal events before returning terminal', async () => {
     publisher = new FailsOnceOnJobCompletedPublisher();
-    runJobService = new RunJobService(
+    runJobService = new RunJobUseCaseImpl(
       jobs,
       buildRunner(planRunner, implRunner, reviewRunner),
       new JobEventDispatcher(jobs, publisher),
     );
-    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
+    createJobService = new CreateJobUseCaseImpl(new JobEventDispatcher(jobs, publisher), launcher);
     const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',
@@ -220,8 +229,10 @@ describe('RunJobService — golden path', () => {
       config: noGate,
     });
 
-    await expect(runJobService.execute(job.id)).rejects.toThrow('Publisher is unavailable');
-    const retryResult = await runJobService.execute(job.id);
+    await expect(runJobService.execute({ jobId: job.id })).rejects.toThrow(
+      'Publisher is unavailable',
+    );
+    const retryResult = await runJobService.execute({ jobId: job.id });
 
     expect(retryResult.ok).toBe(false);
     if (!retryResult.ok) expect(retryResult.error).toBe('terminal');
@@ -243,7 +254,7 @@ describe('RunJobService — golden path', () => {
       config: withReviewer,
     });
 
-    await runJobService.execute(job.id);
+    await runJobService.execute({ jobId: job.id });
 
     const saved = await jobs.findById(job.id);
     expect(saved?.status.equals(JobStatus.Done)).toBe(true);
@@ -265,7 +276,7 @@ describe('RunJobService — golden path', () => {
       config: withReviewer,
     });
 
-    await runJobService.execute(job.id);
+    await runJobService.execute({ jobId: job.id });
 
     const saved = await jobs.findById(job.id);
     expect(saved?.status.equals(JobStatus.Done)).toBe(true);

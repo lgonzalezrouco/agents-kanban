@@ -3,7 +3,7 @@ import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
 import type { PullRequest } from '@/model/source/PullRequest.js';
 import type { ImplementRunner } from '@/model/runner/ImplementRunner.js';
 import { RunnerError } from '@/model/runner/RunnerError.js';
-import { DomainError } from '@/shared/errors.js';
+import { DomainError } from '@/model/error/DomainError.js';
 
 export class FakeImplementRunner implements ImplementRunner {
   readonly nodeType = 'implement' as const;

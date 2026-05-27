@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import type { Env } from '@/shared/Env.js';
+
+export interface Env {
+  NODE_ENV: 'development' | 'test' | 'production';
+  PORT: number;
+  DASHBOARD_SECRET: string;
+  CORS_ORIGIN: string;
+}
 
 const envSchema = z
   .object({
@@ -18,8 +24,6 @@ const envSchema = z
     }
   });
 
-export type { Env };
-
 export function loadEnv(): Env {
   const parsed = envSchema.parse({
     NODE_ENV: process.env.NODE_ENV,
@@ -31,17 +35,13 @@ export function loadEnv(): Env {
   const rawCorsOrigin =
     parsed.CORS_ORIGIN ?? (parsed.NODE_ENV === 'production' ? undefined : 'http://localhost:5173');
 
-  if (!rawCorsOrigin) {
-    throw new Error('CORS_ORIGIN is required in production');
-  }
+  if (!rawCorsOrigin) throw new Error('CORS_ORIGIN is required in production');
 
   // Browsers send Origin without a trailing slash; must match Access-Control-Allow-Origin exactly.
-  const corsOrigin = rawCorsOrigin.replace(/\/$/, '');
-
   return {
     NODE_ENV: parsed.NODE_ENV,
     PORT: parsed.PORT,
     DASHBOARD_SECRET: parsed.DASHBOARD_SECRET,
-    CORS_ORIGIN: corsOrigin,
+    CORS_ORIGIN: rawCorsOrigin.replace(/\/$/, ''),
   };
 }

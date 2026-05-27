@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PullRequest } from '@/model/source/PullRequest.js';
 import { Branch } from '@/model/source/Branch.js';
-import { DomainError } from '@/shared/errors.js';
+import { DomainError } from '@/model/error/DomainError.js';
 
 function branch(name = 'feature/foo'): Branch {
   return Branch.from(name);

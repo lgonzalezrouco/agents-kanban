@@ -1,33 +1,36 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
-import { CreateJobService } from '@/application/CreateJobService.js';
-import { GetJobService } from '@/application/GetJobService.js';
-import { ListJobsService } from '@/application/ListJobsService.js';
+import { CreateJobUseCaseImpl } from '@/application/CreateJobUseCaseImpl.js';
+import { GetJobUseCaseImpl } from '@/application/GetJobUseCaseImpl.js';
+import { ListJobsUseCaseImpl } from '@/application/ListJobsUseCaseImpl.js';
 import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { JobId } from '@/model/job/JobId.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
-import type { DomainEvent } from '@/model/shared/DomainEvent.js';
+import type { DomainEvent } from '@/model/entity/DomainEvent.js';
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
+import { FakeJobLauncher } from './fakes/FakeJobLauncher.js';
 import { buildPipelineNoGate } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
 
 class RejectingEventPublisher extends FakeEventPublisher {
-  async dispatch(_events: DomainEvent[]): Promise<void> {
+  async dispatch(_jobId: JobId, _events: readonly DomainEvent[]): Promise<void> {
     throw new Error('Publisher is unavailable');
   }
 }
 
-describe('CreateJobService', () => {
+describe('CreateJobUseCaseImpl', () => {
   let jobs: InMemoryJobRepository;
   let publisher: FakeEventPublisher;
-  let createJobService: CreateJobService;
+  let launcher: FakeJobLauncher;
+  let createJobService: CreateJobUseCaseImpl;
 
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
-    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
+    launcher = new FakeJobLauncher();
+    createJobService = new CreateJobUseCaseImpl(new JobEventDispatcher(jobs, publisher), launcher);
   });
 
   it('creates a job and saves it to the repository', async () => {
@@ -66,7 +69,7 @@ describe('CreateJobService', () => {
 
   it('retains JobCreated when dispatch fails', async () => {
     publisher = new RejectingEventPublisher();
-    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
+    createJobService = new CreateJobUseCaseImpl(new JobEventDispatcher(jobs, publisher), launcher);
 
     await expect(
       createJobService.execute({
@@ -83,17 +86,19 @@ describe('CreateJobService', () => {
   });
 });
 
-describe('GetJobService', () => {
+describe('GetJobUseCaseImpl', () => {
   let jobs: InMemoryJobRepository;
   let publisher: FakeEventPublisher;
-  let createJobService: CreateJobService;
-  let getJobService: GetJobService;
+  let launcher: FakeJobLauncher;
+  let createJobService: CreateJobUseCaseImpl;
+  let getJobService: GetJobUseCaseImpl;
 
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
-    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
-    getJobService = new GetJobService(jobs);
+    launcher = new FakeJobLauncher();
+    createJobService = new CreateJobUseCaseImpl(new JobEventDispatcher(jobs, publisher), launcher);
+    getJobService = new GetJobUseCaseImpl(jobs);
   });
 
   it('returns the job if found', async () => {
@@ -103,7 +108,7 @@ describe('GetJobService', () => {
       pipeline: buildPipelineNoGate(),
     });
 
-    const found = await getJobService.execute(job.id);
+    const found = await getJobService.execute({ jobId: job.id });
 
     expect(found).not.toBeNull();
     expect(found?.id.equals(job.id)).toBe(true);
@@ -111,22 +116,24 @@ describe('GetJobService', () => {
 
   it('returns null if not found', async () => {
     const nonExistentId = JobId.generate();
-    const found = await getJobService.execute(nonExistentId);
+    const found = await getJobService.execute({ jobId: nonExistentId });
     expect(found).toBeNull();
   });
 });
 
-describe('ListJobsService', () => {
+describe('ListJobsUseCaseImpl', () => {
   let jobs: InMemoryJobRepository;
   let publisher: FakeEventPublisher;
-  let createJobService: CreateJobService;
-  let listJobsService: ListJobsService;
+  let launcher: FakeJobLauncher;
+  let createJobService: CreateJobUseCaseImpl;
+  let listJobsService: ListJobsUseCaseImpl;
 
   beforeEach(() => {
     jobs = new InMemoryJobRepository();
     publisher = new FakeEventPublisher();
-    createJobService = new CreateJobService(new JobEventDispatcher(jobs, publisher));
-    listJobsService = new ListJobsService(jobs);
+    launcher = new FakeJobLauncher();
+    createJobService = new CreateJobUseCaseImpl(new JobEventDispatcher(jobs, publisher), launcher);
+    listJobsService = new ListJobsUseCaseImpl(jobs);
   });
 
   it('returns all jobs', async () => {

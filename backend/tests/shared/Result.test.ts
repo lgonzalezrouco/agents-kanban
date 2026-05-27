@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { err, ok } from '@/shared/Result.js';
+import { err, ok } from '@/model/result/Result.js';
 
 describe('Result', () => {
   it('ok wraps a value', () => {

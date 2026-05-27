@@ -1,5 +1,5 @@
-import { DomainError } from '@/shared/errors.js';
-import { ValueObject } from '@/model/shared/ValueObject.js';
+import { DomainError } from '@/model/error/DomainError.js';
+import { ValueObject } from '@/model/entity/ValueObject.js';
 import { ExecutionPlan } from '@/model/pipeline/ExecutionPlan.js';
 import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
 import { isLockedNodeType } from '@/model/pipeline/NodeType.js';
