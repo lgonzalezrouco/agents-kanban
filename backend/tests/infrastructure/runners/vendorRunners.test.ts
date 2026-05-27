@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CursorPlanRunner } from '@/infrastructure/runners/CursorPlanRunner.js';
 import { CursorImplementRunner } from '@/infrastructure/runners/CursorImplementRunner.js';
+import type { PlanService } from '@/model/plan/PlanService.js';
+import type { ImplementService } from '@/model/implement/ImplementService.js';
 import { VendorReviewRunner } from '@/infrastructure/runners/VendorReviewRunner.js';
 import { Job } from '@/model/job/Job.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
@@ -22,7 +24,10 @@ function requiredNode(nodes: readonly PipelineNode[], index: number): PipelineNo
 
 describe('vendor runner adapters', () => {
   it('CursorPlanRunner records plans through the PlanRunner port', async () => {
-    const runner = new CursorPlanRunner(async () => new Plan('## Plan', new Date()));
+    const planService: PlanService = {
+      producePlan: async () => new Plan('## Plan', new Date()),
+    };
+    const runner = new CursorPlanRunner(planService);
     const job = Job.create('task', repo, buildPipelineNoGate());
     job.start();
 
@@ -32,9 +37,11 @@ describe('vendor runner adapters', () => {
   });
 
   it('CursorImplementRunner records pull requests through the ImplementRunner port', async () => {
-    const runner = new CursorImplementRunner(async () =>
-      PullRequest.from(1, 'https://github.com/owner/repo/pull/1', Branch.from('feature/x')),
-    );
+    const implementService: ImplementService = {
+      implementPlan: async () =>
+        PullRequest.from(1, 'https://github.com/owner/repo/pull/1', Branch.from('feature/x')),
+    };
+    const runner = new CursorImplementRunner(implementService);
     const job = Job.create('task', repo, buildPipelineNoGate());
     job.start();
     job.recordPlan(new Plan('## Plan', new Date()));

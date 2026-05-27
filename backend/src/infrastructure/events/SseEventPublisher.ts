@@ -5,6 +5,7 @@ import type { JobId } from '@/model/job/JobId.js';
 import type { Logger } from '@/infrastructure/logging/Logger.js';
 import { JobCompleted } from '@/model/job/events/JobCompleted.js';
 import { JobFailed } from '@/model/job/events/JobFailed.js';
+import type { JobProgressed } from '@/model/job/events/JobProgressed.js';
 
 const BUFFER_CAP = 200;
 const EVICTION_DELAY_MS = 5 * 60 * 1000;
@@ -81,25 +82,34 @@ export class SseEventPublisher implements EventPublisher, EventSubscriber {
   constructor(private readonly logger?: Logger) {}
 
   dispatch(jobId: JobId, events: readonly DomainEvent[]): Promise<void> {
-    const key = jobId.toString();
     for (const event of events) {
-      const seq = (this.sequences.get(key) ?? 0) + 1;
-      this.sequences.set(key, seq);
-
-      const buffer = this.buffers.get(key) ?? new RingBuffer(BUFFER_CAP);
-      this.buffers.set(key, buffer);
-      const buffered: BufferedEvent = { seq, event };
-      buffer.push(buffered);
-
-      for (const sub of this.subscribers.get(key) ?? []) {
-        sub.push(buffered);
-      }
-
-      if (event instanceof JobCompleted || event instanceof JobFailed) {
-        this.scheduleEviction(key);
-      }
+      this.bufferEvent(jobId, event);
     }
     return Promise.resolve();
+  }
+
+  publishProgress(jobId: JobId, event: JobProgressed): Promise<void> {
+    this.bufferEvent(jobId, event);
+    return Promise.resolve();
+  }
+
+  private bufferEvent(jobId: JobId, event: DomainEvent): void {
+    const key = jobId.toString();
+    const seq = (this.sequences.get(key) ?? 0) + 1;
+    this.sequences.set(key, seq);
+
+    const buffer = this.buffers.get(key) ?? new RingBuffer(BUFFER_CAP);
+    this.buffers.set(key, buffer);
+    const buffered: BufferedEvent = { seq, event };
+    buffer.push(buffered);
+
+    for (const sub of this.subscribers.get(key) ?? []) {
+      sub.push(buffered);
+    }
+
+    if (event instanceof JobCompleted || event instanceof JobFailed) {
+      this.scheduleEviction(key);
+    }
   }
 
   subscribe(jobId: JobId, lastEventId?: number): AsyncIterable<BufferedEvent> {

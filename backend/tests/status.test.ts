@@ -2,13 +2,9 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '@/ui/http/server.js';
 import { makeTestDeps } from './helpers/makeTestDeps.js';
+import { TEST_ENV } from './helpers/testEnv.js';
 
-const env = {
-  NODE_ENV: 'test' as const,
-  PORT: 3000,
-  DASHBOARD_SECRET: 'test-secret',
-  CORS_ORIGIN: 'http://localhost:5173',
-};
+const env = { ...TEST_ENV, PORT: 3000 };
 
 describe('GET /api/status', () => {
   it('returns 401 without X-Api-Key', async () => {

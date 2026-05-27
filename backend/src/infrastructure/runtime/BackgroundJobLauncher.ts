@@ -3,6 +3,8 @@ import type { JobId } from '@/model/job/JobId.js';
 import type { RunJobUseCase } from '@/model/job/services/RunJobUseCase.js';
 import type { Logger } from '@/infrastructure/logging/Logger.js';
 
+export type JobCancelHook = (jobId: JobId) => void;
+
 export class BackgroundJobLauncher implements JobLauncher {
   private readonly inFlight = new Set<Promise<void>>();
   private readonly controllers = new Map<string, AbortController>();
@@ -10,6 +12,7 @@ export class BackgroundJobLauncher implements JobLauncher {
   constructor(
     private readonly runJob: RunJobUseCase,
     private readonly logger?: Logger,
+    private readonly onCancel?: JobCancelHook,
   ) {}
 
   launch(jobId: JobId): void {
@@ -32,6 +35,7 @@ export class BackgroundJobLauncher implements JobLauncher {
 
   cancel(jobId: JobId): void {
     this.controllers.get(jobId.toString())?.abort();
+    this.onCancel?.(jobId);
   }
 
   async awaitAll(): Promise<void> {

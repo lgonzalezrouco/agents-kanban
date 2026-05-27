@@ -5,6 +5,8 @@ export interface Env {
   PORT: number;
   DASHBOARD_SECRET: string;
   CORS_ORIGIN: string;
+  CURSOR_API_KEY: string;
+  GITHUB_TOKEN: string;
 }
 
 const envSchema = z
@@ -13,6 +15,8 @@ const envSchema = z
     PORT: z.coerce.number().int().positive().default(3000),
     DASHBOARD_SECRET: z.string().min(1),
     CORS_ORIGIN: z.string().url().optional(),
+    CURSOR_API_KEY: z.string().min(1),
+    GITHUB_TOKEN: z.string().min(1),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production' && !data.CORS_ORIGIN) {
@@ -30,6 +34,8 @@ export function loadEnv(): Env {
     PORT: process.env.PORT,
     DASHBOARD_SECRET: process.env.DASHBOARD_SECRET,
     CORS_ORIGIN: process.env.CORS_ORIGIN,
+    CURSOR_API_KEY: process.env.CURSOR_API_KEY,
+    GITHUB_TOKEN: process.env.GITHUB_TOKEN,
   });
 
   const rawCorsOrigin =
@@ -37,11 +43,12 @@ export function loadEnv(): Env {
 
   if (!rawCorsOrigin) throw new Error('CORS_ORIGIN is required in production');
 
-  // Browsers send Origin without a trailing slash; must match Access-Control-Allow-Origin exactly.
   return {
     NODE_ENV: parsed.NODE_ENV,
     PORT: parsed.PORT,
     DASHBOARD_SECRET: parsed.DASHBOARD_SECRET,
     CORS_ORIGIN: rawCorsOrigin.replace(/\/$/, ''),
+    CURSOR_API_KEY: parsed.CURSOR_API_KEY,
+    GITHUB_TOKEN: parsed.GITHUB_TOKEN,
   };
 }

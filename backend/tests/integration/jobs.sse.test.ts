@@ -6,6 +6,7 @@ import { createApp } from '@/ui/http/server.js';
 import { ok } from '@/model/result/Result.js';
 import { JobId } from '@/model/job/JobId.js';
 import { makeTestDeps } from '../helpers/makeTestDeps.js';
+import { TEST_ENV } from '../helpers/testEnv.js';
 import { buildTestApp } from './buildTestApp.js';
 import { collectSseFrames } from './sseClient.js';
 import type { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
@@ -118,14 +119,8 @@ describe('SSE stream', () => {
         },
       }),
     };
-    const env = {
-      NODE_ENV: 'test' as const,
-      PORT: 0,
-      DASHBOARD_SECRET: SECRET,
-      CORS_ORIGIN: 'http://localhost:5173',
-    };
     const appWithHangingStream = createApp(
-      env,
+      { ...TEST_ENV, DASHBOARD_SECRET: SECRET },
       {
         ...makeTestDeps(),
         streamJobEvents: {

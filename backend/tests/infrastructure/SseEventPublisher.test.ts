@@ -3,6 +3,7 @@ import { SseEventPublisher } from '@/infrastructure/events/SseEventPublisher.js'
 import { JobCreated } from '@/model/job/events/JobCreated.js';
 import { JobCompleted } from '@/model/job/events/JobCompleted.js';
 import { JobFailed } from '@/model/job/events/JobFailed.js';
+import { JobProgressed } from '@/model/job/events/JobProgressed.js';
 import { JobId } from '@/model/job/JobId.js';
 
 function makeId(): JobId {
@@ -116,6 +117,20 @@ describe('SseEventPublisher', () => {
     const result = await nextP;
     expect(result.done).toBe(false);
     expect(result.value?.event).toBeInstanceOf(JobCreated);
+    await iter.return?.();
+  });
+
+  it('publishProgress streams JobProgressed events', async () => {
+    const jobId = makeId();
+    const stream = publisher.subscribe(jobId);
+    const iter = stream[Symbol.asyncIterator]();
+    const nextP = iter.next();
+    await publisher.publishProgress(
+      jobId,
+      new JobProgressed(jobId, 'plan', 'assistant', 'hello', null),
+    );
+    const result = await nextP;
+    expect(result.value?.event).toBeInstanceOf(JobProgressed);
     await iter.return?.();
   });
 });
