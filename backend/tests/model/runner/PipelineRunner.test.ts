@@ -5,9 +5,9 @@ import { JobStatus } from '@/model/job/JobStatus.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import { DomainError } from '@/model/error/DomainError.js';
 import type { JobConfig } from '@/model/job/JobConfig.js';
-import { FakePlanRunner } from '../../application/fakes/FakePlanRunner.js';
-import { FakeImplementRunner } from '../../application/fakes/FakeImplementRunner.js';
-import { FakeReviewRunner } from '../../application/fakes/FakeReviewRunner.js';
+import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
+import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
+import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
 import { buildRunner } from '../../application/buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from '../../application/helpers.js';
 
