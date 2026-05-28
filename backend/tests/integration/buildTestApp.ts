@@ -79,7 +79,16 @@ export function buildTestApp(): TestApp {
 
   const app = createApp(
     TEST_ENV,
-    { createJob, getJob, listJobs, approveHumanGate, cancelJob, streamJobEvents, listRepositories },
+    {
+      createJob,
+      getJob,
+      listJobs,
+      approveHumanGate,
+      cancelJob,
+      streamJobEvents,
+      listRepositories,
+      secret: TEST_ENV.BETTER_AUTH_SECRET,
+    },
     LOGGER,
   );
   return { app, launcher };

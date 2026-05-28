@@ -10,7 +10,7 @@ import type { JobsRouterDeps } from '@/ui/http/routes/jobsRouter.js';
 import type { RepositoriesRouterDeps } from '@/ui/http/routes/repositoriesRouter.js';
 import type { ErrorHandlerLogger } from '@/ui/http/middleware/errorHandler.js';
 
-export type AppDeps = Omit<JobsRouterDeps, 'secret'> & Omit<RepositoriesRouterDeps, 'secret'>;
+export type AppDeps = JobsRouterDeps & RepositoriesRouterDeps;
 
 export function createApp(env: Env, deps: AppDeps, logger: ErrorHandlerLogger): express.Express {
   const app = express();
@@ -23,14 +23,9 @@ export function createApp(env: Env, deps: AppDeps, logger: ErrorHandlerLogger): 
   );
   app.use(express.json());
   app.use(healthRouter);
-  app.use(createStatusRouter(env));
-  app.use(createJobsRouter({ ...deps, secret: env.DASHBOARD_SECRET }));
-  app.use(
-    createRepositoriesRouter({
-      listRepositories: deps.listRepositories,
-      secret: env.DASHBOARD_SECRET,
-    }),
-  );
+  app.use(createStatusRouter({ secret: deps.secret }));
+  app.use(createJobsRouter(deps));
+  app.use(createRepositoriesRouter(deps));
   app.use(createErrorHandler(logger));
   return app;
 }

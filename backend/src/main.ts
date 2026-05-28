@@ -86,7 +86,16 @@ const listRepositories = new ListRepositoriesUseCaseImpl(repositoryReader);
 
 const app = createApp(
   env,
-  { createJob, getJob, listJobs, approveHumanGate, cancelJob, streamJobEvents, listRepositories },
+  {
+    createJob,
+    getJob,
+    listJobs,
+    approveHumanGate,
+    cancelJob,
+    streamJobEvents,
+    listRepositories,
+    secret: env.BETTER_AUTH_SECRET,
+  },
   logger,
 );
 

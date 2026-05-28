@@ -1,10 +1,9 @@
 import { Router } from 'express';
-import type { Env } from '@/config/env.js';
 import { sharedSecretAuth } from '@/ui/http/middleware/sharedSecretAuth.js';
 
-export function createStatusRouter(env: Env): Router {
+export function createStatusRouter(deps: { secret: string }): Router {
   const router = Router();
-  router.get('/api/status', sharedSecretAuth(env.DASHBOARD_SECRET), (_req, res) => {
+  router.get('/api/status', sharedSecretAuth(deps.secret), (_req, res) => {
     res.json({ status: 'ok', service: 'agent-dashboard-backend' });
   });
   return router;
