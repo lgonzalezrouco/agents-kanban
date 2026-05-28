@@ -1,7 +1,10 @@
 // backend/tests/integration/buildTestApp.ts
 import { createAuth } from '@/infrastructure/auth/createAuth.js';
 import { createApp } from '@/ui/http/server.js';
-import { createTestSessionAuth } from '@/ui/http/middleware/testSessionAuth.js';
+import {
+  createRejectingSessionAuth,
+  createTestSessionAuth,
+} from '@/ui/http/middleware/testSessionAuth.js';
 import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
 import { SseEventPublisher } from '@/infrastructure/events/SseEventPublisher.js';
 import { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
@@ -33,7 +36,11 @@ export interface TestApp {
   launcher: BackgroundJobLauncher;
 }
 
-export function buildTestApp(): TestApp {
+type BuildTestAppOptions = {
+  authenticated?: boolean;
+};
+
+export function buildTestApp({ authenticated = true }: BuildTestAppOptions = {}): TestApp {
   const jobs = new InMemoryJobRepository();
   const sse = new SseEventPublisher();
   const dispatcher = new JobEventDispatcher(jobs, sse);
@@ -80,7 +87,7 @@ export function buildTestApp(): TestApp {
   const listRepositories = new ListRepositoriesUseCaseImpl(repositoryReader);
 
   const auth = createAuth(TEST_ENV);
-  const sessionAuth = createTestSessionAuth();
+  const sessionAuth = authenticated ? createTestSessionAuth() : createRejectingSessionAuth();
 
   const app = createApp({
     env: TEST_ENV,

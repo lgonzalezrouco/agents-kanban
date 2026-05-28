@@ -31,3 +31,9 @@ export function createTestSessionAuth(): RequestHandler {
     next();
   };
 }
+
+export function createRejectingSessionAuth(): RequestHandler {
+  return (_req, res, _next) => {
+    res.status(401).json({ error: 'Unauthorized' });
+  };
+}

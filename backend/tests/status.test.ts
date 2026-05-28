@@ -7,23 +7,16 @@ import { TEST_ENV } from './helpers/testEnv.js';
 const env = { ...TEST_ENV, PORT: 3000 };
 
 describe('GET /api/status', () => {
-  it('returns 401 without X-Api-Key', async () => {
-    const app = createApp(makeTestAppOptions({}, env));
+  it('returns 401 without session', async () => {
+    const app = createApp(makeTestAppOptions({}, env, { authenticated: false }));
     const res = await request(app).get('/api/status');
     expect(res.status).toBe(401);
     expect(res.body).toEqual({ error: 'Unauthorized' });
   });
 
-  it('returns 401 with invalid key', async () => {
+  it('returns 200 with session', async () => {
     const app = createApp(makeTestAppOptions({}, env));
-    const res = await request(app).get('/api/status').set('X-Api-Key', 'wrong');
-    expect(res.status).toBe(401);
-    expect(res.body).toEqual({ error: 'Unauthorized' });
-  });
-
-  it('returns 200 with valid key', async () => {
-    const app = createApp(makeTestAppOptions({}, env));
-    const res = await request(app).get('/api/status').set('X-Api-Key', 'test-secret');
+    const res = await request(app).get('/api/status');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       status: 'ok',

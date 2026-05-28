@@ -17,20 +17,12 @@ describe('Auth middleware', () => {
   let app: ReturnType<typeof buildTestApp>['app'];
 
   beforeEach(() => {
-    ({ app } = buildTestApp());
+    ({ app } = buildTestApp({ authenticated: false }));
   });
 
   for (const { method, path } of ENDPOINTS) {
-    it(`${method.toUpperCase()} ${path} returns 401 without key`, async () => {
+    it(`${method.toUpperCase()} ${path} returns 401 without session`, async () => {
       const res = await (request(app)[method] as (p: string) => request.Test)(path);
-      expect(res.status).toBe(401);
-    });
-
-    it(`${method.toUpperCase()} ${path} returns 401 with wrong key`, async () => {
-      const res = await (request(app)[method] as (p: string) => request.Test)(path).set(
-        'X-Api-Key',
-        'wrong',
-      );
       expect(res.status).toBe(401);
     });
   }

@@ -1,7 +1,10 @@
 import type { Env } from '@/config/env.js';
 import { createAuth } from '@/infrastructure/auth/createAuth.js';
 import type { AppDeps, CreateAppOptions } from '@/ui/http/server.js';
-import { createTestSessionAuth } from '@/ui/http/middleware/testSessionAuth.js';
+import {
+  createRejectingSessionAuth,
+  createTestSessionAuth,
+} from '@/ui/http/middleware/testSessionAuth.js';
 import { TEST_ENV } from './testEnv.js';
 import type { ErrorHandlerLogger } from '@/ui/http/middleware/errorHandler.js';
 
@@ -34,15 +37,20 @@ export function makeTestDeps(): Omit<AppDeps, 'sessionAuth'> {
   };
 }
 
+type MakeTestAppOptionsConfig = {
+  authenticated?: boolean;
+};
+
 export function makeTestAppOptions(
   depsOverrides: Partial<Omit<AppDeps, 'sessionAuth'>> = {},
   env: Env = { ...TEST_ENV, PORT: 3000 },
+  { authenticated = true }: MakeTestAppOptionsConfig = {},
 ): CreateAppOptions {
   return {
     env,
     deps: { ...makeTestDeps(), ...depsOverrides },
     logger: TEST_LOGGER,
     auth: createAuth(env),
-    sessionAuth: createTestSessionAuth(),
+    sessionAuth: authenticated ? createTestSessionAuth() : createRejectingSessionAuth(),
   };
 }
