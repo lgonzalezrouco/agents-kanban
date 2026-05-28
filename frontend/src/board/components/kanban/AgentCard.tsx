@@ -1,5 +1,4 @@
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import { lazy, Suspense } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,6 +7,10 @@ import type { JobCardState } from '@/model/job/JobCardState';
 import type { JobStatus } from '@/model/job/JobStatus';
 import { LogTailPanel } from './LogTailPanel';
 import { StageBadge } from './StageBadge';
+
+const MarkdownContent = lazy(() =>
+  import('./MarkdownContent.js').then((module) => ({ default: module.MarkdownContent })),
+);
 
 type AgentCardProps = {
   card: JobCardState;
@@ -41,9 +44,9 @@ export function AgentCard({ card, onApprove, onCancel, isActionPending }: AgentC
         <LogTailPanel logTail={card.logTail} streamConnected={card.streamConnected} />
 
         {showPlan ? (
-          <div className="prose prose-sm prose-invert max-w-none text-foreground">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{card.plan!.markdown}</ReactMarkdown>
-          </div>
+          <Suspense fallback={<p className="text-sm text-muted-foreground">Loading plan…</p>}>
+            <MarkdownContent markdown={card.plan!.markdown} />
+          </Suspense>
         ) : null}
 
         {card.pullRequest ? (
@@ -58,9 +61,9 @@ export function AgentCard({ card, onApprove, onCancel, isActionPending }: AgentC
         ) : null}
 
         {card.review ? (
-          <div className="prose prose-sm prose-invert max-w-none text-foreground">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{card.review.markdown}</ReactMarkdown>
-          </div>
+          <Suspense fallback={<p className="text-sm text-muted-foreground">Loading review…</p>}>
+            <MarkdownContent markdown={card.review.markdown} />
+          </Suspense>
         ) : null}
 
         {card.reviewFailedBanner ? (

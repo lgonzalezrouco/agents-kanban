@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AgentCard } from '@/board/components/kanban/AgentCard';
 import type { JobCardState } from '@/model/job/JobCardState';
@@ -11,7 +11,7 @@ const baseCard: JobCardState = {
   status: 'WaitingApproval',
   stage: 'Plan',
   logTail: [],
-  plan: '# Plan\n\nDo the thing',
+  plan: { markdown: '# Plan\n\nDo the thing' },
   pullRequest: null,
   review: null,
   error: null,
@@ -21,7 +21,7 @@ const baseCard: JobCardState = {
 };
 
 describe('AgentCard', () => {
-  it('shows approve when waiting for approval', () => {
+  it('shows approve when waiting for approval', async () => {
     render(
       <AgentCard
         card={baseCard}
@@ -31,5 +31,8 @@ describe('AgentCard', () => {
       />,
     );
     expect(screen.getByRole('button', { name: /approve/i })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Do the thing')).toBeInTheDocument();
+    });
   });
 });

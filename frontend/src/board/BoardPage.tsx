@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import type { JobId } from '@/model/job/JobId.js';
-import { NewTaskDialog } from '@/board/components/forms/NewTaskDialog.js';
 import { BoardToolbar } from '@/board/components/kanban/BoardToolbar.js';
 import { KanbanColumnView } from '@/board/components/kanban/KanbanColumnView.js';
 import { useBoardHydration } from '@/board/hooks/useBoardHydration.js';
@@ -11,11 +10,18 @@ import { useJobActions } from '@/board/hooks/useJobActions.js';
 import { useJobs } from '@/board/hooks/useJobs.js';
 import { KANBAN_COLUMNS } from '@/board/kanbanColumns.js';
 
+const NewTaskDialog = lazy(() =>
+  import('@/board/components/forms/NewTaskDialog.js').then((module) => ({
+    default: module.NewTaskDialog,
+  })),
+);
+
 export function BoardPage() {
   const { showFailed, setShowFailed, listError, columns } = useJobs();
   const { approveJob, cancelJob } = useJobActions();
   const { isHydrating, isUnauthorized, reload } = useBoardHydration();
   const [newTaskOpen, setNewTaskOpen] = useState(false);
+  const [newTaskDialogMounted, setNewTaskDialogMounted] = useState(false);
   const [pendingActions, setPendingActions] = useState<Set<JobId>>(() => new Set());
 
   const runAction = async (id: JobId, action: () => Promise<unknown>): Promise<void> => {
@@ -52,7 +58,10 @@ export function BoardPage() {
       <BoardToolbar
         showFailed={showFailed}
         onShowFailedChange={setShowFailed}
-        onNewTask={() => setNewTaskOpen(true)}
+        onNewTask={() => {
+          setNewTaskDialogMounted(true);
+          setNewTaskOpen(true);
+        }}
       />
 
       {listError ? (
@@ -87,7 +96,11 @@ export function BoardPage() {
         </div>
       )}
 
-      <NewTaskDialog open={newTaskOpen} onOpenChange={setNewTaskOpen} />
+      {newTaskDialogMounted ? (
+        <Suspense fallback={null}>
+          <NewTaskDialog open={newTaskOpen} onOpenChange={setNewTaskOpen} />
+        </Suspense>
+      ) : null}
     </main>
   );
 }
