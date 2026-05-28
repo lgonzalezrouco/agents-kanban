@@ -22,7 +22,6 @@ export function LogTailPanel({ logTail, streamConnected }: LogTailPanelProps) {
         <pre
           aria-live="polite"
           className="font-mono text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground"
-          style={{ fontFamily: 'var(--mono)' }}
         >
           {text}
         </pre>
