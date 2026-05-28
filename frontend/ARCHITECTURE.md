@@ -8,10 +8,12 @@ The Agent Dashboard frontend is a Vite + React SPA: a four-column Kanban board, 
 src/
   app/              main.tsx, App.tsx, App.css, index.css
   config/
+    authClient.ts   Better Auth React client (signIn, signOut, useSession)
     container.ts    env checks + singleton wiring (API clients, store, stream registry)
   model/            pure types, DTOs, ports, columnForStatus (no React, no fetch)
   api/              JobsApiClient, RepositoriesApiClient, SseJobEventStream, parseSseFrame
   board/            Kanban feature
+    LoginPage.tsx   GitHub sign-in gate
     BoardPage.tsx
     components/     kanban/, forms/, ErrorBoundary
     hooks/          useJobs, useJobActions, hydrateJobs, useBoardHydration, useRepositorySearch
@@ -41,9 +43,11 @@ Hydration on load: `listJobs` → parallel `getJob` for non-terminal jobs (concu
 
 ## Environment
 
-Validated at module load in `config/container.ts` from Vite env:
+- **`authClient.ts`**: `createAuthClient({ baseURL: VITE_API_URL })`; `App.tsx` gates on `useSession()`.
+- **`container.ts`**: API clients send `credentials: 'include'` (session cookies); SSE uses the same.
 
-- `VITE_API_URL`
-- `VITE_DASHBOARD_SECRET` (sent as `X-Api-Key`)
+Environment:
+
+- `VITE_API_URL` — backend origin (production Railway URL; local dev `http://localhost:5173` with Vite proxy)
 
 See `frontend/.env.example` and root `CLAUDE.md`.

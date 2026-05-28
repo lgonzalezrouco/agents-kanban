@@ -1,9 +1,6 @@
-/// <reference path="./express.d.ts" />
 import cors from 'cors';
 import express, { type RequestHandler } from 'express';
-import { toNodeHandler } from 'better-auth/node';
 import type { Env } from '@/config/env.js';
-import type { Auth } from '@/infrastructure/auth/createAuth.js';
 import { healthRouter } from '@/ui/http/routes/healthRouter.js';
 import { createStatusRouter } from '@/ui/http/routes/statusRouter.js';
 import { createJobsRouter } from '@/ui/http/routes/jobsRouter.js';
@@ -19,7 +16,7 @@ export type CreateAppOptions = {
   env: Env;
   deps: Omit<AppDeps, 'sessionAuth'>;
   logger: ErrorHandlerLogger;
-  auth: Auth;
+  authRoutes: RequestHandler;
   sessionAuth: RequestHandler;
 };
 
@@ -27,7 +24,7 @@ export function createApp({
   env,
   deps,
   logger,
-  auth,
+  authRoutes,
   sessionAuth,
 }: CreateAppOptions): express.Express {
   const app = express();
@@ -41,7 +38,7 @@ export function createApp({
       allowedHeaders: ['Content-Type', 'Last-Event-ID'],
     }),
   );
-  app.all('/api/auth/*splat', toNodeHandler(auth));
+  app.all('/api/auth/*splat', authRoutes);
   app.use(express.json());
   app.use(healthRouter);
   app.use(createStatusRouter({ sessionAuth }));

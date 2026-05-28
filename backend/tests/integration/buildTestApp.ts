@@ -1,4 +1,5 @@
 // backend/tests/integration/buildTestApp.ts
+import { toNodeHandler } from 'better-auth/node';
 import { createAuth } from '@/infrastructure/auth/createAuth.js';
 import { createApp } from '@/ui/http/server.js';
 import {
@@ -86,7 +87,7 @@ export function buildTestApp({ authenticated = true }: BuildTestAppOptions = {})
   ]);
   const listRepositories = new ListRepositoriesUseCaseImpl(repositoryReader);
 
-  const auth = createAuth(TEST_ENV);
+  const authRoutes = toNodeHandler(createAuth(TEST_ENV));
   const sessionAuth = authenticated ? createTestSessionAuth() : createRejectingSessionAuth();
 
   const app = createApp({
@@ -101,7 +102,7 @@ export function buildTestApp({ authenticated = true }: BuildTestAppOptions = {})
       listRepositories,
     },
     logger: LOGGER,
-    auth,
+    authRoutes,
     sessionAuth,
   });
   return { app, launcher };

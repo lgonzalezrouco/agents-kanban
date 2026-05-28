@@ -69,9 +69,10 @@ flowchart TB
 
 ## HTTP surface
 
-All job/repo routes use `sharedSecretAuth` (`X-Api-Key` = `DASHBOARD_SECRET`).
+Better Auth at `/api/auth/*` (mounted before `express.json`). Job/repo routes use `createSessionAuth` — httpOnly session cookies, no `X-Api-Key`.
 
 ```text
+ALL    /api/auth/*           (Better Auth)
 GET    /repositories?q=
 POST   /jobs
 GET    /jobs
@@ -100,7 +101,7 @@ After `npx @better-auth/cli migrate` against `DATABASE_URL_MIGRATE`, Supabase ho
 - `session` — active sessions (`storeSessionInDatabase: true`)
 - `account` — linked OAuth provider accounts (GitHub)
 
-Protected job/repo routes will use session middleware (Task 4); auth routes mount at `/api/auth/*`.
+Protected routes use [`sessionAuth.ts`](src/ui/http/middleware/sessionAuth.ts); integration tests inject [`testSessionAuth.ts`](src/ui/http/middleware/testSessionAuth.ts).
 
 ## Environment
 

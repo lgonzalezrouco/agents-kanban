@@ -1,6 +1,4 @@
-import type { Auth } from '@/infrastructure/auth/createAuth.js';
-
-type AuthSession = NonNullable<Awaited<ReturnType<Auth['api']['getSession']>>>;
+import type { AuthSession } from '@/ui/http/authTypes.js';
 
 declare global {
   namespace Express {

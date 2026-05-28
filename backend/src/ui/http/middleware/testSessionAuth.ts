@@ -1,7 +1,5 @@
 import type { RequestHandler } from 'express';
-import type { Auth } from '@/infrastructure/auth/createAuth.js';
-
-type AuthSession = NonNullable<Awaited<ReturnType<Auth['api']['getSession']>>>;
+import type { AuthSession } from '@/ui/http/authTypes.js';
 
 const now = new Date('2026-05-28T12:00:00.000Z');
 

@@ -1,3 +1,4 @@
+import { toNodeHandler } from 'better-auth/node';
 import { loadEnv } from '@/config/env.js';
 import { createAuth } from '@/infrastructure/auth/createAuth.js';
 import { closeAuthPool } from '@/infrastructure/auth/createAuthPool.js';
@@ -89,6 +90,7 @@ const listRepositories = new ListRepositoriesUseCaseImpl(repositoryReader);
 
 const auth = createAuth(env);
 const sessionAuth = createSessionAuth(auth);
+const authRoutes = toNodeHandler(auth);
 
 const app = createApp({
   env,
@@ -102,7 +104,7 @@ const app = createApp({
     listRepositories,
   },
   logger,
-  auth,
+  authRoutes,
   sessionAuth,
 });
 

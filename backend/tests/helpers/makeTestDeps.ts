@@ -1,3 +1,4 @@
+import { toNodeHandler } from 'better-auth/node';
 import type { Env } from '@/config/env.js';
 import { createAuth } from '@/infrastructure/auth/createAuth.js';
 import type { AppDeps, CreateAppOptions } from '@/ui/http/server.js';
@@ -50,7 +51,7 @@ export function makeTestAppOptions(
     env,
     deps: { ...makeTestDeps(), ...depsOverrides },
     logger: TEST_LOGGER,
-    auth: createAuth(env),
+    authRoutes: toNodeHandler(createAuth(env)),
     sessionAuth: authenticated ? createTestSessionAuth() : createRejectingSessionAuth(),
   };
 }
