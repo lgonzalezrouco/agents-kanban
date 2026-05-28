@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseAllowedGithubLogins } from '@/infrastructure/auth/parseAllowedGithubLogins.js';
 
 export interface Env {
   NODE_ENV: 'development' | 'test' | 'production';
@@ -65,13 +66,6 @@ const envSchema = z
       }
     }
   });
-
-function parseAllowedGithubLogins(raw: string): readonly string[] {
-  return raw
-    .split(',')
-    .map((login) => login.trim().toLowerCase())
-    .filter((login) => login.length > 0);
-}
 
 function stripTrailingSlash(value: string): string {
   return value.replace(/\/$/, '');
