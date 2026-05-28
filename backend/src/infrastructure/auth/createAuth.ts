@@ -50,6 +50,7 @@ export function createAuth(env: AuthEnv) {
       user: {
         create: {
           before: (user) => {
+            // Sync exceptions in async callbacks are automatically converted to rejected promises by Node.
             assertGithubLoginAllowed(user, allowedLogins);
             return Promise.resolve();
           },
