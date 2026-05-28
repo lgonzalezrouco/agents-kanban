@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { signOut } from '@/config/authClient.js';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
@@ -9,9 +10,17 @@ type BoardToolbarProps = {
 };
 
 export function BoardToolbar({ showFailed, onShowFailedChange, onNewTask }: BoardToolbarProps) {
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
   const handleSignOut = async (): Promise<void> => {
-    await signOut();
-    window.location.assign('/');
+    setIsSigningOut(true);
+    try {
+      await signOut();
+      window.location.assign('/');
+    } catch (error) {
+      setIsSigningOut(false);
+      console.error('Sign-out failed:', error);
+    }
   };
 
   return (
@@ -30,7 +39,7 @@ export function BoardToolbar({ showFailed, onShowFailedChange, onNewTask }: Boar
         <Button type="button" onClick={onNewTask}>
           + New Task
         </Button>
-        <Button type="button" onClick={handleSignOut} variant="outline">
+        <Button type="button" onClick={handleSignOut} variant="outline" disabled={isSigningOut}>
           Sign out
         </Button>
       </div>
