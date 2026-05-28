@@ -13,7 +13,7 @@ services:
       timeout: 5s
       retries: 10
     volumes:
-      - agents_kanban_pg:/var/lib/postgresql
+      - agents_kanban_pg:/var/lib/postgresql/18/docker
 
 volumes:
   agents_kanban_pg:
