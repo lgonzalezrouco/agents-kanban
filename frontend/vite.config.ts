@@ -28,6 +28,14 @@ export default defineConfig({
         target: 'http://localhost:3000',
         changeOrigin: true,
       },
+      '/jobs': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+      '/repositories': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
     },
   },
   build: {
