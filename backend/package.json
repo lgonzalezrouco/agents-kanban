@@ -23,7 +23,6 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "auth": "1.6.11",
     "@eslint/js": "catalog:",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",

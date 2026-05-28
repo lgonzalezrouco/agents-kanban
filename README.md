@@ -33,7 +33,7 @@ pnpm db:up
 pnpm db:migrate
 ```
 
-`db:migrate` runs Better Auth schema against `DATABASE_URL_MIGRATE` (see `backend/scripts/run-auth-migrate.mjs`). Use the same URL as `DATABASE_URL` locally; in production use Supabase **direct** (5432) for migrate and the **transaction pooler** (6543) for runtime.
+`db:migrate` runs Better Auth schema against `DATABASE_URL_MIGRATE` (see `backend/scripts/run-auth-migrate.ts`). Use the same URL as `DATABASE_URL` locally; in production use Supabase **direct** (5432) for migrate and the **transaction pooler** (6543) for runtime.
 
 Run both packages:
 
@@ -70,7 +70,7 @@ See [.env.example](.env.example). Auth design: [docs/superpowers/specs/2026-05-2
 | `BETTER_AUTH_SECRET`             | backend  | Min 32 chars; session encryption                            |
 | `BETTER_AUTH_URL`                | backend  | Public Railway URL (no trailing slash)                      |
 | `DATABASE_URL`                   | backend  | Supabase **transaction** pooler (port 6543)                 |
-| `DATABASE_URL_MIGRATE`           | backend  | Supabase **direct** URL for `better-auth` CLI only          |
+| `DATABASE_URL_MIGRATE`           | backend  | Supabase **direct** URL for `db:migrate` script only        |
 | `GITHUB_CLIENT_ID` / `SECRET`    | backend  | GitHub OAuth App                                            |
 | `AUTH_ALLOWED_GITHUB_LOGINS`     | backend  | Comma-separated allowlist                                   |
 | `CORS_ORIGIN`                    | backend  | Exact Vercel origin in production                           |
