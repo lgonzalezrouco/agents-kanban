@@ -89,7 +89,12 @@ export function createJobsRouter(deps: JobsRouterDeps): Router {
       res.status(409).json(conflict(result.error, `Cannot approve: ${result.error}`));
       return;
     }
-    res.status(204).end();
+    const job = await deps.getJob.execute({ jobId });
+    if (!job) {
+      res.status(404).json(notFound());
+      return;
+    }
+    res.json(toJobResponseDto(job));
   });
 
   router.post('/jobs/:id/cancel', auth, async (req, res) => {

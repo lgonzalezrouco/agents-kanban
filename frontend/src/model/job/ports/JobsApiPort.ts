@@ -5,6 +5,6 @@ export type JobsApiPort = {
   listJobs(): Promise<JobSummaryDto[]>;
   getJob(id: JobId): Promise<JobResponseDto>;
   createJob(body: CreateJobRequestDto): Promise<JobResponseDto>;
-  approveJob(id: JobId): Promise<void>;
+  approveJob(id: JobId): Promise<JobResponseDto>;
   cancelJob(id: JobId): Promise<JobResponseDto>;
 };

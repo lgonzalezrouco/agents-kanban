@@ -62,7 +62,10 @@ describe('Job lifecycle', () => {
     const { id } = createRes.body as { id: string };
     await launcher.awaitAll();
 
-    await request(app).post(`/jobs/${id}/approve`).set('X-Api-Key', SECRET);
+    const approveRes = await request(app).post(`/jobs/${id}/approve`).set('X-Api-Key', SECRET);
+    expect(approveRes.status).toBe(200);
+    expect(approveRes.body.id).toBe(id);
+    expect(typeof approveRes.body.status).toBe('string');
     await launcher.awaitAll();
 
     const getRes = await request(app).get(`/jobs/${id}`).set('X-Api-Key', SECRET);

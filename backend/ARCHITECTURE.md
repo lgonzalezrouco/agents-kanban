@@ -1,0 +1,106 @@
+# Backend architecture
+
+The Agent Dashboard backend is a Node + Express API that runs jobs through a **Plan → optional Human Gate → Implement → optional Review** pipeline, streams domain events over SSE, and integrates with the Cursor SDK and GitHub.
+
+Use the brief’s four-layer vocabulary. Do not relabel layers as DDD, Hexagonal, Clean, or Onion.
+
+## Directory layout
+
+```text
+src/
+  main.ts                 composition root — wires env, repos, runners, use cases, HTTP app
+  config/
+    env.ts                only file that reads process.env (zod-validated)
+  model/                  pure domain: entities, value objects, events, ports, PipelineRunner
+    job/                  Job aggregate, JobStatus, JobRepository port, use-case interfaces
+    pipeline/             Pipeline, NodeType, buildPresetPipeline
+    runner/               NodeRunner, PlanRunner, ImplementRunner, PipelineRunner
+    plan/ implement/ review/ source/ …
+  application/            use-case implementations (*UseCaseImpl); coordinates model, no business rules
+  infrastructure/         I/O: persistence, Cursor SDK, GitHub, SSE, BackgroundJobLauncher, NodeRunners
+    runners/              one file per node type (register in main.ts; never edit PipelineRunner)
+    sdk/                    Cursor agent session, plan/implement services
+    github/                 repository list, default branch, open PR lookup
+    events/                 SseEventPublisher
+    persistence/            InMemoryJobRepository (v1)
+  ui/
+    http/                 Express routes, DTOs, auth middleware, error handler
+```
+
+## Layer rules
+
+| Layer              | Responsibility                                          | May import                             |
+| ------------------ | ------------------------------------------------------- | -------------------------------------- |
+| **Model**          | Business rules, `Job` state machine, `Pipeline`, events | `model` only                           |
+| **Application**    | One `*UseCaseImpl` per HTTP use case; orchestration     | `application`, `model`                 |
+| **Infrastructure** | External systems, `NodeRunner` adapters, persistence    | `infrastructure`, `model`              |
+| **UI**             | HTTP: validate with zod, call use case, serialize DTOs  | `ui`, `application`, `model`, `config` |
+
+Dependency direction is one-way (top → bottom). Enforced by `eslint-plugin-boundaries` via [`eslint.config.shared.js`](../eslint.config.shared.js).
+
+**Wiring:** only [`main.ts`](src/main.ts) constructs infrastructure and use cases. Routes receive deps from `createApp`; they do not `new` repositories or SDK clients.
+
+## Request flow
+
+```mermaid
+flowchart TB
+  Client[HTTP client] --> Router[ui/http routes]
+  Router --> UseCase[application *UseCaseImpl]
+  UseCase --> Job[model Job / Pipeline]
+  UseCase --> Infra[infrastructure]
+  Infra --> Cursor[Cursor SDK]
+  Infra --> GitHub[GitHub API]
+  Job --> Events[domain events]
+  Events --> SSE[SseEventPublisher]
+  SSE --> Stream[GET /jobs/:id/stream]
+```
+
+- **Mutations** (`POST /jobs`, approve, cancel): UI → use case → `Job` / `PipelineRunner` → persistence; long work runs via `BackgroundJobLauncher`.
+- **SSE:** `StreamJobEventsUseCaseImpl` subscribes clients to `SseEventPublisher`; frames built in `domainEventToSseFrame`.
+
+## Pipeline and node types
+
+- Default pipeline from `buildPresetPipeline` (plan, optional human gate, implement, optional review).
+- **`PipelineRunner`** walks the graph; add behavior by adding a **`NodeRunner`** under `infrastructure/runners/` and registering it in `main.ts` — do not modify `PipelineRunner`.
+- Plan and Implement share one Cursor cloud agent (`CursorAgentSessionRegistry`) so plan context is available when implementing.
+
+`NodeType`: `'plan' | 'implement' | 'review' | 'tests' | 'docs' | 'humanGate' | 'condition' | 'customPrompt'`.
+
+## HTTP surface
+
+All job/repo routes use `sharedSecretAuth` (`X-Api-Key` = `DASHBOARD_SECRET`).
+
+```text
+GET    /repositories?q=
+POST   /jobs
+GET    /jobs
+GET    /jobs/:id
+GET    /jobs/:id/stream     (SSE; Last-Event-ID resume)
+POST   /jobs/:id/approve    (returns job JSON)
+POST   /jobs/:id/cancel
+```
+
+Target repository comes from `POST /jobs` body (`RepositoryUrl`), not from env.
+
+## Domain conventions
+
+- **`Job`** is the only entry point for job state changes; illegal transitions throw `DomainError`.
+- Fallible use-case results use `Result<T, E>` from `model/result/Result.ts`.
+- Review failure is **non-fatal**: job can still reach `Done`; emit `ReviewFailed` on SSE.
+- Vocabulary: **Job, Pipeline, Node, Plan, Implement, Review, Human Gate, Pull Request, Repository** — no synonyms (`Task`, `Workflow`, `Agent` for job).
+
+## Environment
+
+Validated in [`config/env.ts`](src/config/env.ts):
+
+- `CURSOR_API_KEY`
+- `ANTHROPIC_API_KEY` (review runner when enabled)
+- `GITHUB_TOKEN` (`repo`, `read:user`)
+- `DASHBOARD_SECRET`
+- `PORT` (Railway)
+
+See root `CLAUDE.md` and `backend/.env.example` if present.
+
+## Tests
+
+Vitest under `backend/tests/`: model, application, infrastructure, integration (HTTP + SSE). Boundaries rules are relaxed for `tests/**`.

@@ -29,19 +29,18 @@ A cloud-hosted dashboard ("Agent Dashboard") that launches Cursor SDK cloud agen
 
 Two packages, deployed independently:
 
-- `backend/` — Node + Express + TypeScript, run via `tsx`, deployed to **Railway**.
-- `frontend/` — Vite + React + TypeScript, deployed to **Vercel**.
+- `backend/` — Node + Express + TypeScript, run via `tsx`, deployed to **Railway**. Architecture: [`backend/ARCHITECTURE.md`](backend/ARCHITECTURE.md).
+- `frontend/` — Vite + React + TypeScript, deployed to **Vercel**. Architecture: [`frontend/ARCHITECTURE.md`](frontend/ARCHITECTURE.md).
 
-## Architecture rules (non-negotiable)
+Read the package **ARCHITECTURE.md** before changing layout, layers, or wiring in that package. Backend and frontend use different structures; do not mirror backend use-case classes in the SPA.
 
-The brief specifies a **four-layer** style — UI → Application → Model → Infrastructure — with its own vocabulary. Do not relabel it as DDD, Hexagonal, Clean, or Onion; use the brief's terms.
+## Architecture (summary)
 
-- **Model** (`src/model/`): pure TypeScript. No framework imports, no I/O, no `process.env`, no `fetch`, no `@cursor/sdk`, no `octokit`, no `react`, no `express`. Holds entities (`Job`, `Pipeline`), value types (`JobId`, `JobStatus`, `RepositoryUrl`, `NodeType`, `Branch`, `PullRequest`, `Plan`, `Review`), events, and storage _interfaces_ (e.g. `JobRepository`).
-- **Application** (`src/application/`): one service per use case (`CreateJobService`, `RunJobService`, `ApproveHumanGateService`, `CancelJobService`, `ListRepositoriesService`, `GetJobService`, `StreamJobEventsService`). Coordinates model objects; contains no business rules.
-- **Infrastructure** (`src/infrastructure/`): SDK wrappers (`CursorPlanService`, `CursorImplementService`, `AnthropicReviewService`, `GitHubRepositoryReader`), persistence (`InMemoryJobRepository` for v1, Postgres later), `NodeRunner` implementations (one file per `NodeType`), and the SSE event publisher. The only layer that talks to the outside world.
-- **UI** (`src/ui/`): Express controllers (backend) or React components (frontend). Validates input with zod, calls an application service, renders/serializes the result. No business rules.
+**Backend** — four layers (brief vocabulary): UI → Application → Model → Infrastructure. One `*UseCaseImpl` per HTTP use case; `NodeRunner` per pipeline node type; composition only in `backend/src/main.ts`. Details: [`backend/ARCHITECTURE.md`](backend/ARCHITECTURE.md).
 
-Dependency direction is one-way: each layer imports only the layers beneath it. Enforced at lint time with `eslint-plugin-boundaries` — any cross-layer violation is a build error. Wiring happens once in `src/main.ts` (backend) / `src/config/container.ts` (frontend); nowhere else instantiates infrastructure.
+**Frontend** — `model/` + `api/` + `board/` feature; wiring in `frontend/src/config/container.ts`. No `application/` layer. Details: [`frontend/ARCHITECTURE.md`](frontend/ARCHITECTURE.md).
+
+Both packages enforce import boundaries with `eslint-plugin-boundaries` (backend uses [`eslint.config.shared.js`](eslint.config.shared.js); frontend has its own rules in `frontend/eslint.config.js`).
 
 ## Vocabulary
 
