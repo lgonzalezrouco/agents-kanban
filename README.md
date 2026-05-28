@@ -4,6 +4,8 @@
 
 Cloud-hosted dashboard for running Cursor SDK agents through a Plan → Human Gate → Implement → Review pipeline.
 
+**Last updated:** 2026-05-28
+
 ## Packages
 
 | Package     | Stack                 | Deploy  |
