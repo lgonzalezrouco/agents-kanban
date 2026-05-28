@@ -6,7 +6,7 @@ import { buildTestApp } from './buildTestApp.js';
 import { TEST_ENV } from '../helpers/testEnv.js';
 import { makeTestDeps } from '../helpers/makeTestDeps.js';
 
-const AUTH = { 'X-Api-Key': TEST_ENV.DASHBOARD_SECRET };
+const AUTH = { 'X-Api-Key': TEST_ENV.BETTER_AUTH_SECRET };
 
 describe('GET /repositories', () => {
   let app: ReturnType<typeof buildTestApp>['app'];

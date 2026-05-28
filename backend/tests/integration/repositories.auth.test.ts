@@ -21,7 +21,9 @@ describe('GET /repositories auth', () => {
   });
 
   it('returns 200 with valid key', async () => {
-    const res = await request(app).get('/repositories').set('X-Api-Key', TEST_ENV.DASHBOARD_SECRET);
+    const res = await request(app)
+      .get('/repositories')
+      .set('X-Api-Key', TEST_ENV.BETTER_AUTH_SECRET);
     expect(res.status).toBe(200);
   });
 });

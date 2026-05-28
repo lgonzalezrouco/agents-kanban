@@ -120,7 +120,7 @@ describe('SSE stream', () => {
       }),
     };
     const appWithHangingStream = createApp(
-      { ...TEST_ENV, DASHBOARD_SECRET: SECRET },
+      { ...TEST_ENV, BETTER_AUTH_SECRET: SECRET },
       {
         ...makeTestDeps(),
         streamJobEvents: {
