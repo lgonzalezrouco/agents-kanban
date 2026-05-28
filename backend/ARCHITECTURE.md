@@ -95,7 +95,9 @@ Target repository comes from `POST /jobs` body (`RepositoryUrl`), not from env.
 
 GitHub OAuth via [`infrastructure/auth/createAuth.ts`](src/infrastructure/auth/createAuth.ts). Sessions are httpOnly cookies; the Postgres pool lives in [`createAuthPool.ts`](src/infrastructure/auth/createAuthPool.ts) (`prepare: false` for Supabase transaction pooler).
 
-After `npx @better-auth/cli migrate` against `DATABASE_URL_MIGRATE`, Supabase holds Better Auth tables including:
+Schema migrations: `pnpm db:migrate` at repo root ([`scripts/run-auth-migrate.ts`](../scripts/run-auth-migrate.ts) via `getMigrations`; uses `DATABASE_URL_MIGRATE`). Railway runs the same via `preDeployCommand`. Local Postgres: `postgres:18-alpine` in `docker-compose.yml`. CI job `db-migrate` applies migrations against ephemeral Postgres 18.
+
+After migrate, Postgres holds Better Auth tables including:
 
 - `user` — dashboard users (includes `githubLogin` from allowlist enforcement)
 - `session` — active sessions (`storeSessionInDatabase: true`)

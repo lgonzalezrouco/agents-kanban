@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: agents_kanban
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d agents_kanban']
+      interval: 3s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - agents_kanban_pg:/var/lib/postgresql
+
+volumes:
+  agents_kanban_pg:

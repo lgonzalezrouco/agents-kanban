@@ -15,6 +15,7 @@ Cloud-hosted dashboard for running Cursor SDK agents through a Plan → Human Ga
 
 - Node.js 24 (`nvm use`)
 - pnpm 11
+- Docker (local Postgres for auth)
 
 ## Local development
 
@@ -23,11 +24,16 @@ pnpm install
 # Installs git hooks (Prettier on staged files via husky + lint-staged)
 
 cp .env.example .env
-# Fill Better Auth + Supabase Postgres vars (see docs/superpowers/specs/2026-05-28-dashboard-auth-design.md)
+# Defaults target Docker Postgres; add real GITHUB_* for OAuth sign-in
 
 cp frontend/.env.example frontend/.env.local
 # VITE_API_URL=http://localhost:5173 — Vite origin; proxies /api, /jobs, /repositories to :3000
+
+pnpm db:up
+pnpm db:migrate
 ```
+
+`db:migrate` runs Better Auth schema against `DATABASE_URL_MIGRATE` (see `backend/scripts/run-auth-migrate.mjs`). Use the same URL as `DATABASE_URL` locally; in production use Supabase **direct** (5432) for migrate and the **transaction pooler** (6543) for runtime.
 
 Run both packages:
 
@@ -41,14 +47,17 @@ pnpm dev
 
 ## Commands
 
-| Command             | Description                         |
-| ------------------- | ----------------------------------- |
-| `pnpm typecheck`    | TypeScript strict check (both pkgs) |
-| `pnpm lint`         | ESLint + layer boundaries           |
-| `pnpm test`         | Vitest (both packages)              |
-| `pnpm format`       | Prettier (write)                    |
-| `pnpm format:check` | Prettier (CI check)                 |
-| `pnpm build`        | Production frontend build           |
+| Command             | Description                                       |
+| ------------------- | ------------------------------------------------- |
+| `pnpm db:up`        | Start local Postgres (`docker compose`)           |
+| `pnpm db:down`      | Stop local Postgres                               |
+| `pnpm db:migrate`   | Apply Better Auth tables (`DATABASE_URL_MIGRATE`) |
+| `pnpm typecheck`    | TypeScript strict check (both pkgs)               |
+| `pnpm lint`         | ESLint + layer boundaries                         |
+| `pnpm test`         | Vitest (both packages)                            |
+| `pnpm format`       | Prettier (write)                                  |
+| `pnpm format:check` | Prettier (CI check)                               |
+| `pnpm build`        | Production frontend build                         |
 
 Git hooks run `prettier --write` on staged files before each commit (same rules as CI).
 
@@ -74,11 +83,11 @@ Do **not** put Supabase anon/service keys or dashboard secrets in the frontend b
 
 ### Railway (backend)
 
-1. Service root: `backend/`
+1. Service root: `backend/` (config: `backend/railway.toml`)
 2. Set auth env vars + `CORS_ORIGIN` (exact Vercel origin, no trailing slash)
-3. Run `better-auth cli migrate` against `DATABASE_URL_MIGRATE`
-4. Health check: `/health`
-5. Start: `pnpm start`
+3. `DATABASE_URL` = Supabase transaction pooler; `DATABASE_URL_MIGRATE` = direct URL
+4. Each deploy runs `pnpm --filter backend db:migrate` (`preDeployCommand` in `railway.toml`)
+5. Health check: `/health`; start: `pnpm start`
 
 **Railway URL:** <!-- RAILWAY_URL -->
 
