@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -31,87 +31,148 @@ type NewTaskDialogProps = {
   onOpenChange: (open: boolean) => void;
 };
 
+type FormState = {
+  task: string;
+  repoQuery: string;
+  debouncedQuery: string;
+  repositories: RepositorySummary[];
+  repoSearchError: string | null;
+  selectedRepository: string | null;
+  humanGate: boolean;
+  runReviewer: boolean;
+  reviewerModel: ReviewerModel;
+  submitError: string | null;
+  isSubmitting: boolean;
+};
+
+const initialFormState: FormState = {
+  task: '',
+  repoQuery: '',
+  debouncedQuery: '',
+  repositories: [],
+  repoSearchError: null,
+  selectedRepository: null,
+  humanGate: true,
+  runReviewer: false,
+  reviewerModel: 'opus-4.7',
+  submitError: null,
+  isSubmitting: false,
+};
+
+type FormAction =
+  | { type: 'reset' }
+  | { type: 'set_task'; task: string }
+  | { type: 'set_repo_query'; query: string }
+  | { type: 'set_debounced_query'; query: string }
+  | { type: 'set_repositories'; repositories: RepositorySummary[] }
+  | { type: 'set_repo_search_error'; error: string | null }
+  | { type: 'set_selected_repository'; repository: string | null }
+  | { type: 'set_human_gate'; enabled: boolean }
+  | { type: 'set_run_reviewer'; enabled: boolean }
+  | { type: 'set_reviewer_model'; model: ReviewerModel }
+  | { type: 'set_submit_error'; error: string | null }
+  | { type: 'set_is_submitting'; isSubmitting: boolean };
+
+function formReducer(state: FormState, action: FormAction): FormState {
+  switch (action.type) {
+    case 'reset':
+      return initialFormState;
+    case 'set_task':
+      return { ...state, task: action.task };
+    case 'set_repo_query':
+      return { ...state, repoQuery: action.query, selectedRepository: null };
+    case 'set_debounced_query':
+      return { ...state, debouncedQuery: action.query };
+    case 'set_repositories':
+      return { ...state, repositories: action.repositories };
+    case 'set_repo_search_error':
+      return { ...state, repoSearchError: action.error };
+    case 'set_selected_repository':
+      return { ...state, selectedRepository: action.repository };
+    case 'set_human_gate':
+      return { ...state, humanGate: action.enabled };
+    case 'set_run_reviewer':
+      return { ...state, runReviewer: action.enabled };
+    case 'set_reviewer_model':
+      return { ...state, reviewerModel: action.model };
+    case 'set_submit_error':
+      return { ...state, submitError: action.error };
+    case 'set_is_submitting':
+      return { ...state, isSubmitting: action.isSubmitting };
+    default: {
+      const _exhaustive: never = action;
+      return _exhaustive;
+    }
+  }
+}
+
 export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
   const { createJob } = useJobActions();
-  const [task, setTask] = useState('');
-  const [repoQuery, setRepoQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [repositories, setRepositories] = useState<RepositorySummary[]>([]);
-  const [repoSearchError, setRepoSearchError] = useState<string | null>(null);
-  const [selectedRepository, setSelectedRepository] = useState<string | null>(null);
-  const [humanGate, setHumanGate] = useState(true);
-  const [runReviewer, setRunReviewer] = useState(false);
-  const [reviewerModel, setReviewerModel] = useState<ReviewerModel>('opus-4.7');
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [form, dispatch] = useReducer(formReducer, initialFormState);
 
   useEffect(() => {
     if (!open) return;
-    const timer = setTimeout(() => setDebouncedQuery(repoQuery), 300);
+    const timer = setTimeout(
+      () => dispatch({ type: 'set_debounced_query', query: form.repoQuery }),
+      300,
+    );
     return () => clearTimeout(timer);
-  }, [open, repoQuery]);
+  }, [open, form.repoQuery]);
 
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     void (async () => {
-      setRepoSearchError(null);
+      dispatch({ type: 'set_repo_search_error', error: null });
       try {
-        const results = await listRepositoriesService.execute(debouncedQuery);
-        if (!cancelled) setRepositories(results);
+        const results = await listRepositoriesService.execute(form.debouncedQuery);
+        if (!cancelled) dispatch({ type: 'set_repositories', repositories: results });
       } catch (err) {
         if (!cancelled) {
-          setRepositories([]);
-          setRepoSearchError(err instanceof Error ? err.message : 'Repository search failed');
+          dispatch({ type: 'set_repositories', repositories: [] });
+          dispatch({
+            type: 'set_repo_search_error',
+            error: err instanceof Error ? err.message : 'Repository search failed',
+          });
         }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [open, debouncedQuery]);
-
-  const resetForm = (): void => {
-    setTask('');
-    setRepoQuery('');
-    setDebouncedQuery('');
-    setRepositories([]);
-    setRepoSearchError(null);
-    setSelectedRepository(null);
-    setHumanGate(true);
-    setRunReviewer(false);
-    setReviewerModel('opus-4.7');
-    setSubmitError(null);
-  };
+  }, [open, form.debouncedQuery]);
 
   const handleOpenChange = (next: boolean): void => {
-    if (!next) resetForm();
+    if (!next) dispatch({ type: 'reset' });
     onOpenChange(next);
   };
 
   const handleSubmit = async (event: React.FormEvent): Promise<void> => {
     event.preventDefault();
-    const trimmedTask = task.trim();
-    if (!trimmedTask || !selectedRepository) {
-      setSubmitError('Task and repository are required.');
+    const trimmedTask = form.task.trim();
+    if (!trimmedTask || !form.selectedRepository) {
+      dispatch({ type: 'set_submit_error', error: 'Task and repository are required.' });
       return;
     }
-    setSubmitError(null);
-    setIsSubmitting(true);
+    dispatch({ type: 'set_submit_error', error: null });
+    dispatch({ type: 'set_is_submitting', isSubmitting: true });
     try {
       await createJob({
         task: trimmedTask,
-        repository: selectedRepository,
+        repository: form.selectedRepository,
         options: {
-          humanGate,
-          reviewer: runReviewer ? { model: reviewerModel } : null,
+          humanGate: form.humanGate,
+          reviewer: form.runReviewer ? { model: form.reviewerModel } : null,
         },
       });
       handleOpenChange(false);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to create job');
+      dispatch({
+        type: 'set_submit_error',
+        error: err instanceof Error ? err.message : 'Failed to create job',
+      });
     } finally {
-      setIsSubmitting(false);
+      dispatch({ type: 'set_is_submitting', isSubmitting: false });
     }
   };
 
@@ -131,8 +192,8 @@ export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
               <Label htmlFor="new-task-description">Task</Label>
               <Textarea
                 id="new-task-description"
-                value={task}
-                onChange={(e) => setTask(e.target.value)}
+                value={form.task}
+                onChange={(e) => dispatch({ type: 'set_task', task: e.target.value })}
                 placeholder="Describe what the agent should do…"
                 rows={4}
                 required
@@ -143,33 +204,35 @@ export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
               <Label htmlFor="new-task-repo-search">Repository</Label>
               <Input
                 id="new-task-repo-search"
-                value={repoQuery}
-                onChange={(e) => {
-                  setRepoQuery(e.target.value);
-                  setSelectedRepository(null);
-                }}
+                value={form.repoQuery}
+                onChange={(e) => dispatch({ type: 'set_repo_query', query: e.target.value })}
                 placeholder="Search by owner or name…"
                 autoComplete="off"
               />
-              {repoSearchError ? (
-                <p className="text-sm text-destructive">{repoSearchError}</p>
+              {form.repoSearchError ? (
+                <p className="text-sm text-destructive">{form.repoSearchError}</p>
               ) : null}
               <ul className="max-h-40 overflow-y-auto rounded-md border border-border">
-                {repositories.length === 0 ? (
+                {form.repositories.length === 0 ? (
                   <li className="px-3 py-2 text-sm text-muted-foreground">
-                    {debouncedQuery.trim()
+                    {form.debouncedQuery.trim()
                       ? 'No repositories found'
                       : 'Type to search repositories'}
                   </li>
                 ) : (
-                  repositories.map((repo) => (
+                  form.repositories.map((repo) => (
                     <li key={repo.fullName}>
                       <button
                         type="button"
                         className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted ${
-                          selectedRepository === repo.fullName ? 'bg-muted font-medium' : ''
+                          form.selectedRepository === repo.fullName ? 'bg-muted font-medium' : ''
                         }`}
-                        onClick={() => setSelectedRepository(repo.fullName)}
+                        onClick={() =>
+                          dispatch({
+                            type: 'set_selected_repository',
+                            repository: repo.fullName,
+                          })
+                        }
                       >
                         <span className="font-mono">{repo.fullName}</span>
                         {repo.private ? (
@@ -180,9 +243,10 @@ export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
                   ))
                 )}
               </ul>
-              {selectedRepository ? (
+              {form.selectedRepository ? (
                 <p className="text-sm text-muted-foreground">
-                  Selected: <span className="font-mono text-foreground">{selectedRepository}</span>
+                  Selected:{' '}
+                  <span className="font-mono text-foreground">{form.selectedRepository}</span>
                 </p>
               ) : null}
             </div>
@@ -191,7 +255,11 @@ export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
               <Label htmlFor="new-task-human-gate" className="flex-1">
                 Pause for plan review
               </Label>
-              <Switch id="new-task-human-gate" checked={humanGate} onCheckedChange={setHumanGate} />
+              <Switch
+                id="new-task-human-gate"
+                checked={form.humanGate}
+                onCheckedChange={(enabled) => dispatch({ type: 'set_human_gate', enabled })}
+              />
             </div>
 
             <div className="flex items-center justify-between gap-4">
@@ -200,17 +268,19 @@ export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
               </Label>
               <Switch
                 id="new-task-reviewer"
-                checked={runReviewer}
-                onCheckedChange={setRunReviewer}
+                checked={form.runReviewer}
+                onCheckedChange={(enabled) => dispatch({ type: 'set_run_reviewer', enabled })}
               />
             </div>
 
-            {runReviewer ? (
+            {form.runReviewer ? (
               <div className="flex flex-col gap-2">
                 <Label htmlFor="new-task-reviewer-model">Reviewer model</Label>
                 <Select
-                  value={reviewerModel}
-                  onValueChange={(value) => setReviewerModel(value as ReviewerModel)}
+                  value={form.reviewerModel}
+                  onValueChange={(value) =>
+                    dispatch({ type: 'set_reviewer_model', model: value as ReviewerModel })
+                  }
                 >
                   <SelectTrigger id="new-task-reviewer-model" className="w-full">
                     <SelectValue />
@@ -226,15 +296,17 @@ export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
               </div>
             ) : null}
 
-            {submitError ? <p className="text-sm text-destructive">{submitError}</p> : null}
+            {form.submitError ? (
+              <p className="text-sm text-destructive">{form.submitError}</p>
+            ) : null}
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Creating…' : 'Create task'}
+            <Button type="submit" disabled={form.isSubmitting}>
+              {form.isSubmitting ? 'Creating…' : 'Create task'}
             </Button>
           </DialogFooter>
         </form>

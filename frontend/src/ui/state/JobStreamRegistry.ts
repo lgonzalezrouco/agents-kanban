@@ -1,7 +1,7 @@
 import type { GetJobService } from '@/application/GetJobService.js';
+import type { SubscribeToJobService } from '@/application/SubscribeToJobService.js';
 import type { JobId } from '@/model/job/JobId.js';
 import type { JobStatus } from '@/model/job/JobStatus.js';
-import type { JobEventStreamPort } from '@/model/job/ports/JobEventStreamPort.js';
 import type { JobsStore } from './jobsStore.js';
 
 const REFRESH_DETAIL_EVENTS = new Set([
@@ -25,12 +25,12 @@ type ActiveStream = {
 export class JobStreamRegistry {
   private readonly active = new Map<JobId, ActiveStream>();
   private readonly store: JobsStore;
-  private readonly stream: JobEventStreamPort;
+  private readonly subscribe: SubscribeToJobService;
   private readonly getJob: GetJobService;
 
-  constructor(store: JobsStore, stream: JobEventStreamPort, getJob: GetJobService) {
+  constructor(store: JobsStore, subscribe: SubscribeToJobService, getJob: GetJobService) {
     this.store = store;
-    this.stream = stream;
+    this.subscribe = subscribe;
     this.getJob = getJob;
   }
 
@@ -52,7 +52,7 @@ export class JobStreamRegistry {
   private open(id: JobId): void {
     const prev = this.active.get(id);
     const lastEventId = prev?.lastEventId;
-    const disconnect = this.stream.connect(id, lastEventId, {
+    const disconnect = this.subscribe.connect(id, lastEventId, {
       onEvent: (event) => {
         this.store.applySseEvent(id, event.event, event.data);
         const entry = this.active.get(id);

@@ -21,19 +21,13 @@ async function runPool<T>(
   concurrency: number,
   worker: (item: T) => Promise<void>,
 ): Promise<void> {
-  let index = 0;
-  const runWorker = async (): Promise<void> => {
-    while (index < items.length) {
-      const item = items[index];
-      index += 1;
-      if (item !== undefined) {
-        await worker(item);
-      }
-    }
-  };
-  const poolSize = Math.min(concurrency, items.length);
-  if (poolSize === 0) return;
-  await Promise.all(Array.from({ length: poolSize }, () => runWorker()));
+  if (items.length === 0) return;
+  const limit = Math.min(concurrency, items.length);
+  const batches: T[][] = [];
+  for (let start = 0; start < items.length; start += limit) {
+    batches.push(items.slice(start, start + limit));
+  }
+  await Promise.all(batches.map((batch) => Promise.all(batch.map((item) => worker(item)))));
 }
 
 export async function hydrateJobs(

@@ -35,11 +35,15 @@ const sseStream = createSseJobEventStream(apiUrl, apiKey);
 export const jobsStore = createJobsStore();
 export const listJobsService = new ListJobsService(jobsApi);
 export const getJobService = new GetJobService(jobsApi);
+const subscribeToJobService = new SubscribeToJobService(sseStream);
 
-export const jobStreamRegistry = new JobStreamRegistry(jobsStore, sseStream, getJobService);
+export const jobStreamRegistry = new JobStreamRegistry(
+  jobsStore,
+  subscribeToJobService,
+  getJobService,
+);
 
 export const createJobService = new CreateJobService(jobsApi);
 export const approveJobService = new ApproveJobService(jobsApi);
 export const cancelJobService = new CancelJobService(jobsApi);
 export const listRepositoriesService = new ListRepositoriesService(repositoriesApi);
-export const subscribeToJobService = new SubscribeToJobService(sseStream);

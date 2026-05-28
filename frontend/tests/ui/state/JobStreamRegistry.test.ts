@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { GetJobService } from '@/application/GetJobService';
+import type { SubscribeToJobService } from '@/application/SubscribeToJobService';
 import { JobStreamRegistry } from '@/ui/state/JobStreamRegistry';
 import { createJobsStore } from '@/ui/state/jobsStore';
 import { jobId } from '@/model/job/JobId';
-import type { JobEventStreamPort } from '@/model/job/ports/JobEventStreamPort';
 
 describe('JobStreamRegistry', () => {
   it('opens stream for Running and closes for WaitingApproval', () => {
     const store = createJobsStore();
     const connect = vi.fn().mockReturnValue(() => undefined);
-    const stream: JobEventStreamPort = { connect };
+    const subscribe = { connect } as SubscribeToJobService;
     const getJob: GetJobService = { execute: vi.fn() };
-    const registry = new JobStreamRegistry(store, stream, getJob);
+    const registry = new JobStreamRegistry(store, subscribe, getJob);
 
     store.upsertFromSummary({ id: 'j1', task: 't', repository: 'o/r', status: 'Running' });
     registry.sync();
@@ -27,12 +27,18 @@ describe('JobStreamRegistry', () => {
     let onEvent:
       | ((event: { id: string; event: string; data: Record<string, unknown> }) => void)
       | null = null;
-    const stream: JobEventStreamPort = {
-      connect: (_id, _lastEventId, handlers) => {
+    const subscribe = {
+      connect: (
+        _id: unknown,
+        _lastEventId: unknown,
+        handlers: {
+          onEvent: (event: { id: string; event: string; data: Record<string, unknown> }) => void;
+        },
+      ) => {
         onEvent = handlers.onEvent;
         return () => undefined;
       },
-    };
+    } as SubscribeToJobService;
     const getJob: GetJobService = {
       execute: vi.fn().mockResolvedValue({
         id: 'j1',
@@ -48,7 +54,7 @@ describe('JobStreamRegistry', () => {
         error: null,
       }),
     };
-    const registry = new JobStreamRegistry(store, stream, getJob);
+    const registry = new JobStreamRegistry(store, subscribe, getJob);
 
     store.upsertFromSummary({ id: 'j1', task: 't', repository: 'o/r', status: 'Running' });
     registry.sync();

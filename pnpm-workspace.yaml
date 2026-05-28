@@ -16,6 +16,7 @@ catalog:
 
 allowBuilds:
   esbuild: true
+  msgpackr-extract: true
   msw: false
   sqlite3: true
   unrs-resolver: false
