@@ -12,18 +12,14 @@ function normalizeApiUrl(url: string): string {
 }
 
 const apiUrl = normalizeApiUrl(import.meta.env.VITE_API_URL ?? '');
-const apiKey = import.meta.env.VITE_DASHBOARD_SECRET ?? '';
 
-if (!apiKey) {
-  throw new Error('VITE_DASHBOARD_SECRET must be set');
-}
 if (!apiUrl) {
   throw new Error('VITE_API_URL must be set');
 }
 
-export const jobsApi = createJobsApiClient(apiUrl, apiKey);
-export const repositoriesApi = createRepositoriesApiClient(apiUrl, apiKey);
-export const jobEventStream = createSseJobEventStream(apiUrl, apiKey);
+export const jobsApi = createJobsApiClient(apiUrl);
+export const repositoriesApi = createRepositoriesApiClient(apiUrl);
+export const jobEventStream = createSseJobEventStream(apiUrl);
 
 export const jobsStore = createJobsStore();
 
