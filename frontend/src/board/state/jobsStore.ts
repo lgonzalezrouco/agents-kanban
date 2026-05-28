@@ -35,7 +35,22 @@ export function createJobsStore(): JobsStore {
   const cards = new Map<JobId, JobCardState>();
   const listeners = new Set<() => void>();
 
+  let boardViewState: BoardViewState = {
+    snapshot: cards,
+    showFailed,
+    listError,
+  };
+
+  const refreshBoardViewState = (): void => {
+    boardViewState = {
+      snapshot: cards,
+      showFailed,
+      listError,
+    };
+  };
+
   const emit = (): void => {
+    refreshBoardViewState();
     listeners.forEach((l) => l());
   };
 
@@ -45,11 +60,7 @@ export function createJobsStore(): JobsStore {
       return () => listeners.delete(listener);
     },
     getSnapshot: () => cards,
-    getBoardViewState: () => ({
-      snapshot: cards,
-      showFailed,
-      listError,
-    }),
+    getBoardViewState: () => boardViewState,
     setShowFailed(show) {
       showFailed = show;
       emit();
