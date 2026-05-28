@@ -1,10 +1,15 @@
-import type { AppDeps } from '@/ui/http/server.js';
+import type { Env } from '@/config/env.js';
+import { createAuth } from '@/infrastructure/auth/createAuth.js';
+import type { AppDeps, CreateAppOptions } from '@/ui/http/server.js';
+import { createTestSessionAuth } from '@/ui/http/middleware/testSessionAuth.js';
 import { TEST_ENV } from './testEnv.js';
+import type { ErrorHandlerLogger } from '@/ui/http/middleware/errorHandler.js';
+
+const TEST_LOGGER: ErrorHandlerLogger = { error: () => {} };
 
 // Stub no-op deps for tests that only exercise routes unrelated to jobs (health, status)
-export function makeTestDeps(): AppDeps {
+export function makeTestDeps(): Omit<AppDeps, 'sessionAuth'> {
   return {
-    secret: TEST_ENV.BETTER_AUTH_SECRET,
     createJob: {
       execute: () => Promise.reject(new Error('not implemented')),
     },
@@ -26,5 +31,18 @@ export function makeTestDeps(): AppDeps {
     listRepositories: {
       execute: () => Promise.resolve([]),
     },
+  };
+}
+
+export function makeTestAppOptions(
+  depsOverrides: Partial<Omit<AppDeps, 'sessionAuth'>> = {},
+  env: Env = { ...TEST_ENV, PORT: 3000 },
+): CreateAppOptions {
+  return {
+    env,
+    deps: { ...makeTestDeps(), ...depsOverrides },
+    logger: TEST_LOGGER,
+    auth: createAuth(env),
+    sessionAuth: createTestSessionAuth(),
   };
 }

@@ -1,5 +1,7 @@
 // backend/tests/integration/buildTestApp.ts
+import { createAuth } from '@/infrastructure/auth/createAuth.js';
 import { createApp } from '@/ui/http/server.js';
+import { createTestSessionAuth } from '@/ui/http/middleware/testSessionAuth.js';
 import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
 import { SseEventPublisher } from '@/infrastructure/events/SseEventPublisher.js';
 import { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
@@ -77,9 +79,12 @@ export function buildTestApp(): TestApp {
   ]);
   const listRepositories = new ListRepositoriesUseCaseImpl(repositoryReader);
 
-  const app = createApp(
-    TEST_ENV,
-    {
+  const auth = createAuth(TEST_ENV);
+  const sessionAuth = createTestSessionAuth();
+
+  const app = createApp({
+    env: TEST_ENV,
+    deps: {
       createJob,
       getJob,
       listJobs,
@@ -87,9 +92,10 @@ export function buildTestApp(): TestApp {
       cancelJob,
       streamJobEvents,
       listRepositories,
-      secret: TEST_ENV.BETTER_AUTH_SECRET,
     },
-    LOGGER,
-  );
+    logger: LOGGER,
+    auth,
+    sessionAuth,
+  });
   return { app, launcher };
 }

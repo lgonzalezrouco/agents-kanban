@@ -1,5 +1,8 @@
 import { loadEnv } from '@/config/env.js';
+import { createAuth } from '@/infrastructure/auth/createAuth.js';
+import { closeAuthPool } from '@/infrastructure/auth/createAuthPool.js';
 import { createApp } from '@/ui/http/server.js';
+import { createSessionAuth } from '@/ui/http/middleware/sessionAuth.js';
 import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
 import { SseEventPublisher } from '@/infrastructure/events/SseEventPublisher.js';
 import { createLogger } from '@/infrastructure/logging/Logger.js';
@@ -84,9 +87,12 @@ const cancelJob = new CancelJobUseCaseImpl(jobs, dispatcher, launcher);
 const streamJobEvents = new StreamJobEventsUseCaseImpl(eventPublisher, getJob);
 const listRepositories = new ListRepositoriesUseCaseImpl(repositoryReader);
 
-const app = createApp(
+const auth = createAuth(env);
+const sessionAuth = createSessionAuth(auth);
+
+const app = createApp({
   env,
-  {
+  deps: {
     createJob,
     getJob,
     listJobs,
@@ -94,10 +100,11 @@ const app = createApp(
     cancelJob,
     streamJobEvents,
     listRepositories,
-    secret: env.BETTER_AUTH_SECRET,
   },
   logger,
-);
+  auth,
+  sessionAuth,
+});
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, 'Backend listening');
@@ -109,6 +116,7 @@ async function shutdown(signal: string): Promise<void> {
   await cursorSessions.disposeAll();
   server.close();
   await launcher.awaitAll();
+  await closeAuthPool();
   process.exit(0);
 }
 

@@ -4,7 +4,7 @@ import { createApp } from '@/ui/http/server.js';
 import { DomainError } from '@/model/error/DomainError.js';
 import { buildTestApp } from './buildTestApp.js';
 import { TEST_ENV } from '../helpers/testEnv.js';
-import { makeTestDeps } from '../helpers/makeTestDeps.js';
+import { makeTestAppOptions } from '../helpers/makeTestDeps.js';
 
 const AUTH = { 'X-Api-Key': TEST_ENV.BETTER_AUTH_SECRET };
 
@@ -47,15 +47,15 @@ describe('GET /repositories', () => {
 
   it('returns 400 when listing fails with DomainError', async () => {
     const message = 'GitHub listUserRepos failed (401): Bad credentials';
-    const deps = {
-      ...makeTestDeps(),
-      listRepositories: {
-        execute: async () => {
-          throw new DomainError(message);
+    const testApp = createApp(
+      makeTestAppOptions({
+        listRepositories: {
+          execute: async () => {
+            throw new DomainError(message);
+          },
         },
-      },
-    };
-    const testApp = createApp(TEST_ENV, deps, { error: () => {} });
+      }),
+    );
     const res = await request(testApp).get('/repositories').set(AUTH);
     expect(res.status).toBe(400);
     expect(res.body).toEqual({

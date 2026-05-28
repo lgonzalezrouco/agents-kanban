@@ -5,8 +5,7 @@ import * as http from 'node:http';
 import { createApp } from '@/ui/http/server.js';
 import { ok } from '@/model/result/Result.js';
 import { JobId } from '@/model/job/JobId.js';
-import { makeTestDeps } from '../helpers/makeTestDeps.js';
-import { TEST_ENV } from '../helpers/testEnv.js';
+import { makeTestAppOptions } from '../helpers/makeTestDeps.js';
 import { buildTestApp } from './buildTestApp.js';
 import { collectSseFrames } from './sseClient.js';
 import type { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
@@ -120,14 +119,11 @@ describe('SSE stream', () => {
       }),
     };
     const appWithHangingStream = createApp(
-      { ...TEST_ENV, BETTER_AUTH_SECRET: SECRET },
-      {
-        ...makeTestDeps(),
+      makeTestAppOptions({
         streamJobEvents: {
           execute: () => Promise.resolve(ok(neverEndingStream)),
         },
-      },
-      { error: () => {} },
+      }),
     );
     const hangingServer = http.createServer(appWithHangingStream);
     await new Promise<void>((resolve) => hangingServer.listen(0, resolve));
