@@ -39,7 +39,14 @@ export function BoardToolbar({ showFailed, onShowFailedChange, onNewTask }: Boar
         <Button type="button" onClick={onNewTask}>
           + New Task
         </Button>
-        <Button type="button" onClick={handleSignOut} variant="outline" disabled={isSigningOut}>
+        <Button
+          type="button"
+          onClick={() => {
+            void handleSignOut();
+          }}
+          variant="outline"
+          disabled={isSigningOut}
+        >
           Sign out
         </Button>
       </div>
