@@ -41,6 +41,11 @@ export function createAuth(env: AuthEnv) {
     },
     advanced: {
       useSecureCookies: env.NODE_ENV === 'production',
+      // Vercel (frontend) and Railway (backend) are different sites; Lax cookies are not
+      // sent on cross-site XHR, so the session must use SameSite=None in production.
+      ...(env.NODE_ENV === 'production'
+        ? { defaultCookieAttributes: { sameSite: 'none', secure: true, partitioned: true } }
+        : {}),
     },
     rateLimit: {
       enabled: true,
