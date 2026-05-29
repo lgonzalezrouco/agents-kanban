@@ -24,13 +24,16 @@ type NewTaskDialogProps = {
 export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
   const { createJob } = useJobActions();
   const [form, dispatch] = useReducer(newTaskFormReducer, initialNewTaskFormState);
-  const { debouncedQuery, repositories, repoSearchError } = useRepositorySearch(
-    open,
-    form.repoQuery,
-  );
+  const { debouncedQuery, repositories, repoSearchError, scheduleSearch, clearSearch } =
+    useRepositorySearch();
 
   const handleOpenChange = (next: boolean): void => {
-    if (!next) dispatch({ type: 'reset' });
+    if (!next) {
+      dispatch({ type: 'reset' });
+      clearSearch();
+    } else {
+      scheduleSearch('');
+    }
     onOpenChange(next);
   };
 
@@ -79,6 +82,7 @@ export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
             debouncedQuery={debouncedQuery}
             repositories={repositories}
             repoSearchError={repoSearchError}
+            onRepoQueryChange={scheduleSearch}
             dispatch={dispatch}
           />
 

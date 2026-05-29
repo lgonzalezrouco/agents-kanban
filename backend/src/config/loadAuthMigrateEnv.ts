@@ -23,7 +23,6 @@ const authMigrateEnvSchema = z.object({
   AUTH_ALLOWED_GITHUB_LOGINS: z.preprocess(emptyToUndefined, z.string().min(1).default('octocat')),
 });
 
-/** Auth + DB fields only — used by `db:migrate` without requiring Cursor/GitHub API keys. */
 export function loadAuthMigrateEnv(): AuthEnv {
   const parsed = authMigrateEnvSchema.parse({
     NODE_ENV: process.env.NODE_ENV,

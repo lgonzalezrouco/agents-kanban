@@ -5,9 +5,10 @@ export function assertGithubLoginAllowed(
   user: Record<string, unknown>,
   allowedLogins: readonly string[],
 ): void {
-  const login = user.githubLogin;
-  const githubLogin = typeof login === 'string' && login.length > 0 ? login : undefined;
-  if (!githubLogin || !isGithubLoginAllowed(githubLogin, allowedLogins)) {
+  if (
+    typeof user.githubLogin !== 'string' ||
+    !isGithubLoginAllowed(user.githubLogin, allowedLogins)
+  ) {
     throw new APIError('FORBIDDEN', {
       message: 'GitHub login is not allowed to sign in',
     });

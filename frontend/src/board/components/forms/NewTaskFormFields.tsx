@@ -20,6 +20,7 @@ export function NewTaskFormFields({
   debouncedQuery,
   repositories,
   repoSearchError,
+  onRepoQueryChange,
   dispatch,
 }: NewTaskFormFieldsProps) {
   return (
@@ -41,7 +42,11 @@ export function NewTaskFormFields({
         <Input
           id="new-task-repo-search"
           value={form.repoQuery}
-          onChange={(e) => dispatch({ type: 'set_repo_query', query: e.target.value })}
+          onChange={(e) => {
+            const query = e.target.value;
+            dispatch({ type: 'set_repo_query', query });
+            onRepoQueryChange(query);
+          }}
           placeholder="Search by owner or name…"
           autoComplete="off"
         />

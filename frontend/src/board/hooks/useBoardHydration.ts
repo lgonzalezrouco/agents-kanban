@@ -32,7 +32,6 @@ export function useBoardHydration(): {
 
   useEffect(() => {
     let cancelled = false;
-    jobStreamRegistry.sync();
     void runHydrate(setIsHydrating, setIsUnauthorized, () => cancelled);
 
     return () => {

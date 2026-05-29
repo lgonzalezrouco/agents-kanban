@@ -71,22 +71,6 @@ function stripTrailingSlash(value: string): string {
   return value.replace(/\/$/, '');
 }
 
-function warnIfDatabaseUrlNotPooler(nodeEnv: Env['NODE_ENV'], databaseUrl: string): void {
-  if (nodeEnv !== 'development') return;
-  let parsed: URL;
-  try {
-    parsed = new URL(databaseUrl);
-  } catch {
-    return;
-  }
-  const suggestsPooler = databaseUrl.includes('pooler') || parsed.port === '6543';
-  if (!suggestsPooler) {
-    console.warn(
-      '[env] DATABASE_URL does not look like a Supabase transaction pooler (expected host containing "pooler" or port 6543)',
-    );
-  }
-}
-
 export function loadEnv(): Env {
   const parsed = envSchema.parse({
     NODE_ENV: process.env.NODE_ENV,
@@ -107,8 +91,6 @@ export function loadEnv(): Env {
     parsed.CORS_ORIGIN ?? (parsed.NODE_ENV === 'production' ? undefined : 'http://localhost:5173');
 
   if (!rawCorsOrigin) throw new Error('CORS_ORIGIN is required in production');
-
-  warnIfDatabaseUrlNotPooler(parsed.NODE_ENV, parsed.DATABASE_URL);
 
   return {
     NODE_ENV: parsed.NODE_ENV,
