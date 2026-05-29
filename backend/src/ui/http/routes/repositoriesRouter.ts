@@ -1,6 +1,5 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
-import { sharedSecretAuth } from '@/ui/http/middleware/sharedSecretAuth.js';
 import { toRepositorySummaryDto } from '@/ui/http/dto/RepositorySummaryDto.js';
 import type { ListRepositoriesUseCase } from '@/model/source/services/ListRepositoriesUseCase.js';
 
@@ -10,12 +9,12 @@ const listRepositoriesQuerySchema = z.object({
 
 export interface RepositoriesRouterDeps {
   listRepositories: ListRepositoriesUseCase;
-  secret: string;
+  sessionAuth: RequestHandler;
 }
 
 export function createRepositoriesRouter(deps: RepositoriesRouterDeps): Router {
   const router = Router();
-  const auth = sharedSecretAuth(deps.secret);
+  const auth = deps.sessionAuth;
 
   router.get('/repositories', auth, async (req, res) => {
     const query = listRepositoriesQuerySchema.parse(req.query);

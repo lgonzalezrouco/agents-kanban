@@ -5,13 +5,10 @@ import * as http from 'node:http';
 import { createApp } from '@/ui/http/server.js';
 import { ok } from '@/model/result/Result.js';
 import { JobId } from '@/model/job/JobId.js';
-import { makeTestDeps } from '../helpers/makeTestDeps.js';
-import { TEST_ENV } from '../helpers/testEnv.js';
+import { makeTestAppOptions } from '../helpers/makeTestDeps.js';
 import { buildTestApp } from './buildTestApp.js';
 import { collectSseFrames } from './sseClient.js';
 import type { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
-
-const SECRET = 'test-secret';
 
 describe('SSE stream', () => {
   let app: ReturnType<typeof buildTestApp>['app'];
@@ -31,7 +28,6 @@ describe('SSE stream', () => {
   it('streams JobCreated event when job is created', async () => {
     const createRes = await request(app)
       .post('/jobs')
-      .set('X-Api-Key', SECRET)
       .send({
         task: 'task',
         repository: 'owner/repo',
@@ -39,12 +35,7 @@ describe('SSE stream', () => {
       });
     const { id } = createRes.body as { id: string };
 
-    const framesPromise = collectSseFrames(
-      server,
-      `/jobs/${id}/stream`,
-      { 'X-Api-Key': SECRET },
-      1,
-    );
+    const framesPromise = collectSseFrames(server, `/jobs/${id}/stream`, {}, 1);
 
     await launcher.awaitAll();
     const frames = await framesPromise;
@@ -54,7 +45,6 @@ describe('SSE stream', () => {
   it('Last-Event-ID replay delivers only events after the given id', async () => {
     const createRes = await request(app)
       .post('/jobs')
-      .set('X-Api-Key', SECRET)
       .send({
         task: 'task',
         repository: 'owner/repo',
@@ -64,12 +54,7 @@ describe('SSE stream', () => {
     await launcher.awaitAll();
 
     // Collect all buffered events (job is in WaitingApproval now)
-    const allFrames = await collectSseFrames(
-      server,
-      `/jobs/${id}/stream`,
-      { 'X-Api-Key': SECRET },
-      2,
-    );
+    const allFrames = await collectSseFrames(server, `/jobs/${id}/stream`, {}, 2);
 
     const lastSeenId = allFrames[allFrames.length - 1]?.id ?? 0;
 
@@ -83,7 +68,6 @@ describe('SSE stream', () => {
   it('stream closes after JobCompleted', async () => {
     const createRes = await request(app)
       .post('/jobs')
-      .set('X-Api-Key', SECRET)
       .send({
         task: 'task',
         repository: 'owner/repo',
@@ -94,12 +78,7 @@ describe('SSE stream', () => {
     // Start collecting frames (will get events as they come).
     // Without humanGate, the event sequence is:
     // JobCreated → PlanProduced → PullRequestOpened → JobCompleted = 4 events.
-    const framesPromise = collectSseFrames(
-      server,
-      `/jobs/${id}/stream`,
-      { 'X-Api-Key': SECRET },
-      4,
-    );
+    const framesPromise = collectSseFrames(server, `/jobs/${id}/stream`, {}, 4);
 
     await launcher.awaitAll();
     const frames = await framesPromise;
@@ -120,14 +99,11 @@ describe('SSE stream', () => {
       }),
     };
     const appWithHangingStream = createApp(
-      { ...TEST_ENV, DASHBOARD_SECRET: SECRET },
-      {
-        ...makeTestDeps(),
+      makeTestAppOptions({
         streamJobEvents: {
           execute: () => Promise.resolve(ok(neverEndingStream)),
         },
-      },
-      { error: () => {} },
+      }),
     );
     const hangingServer = http.createServer(appWithHangingStream);
     await new Promise<void>((resolve) => hangingServer.listen(0, resolve));
@@ -141,7 +117,6 @@ describe('SSE stream', () => {
           hostname: '127.0.0.1',
           port: address.port,
           path: `/jobs/${JobId.generate().toString()}/stream`,
-          headers: { 'X-Api-Key': SECRET },
         },
         (res) => {
           expect(res.statusCode).toBe(200);

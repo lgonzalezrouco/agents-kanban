@@ -1,5 +1,5 @@
 import cors from 'cors';
-import express from 'express';
+import express, { type RequestHandler } from 'express';
 import type { Env } from '@/config/env.js';
 import { healthRouter } from '@/ui/http/routes/healthRouter.js';
 import { createStatusRouter } from '@/ui/http/routes/statusRouter.js';
@@ -10,27 +10,40 @@ import type { JobsRouterDeps } from '@/ui/http/routes/jobsRouter.js';
 import type { RepositoriesRouterDeps } from '@/ui/http/routes/repositoriesRouter.js';
 import type { ErrorHandlerLogger } from '@/ui/http/middleware/errorHandler.js';
 
-export type AppDeps = Omit<JobsRouterDeps, 'secret'> & Omit<RepositoriesRouterDeps, 'secret'>;
+export type AppDeps = JobsRouterDeps & RepositoriesRouterDeps;
 
-export function createApp(env: Env, deps: AppDeps, logger: ErrorHandlerLogger): express.Express {
+export type CreateAppOptions = {
+  env: Env;
+  deps: Omit<AppDeps, 'sessionAuth'>;
+  logger: ErrorHandlerLogger;
+  authRoutes: RequestHandler;
+  sessionAuth: RequestHandler;
+};
+
+export function createApp({
+  env,
+  deps,
+  logger,
+  authRoutes,
+  sessionAuth,
+}: CreateAppOptions): express.Express {
   const app = express();
+  const routerDeps: AppDeps = { ...deps, sessionAuth };
+
   app.use(
     cors({
       origin: env.CORS_ORIGIN,
+      credentials: true,
       methods: ['GET', 'POST', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'X-Api-Key', 'Last-Event-ID'],
+      allowedHeaders: ['Content-Type', 'Last-Event-ID'],
     }),
   );
+  app.all('/api/auth/*splat', authRoutes);
   app.use(express.json());
   app.use(healthRouter);
-  app.use(createStatusRouter(env));
-  app.use(createJobsRouter({ ...deps, secret: env.DASHBOARD_SECRET }));
-  app.use(
-    createRepositoriesRouter({
-      listRepositories: deps.listRepositories,
-      secret: env.DASHBOARD_SECRET,
-    }),
-  );
+  app.use(createStatusRouter({ sessionAuth }));
+  app.use(createJobsRouter(routerDeps));
+  app.use(createRepositoriesRouter(routerDeps));
   app.use(createErrorHandler(logger));
   return app;
 }

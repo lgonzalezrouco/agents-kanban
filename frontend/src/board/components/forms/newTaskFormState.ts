@@ -72,5 +72,6 @@ export type NewTaskFormFieldsProps = {
   debouncedQuery: string;
   repositories: RepositorySummary[];
   repoSearchError: string | null;
+  onRepoQueryChange: (query: string) => void;
   dispatch: Dispatch<NewTaskFormAction>;
 };

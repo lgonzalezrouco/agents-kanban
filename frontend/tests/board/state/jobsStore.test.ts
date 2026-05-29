@@ -3,6 +3,18 @@ import { createJobsStore } from '@/board/state/jobsStore';
 import { jobId } from '@/model/job/JobId';
 
 describe('jobsStore', () => {
+  it('returns a stable board view reference until the store emits', () => {
+    const store = createJobsStore();
+    const before = store.getBoardViewState();
+    expect(store.getBoardViewState()).toBe(before);
+
+    store.setShowFailed(true);
+    const after = store.getBoardViewState();
+    expect(after).not.toBe(before);
+    expect(after.showFailed).toBe(true);
+    expect(store.getBoardViewState()).toBe(after);
+  });
+
   it('replaces summaries and preserves log tail on refresh', () => {
     const store = createJobsStore();
     const id = jobId('j1');

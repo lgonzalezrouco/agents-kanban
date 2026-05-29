@@ -18,6 +18,7 @@ src/
     plan/ implement/ review/ source/ …
   application/            use-case implementations (*UseCaseImpl); coordinates model, no business rules
   infrastructure/         I/O: persistence, Cursor SDK, GitHub, SSE, BackgroundJobLauncher, NodeRunners
+    auth/                   Better Auth factory, Postgres pool, GitHub allowlist parser
     runners/              one file per node type (register in main.ts; never edit PipelineRunner)
     sdk/                    Cursor agent session, plan/implement services
     github/                 repository list, default branch, open PR lookup
@@ -68,9 +69,10 @@ flowchart TB
 
 ## HTTP surface
 
-All job/repo routes use `sharedSecretAuth` (`X-Api-Key` = `DASHBOARD_SECRET`).
+Better Auth at `/api/auth/*` (mounted before `express.json`). Job/repo routes use `createSessionAuth` — httpOnly session cookies, no `X-Api-Key`.
 
 ```text
+ALL    /api/auth/*           (Better Auth)
 GET    /repositories?q=
 POST   /jobs
 GET    /jobs
@@ -89,6 +91,20 @@ Target repository comes from `POST /jobs` body (`RepositoryUrl`), not from env.
 - Review failure is **non-fatal**: job can still reach `Done`; emit `ReviewFailed` on SSE.
 - Vocabulary: **Job, Pipeline, Node, Plan, Implement, Review, Human Gate, Pull Request, Repository** — no synonyms (`Task`, `Workflow`, `Agent` for job).
 
+## Authentication (Better Auth)
+
+GitHub OAuth via [`infrastructure/auth/createAuth.ts`](src/infrastructure/auth/createAuth.ts). Sessions are httpOnly cookies; the Postgres pool lives in [`createAuthPool.ts`](src/infrastructure/auth/createAuthPool.ts) (`prepare: false` for Supabase transaction pooler).
+
+Schema migrations: `pnpm db:migrate` at repo root ([`scripts/run-auth-migrate.ts`](../scripts/run-auth-migrate.ts) via `getMigrations`; uses `DATABASE_URL_MIGRATE`). Railway runs the same via `preDeployCommand`. Local Postgres: `postgres:18-alpine` in `docker-compose.yml`. CI job `db-migrate` applies migrations against ephemeral Postgres 18.
+
+After migrate, Postgres holds Better Auth tables including:
+
+- `user` — dashboard users (includes `githubLogin` from allowlist enforcement)
+- `session` — active sessions (`storeSessionInDatabase: true`)
+- `account` — linked OAuth provider accounts (GitHub)
+
+Protected routes use [`sessionAuth.ts`](src/ui/http/middleware/sessionAuth.ts); integration tests inject [`testSessionAuth.ts`](src/ui/http/middleware/testSessionAuth.ts).
+
 ## Environment
 
 Validated in [`config/env.ts`](src/config/env.ts):
@@ -96,10 +112,14 @@ Validated in [`config/env.ts`](src/config/env.ts):
 - `CURSOR_API_KEY`
 - `ANTHROPIC_API_KEY` (review runner when enabled)
 - `GITHUB_TOKEN` (`repo`, `read:user`)
-- `DASHBOARD_SECRET`
+- `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`
+- `DATABASE_URL`, `DATABASE_URL_MIGRATE`
+- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
+- `AUTH_ALLOWED_GITHUB_LOGINS` (comma-separated GitHub logins)
+- `CORS_ORIGIN`
 - `PORT` (Railway)
 
-See root `CLAUDE.md` and `backend/.env.example` if present.
+See root `CLAUDE.md` and `.env.example`.
 
 ## Tests
 

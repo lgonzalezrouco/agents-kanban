@@ -2,7 +2,9 @@ import type { RepositoriesApiPort } from '@/model/source/ports/RepositoriesApiPo
 import type { RepositorySummary } from '@/model/source/RepositorySummary.js';
 import { readJson } from './apiError.js';
 
-export function createRepositoriesApiClient(baseUrl: string, apiKey: string): RepositoriesApiPort {
+const FETCH_INIT: RequestInit = { credentials: 'include' };
+
+export function createRepositoriesApiClient(baseUrl: string): RepositoriesApiPort {
   const base = baseUrl.replace(/\/$/, '');
   return {
     async listRepositories(query: string): Promise<RepositorySummary[]> {
@@ -10,7 +12,7 @@ export function createRepositoriesApiClient(baseUrl: string, apiKey: string): Re
       if (query.trim()) params.set('q', query.trim());
       const qs = params.toString();
       const url = qs ? `${base}/repositories?${qs}` : `${base}/repositories`;
-      const res = await fetch(url, { headers: { 'X-Api-Key': apiKey } });
+      const res = await fetch(url, FETCH_INIT);
       return readJson<RepositorySummary[]>(res);
     },
   };

@@ -1,5 +1,11 @@
 // backend/tests/integration/buildTestApp.ts
+import { toNodeHandler } from 'better-auth/node';
+import { createAuth } from '@/infrastructure/auth/createAuth.js';
 import { createApp } from '@/ui/http/server.js';
+import {
+  createRejectingSessionAuth,
+  createTestSessionAuth,
+} from '@/ui/http/middleware/testSessionAuth.js';
 import { InMemoryJobRepository } from '@/infrastructure/persistence/InMemoryJobRepository.js';
 import { SseEventPublisher } from '@/infrastructure/events/SseEventPublisher.js';
 import { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
@@ -31,7 +37,11 @@ export interface TestApp {
   launcher: BackgroundJobLauncher;
 }
 
-export function buildTestApp(): TestApp {
+type BuildTestAppOptions = {
+  authenticated?: boolean;
+};
+
+export function buildTestApp({ authenticated = true }: BuildTestAppOptions = {}): TestApp {
   const jobs = new InMemoryJobRepository();
   const sse = new SseEventPublisher();
   const dispatcher = new JobEventDispatcher(jobs, sse);
@@ -77,10 +87,23 @@ export function buildTestApp(): TestApp {
   ]);
   const listRepositories = new ListRepositoriesUseCaseImpl(repositoryReader);
 
-  const app = createApp(
-    TEST_ENV,
-    { createJob, getJob, listJobs, approveHumanGate, cancelJob, streamJobEvents, listRepositories },
-    LOGGER,
-  );
+  const authRoutes = toNodeHandler(createAuth(TEST_ENV));
+  const sessionAuth = authenticated ? createTestSessionAuth() : createRejectingSessionAuth();
+
+  const app = createApp({
+    env: TEST_ENV,
+    deps: {
+      createJob,
+      getJob,
+      listJobs,
+      approveHumanGate,
+      cancelJob,
+      streamJobEvents,
+      listRepositories,
+    },
+    logger: LOGGER,
+    authRoutes,
+    sessionAuth,
+  });
   return { app, launcher };
 }

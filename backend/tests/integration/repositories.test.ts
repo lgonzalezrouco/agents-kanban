@@ -3,10 +3,7 @@ import request from 'supertest';
 import { createApp } from '@/ui/http/server.js';
 import { DomainError } from '@/model/error/DomainError.js';
 import { buildTestApp } from './buildTestApp.js';
-import { TEST_ENV } from '../helpers/testEnv.js';
-import { makeTestDeps } from '../helpers/makeTestDeps.js';
-
-const AUTH = { 'X-Api-Key': TEST_ENV.DASHBOARD_SECRET };
+import { makeTestAppOptions } from '../helpers/makeTestDeps.js';
 
 describe('GET /repositories', () => {
   let app: ReturnType<typeof buildTestApp>['app'];
@@ -16,7 +13,7 @@ describe('GET /repositories', () => {
   });
 
   it('returns repository summaries', async () => {
-    const res = await request(app).get('/repositories').set(AUTH);
+    const res = await request(app).get('/repositories');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([
       {
@@ -39,7 +36,7 @@ describe('GET /repositories', () => {
   });
 
   it('filters repositories with q query param', async () => {
-    const res = await request(app).get('/repositories').query({ q: 'agents' }).set(AUTH);
+    const res = await request(app).get('/repositories').query({ q: 'agents' });
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
     expect(res.body[0]?.fullName).toBe('octocat/agents-kanban');
@@ -47,16 +44,16 @@ describe('GET /repositories', () => {
 
   it('returns 400 when listing fails with DomainError', async () => {
     const message = 'GitHub listUserRepos failed (401): Bad credentials';
-    const deps = {
-      ...makeTestDeps(),
-      listRepositories: {
-        execute: async () => {
-          throw new DomainError(message);
+    const testApp = createApp(
+      makeTestAppOptions({
+        listRepositories: {
+          execute: async () => {
+            throw new DomainError(message);
+          },
         },
-      },
-    };
-    const testApp = createApp(TEST_ENV, deps, { error: () => {} });
-    const res = await request(testApp).get('/repositories').set(AUTH);
+      }),
+    );
+    const res = await request(testApp).get('/repositories');
     expect(res.status).toBe(400);
     expect(res.body).toEqual({
       error: { code: 'domain', message },

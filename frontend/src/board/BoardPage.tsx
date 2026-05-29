@@ -43,11 +43,8 @@ export function BoardPage() {
     return (
       <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-8 text-center">
         <Alert variant="destructive" className="max-w-md">
-          <AlertTitle>Invalid API key</AlertTitle>
-          <AlertDescription>
-            Check <code className="font-mono text-xs">VITE_DASHBOARD_SECRET</code> matches the
-            backend <code className="font-mono text-xs">DASHBOARD_SECRET</code>.
-          </AlertDescription>
+          <AlertTitle>Session expired</AlertTitle>
+          <AlertDescription>Sign in again to continue using the dashboard.</AlertDescription>
         </Alert>
       </main>
     );

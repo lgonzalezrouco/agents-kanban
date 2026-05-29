@@ -61,14 +61,15 @@ Every identifier matches a term from the brief: **Job, Pipeline, Node, Plan, Imp
 
 ## HTTP surface
 
-All endpoints sit behind a shared-secret middleware that checks `X-Api-Key: $DASHBOARD_SECRET`.
+Better Auth mounts at `/api/auth/*` (before `express.json`). Protected job/repo routes require a valid **session cookie** (`credentials: 'include'` from the SPA).
 
 ```text
+GET    /api/auth/*          (Better Auth — OAuth, session)
 GET    /repositories
 POST   /jobs
 GET    /jobs
 GET    /jobs/:id
-GET    /jobs/:id/stream   (SSE, supports Last-Event-ID resume)
+GET    /jobs/:id/stream     (SSE; supports Last-Event-ID resume)
 POST   /jobs/:id/approve
 POST   /jobs/:id/cancel
 ```
@@ -82,8 +83,15 @@ Validated by zod in `backend/src/config/env.ts`:
 - `CURSOR_API_KEY` — Cursor SDK
 - `ANTHROPIC_API_KEY` — reviewer step
 - `GITHUB_TOKEN` — scopes `repo` + `read:user`
-- `DASHBOARD_SECRET` — shared secret matched against `X-Api-Key`
+- `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` — Better Auth
+- `DATABASE_URL` — Supabase transaction pooler (runtime)
+- `DATABASE_URL_MIGRATE` — direct URL for `better-auth` CLI migrate only
+- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — GitHub OAuth
+- `AUTH_ALLOWED_GITHUB_LOGINS` — comma-separated allowlist
+- `CORS_ORIGIN` — exact frontend origin (cookies)
 - `PORT` — set by Railway
+
+Frontend: `VITE_API_URL` only (no secrets in the bundle).
 
 ## Build / test commands
 

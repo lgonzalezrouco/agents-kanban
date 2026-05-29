@@ -5,7 +5,7 @@ import { parseSseMessage } from './parseSseFrame.js';
 const MIN_BACKOFF_MS = 1_000;
 const MAX_BACKOFF_MS = 30_000;
 
-export function createSseJobEventStream(baseUrl: string, apiKey: string): JobEventStreamPort {
+export function createSseJobEventStream(baseUrl: string): JobEventStreamPort {
   const base = baseUrl.replace(/\/$/, '');
 
   return {
@@ -26,10 +26,9 @@ export function createSseJobEventStream(baseUrl: string, apiKey: string): JobEve
       const run = (): void => {
         if (aborted) return;
         void fetchEventSource(`${base}/jobs/${jobId}/stream`, {
-          headers: {
-            'X-Api-Key': apiKey,
-            ...(lastEventId ? { 'Last-Event-ID': lastEventId } : {}),
-          },
+          credentials: 'include',
+          headers: lastEventId ? { 'Last-Event-ID': lastEventId } : {},
+          fetch: (input, init) => fetch(input, { ...init, credentials: 'include' }),
           onopen: (res) => {
             if (res.status === 401) {
               handlers.onUnauthorized();

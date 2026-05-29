@@ -1,5 +1,4 @@
-import { Router } from 'express';
-import { sharedSecretAuth } from '@/ui/http/middleware/sharedSecretAuth.js';
+import { Router, type RequestHandler } from 'express';
 import { createJobRequestSchema } from '@/ui/http/dto/CreateJobRequestDto.js';
 import { toJobResponseDto } from '@/ui/http/dto/JobResponseDto.js';
 import { toJobSummaryDto } from '@/ui/http/dto/JobSummaryDto.js';
@@ -24,7 +23,7 @@ export interface JobsRouterDeps {
   approveHumanGate: ApproveHumanGateUseCase;
   cancelJob: CancelJobUseCase;
   streamJobEvents: StreamJobEventsUseCase;
-  secret: string;
+  sessionAuth: RequestHandler;
 }
 
 function rawParam(value: string | string[] | undefined): string {
@@ -39,7 +38,7 @@ function parseJobId(raw: string): JobId {
 
 export function createJobsRouter(deps: JobsRouterDeps): Router {
   const router = Router();
-  const auth = sharedSecretAuth(deps.secret);
+  const auth = deps.sessionAuth;
 
   router.post('/jobs', auth, async (req, res) => {
     const body = createJobRequestSchema.parse(req.body);
