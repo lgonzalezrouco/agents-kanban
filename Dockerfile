@@ -5,7 +5,6 @@ WORKDIR /app
 # Install pnpm without Corepack (Corepack + Node 24 breaks on Railway/Nixpacks).
 RUN npm install -g pnpm@11.1.1
 
-# Backend-only image (frontend deploys on Vercel). No frontend/package.json needed for install.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .nvmrc .npmrc ./
 COPY backend/package.json ./backend/package.json
 
