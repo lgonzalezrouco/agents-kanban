@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 
 function Label({ className, ...props }: ComponentProps<'label'>) {
   return (
+    // react-doctor-disable-next-line jsx-a11y/label-has-associated-control -- UI primitive; callers pass htmlFor or nest controls
     <label
       data-slot="label"
       className={cn(

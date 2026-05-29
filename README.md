@@ -101,5 +101,3 @@ Do **not** put Supabase anon/service keys or dashboard secrets in the frontend b
 ## Architecture
 
 Four layers per package: `model/` → `application/` → `infrastructure/` + `ui/`. Enforced by `eslint-plugin-boundaries`. Wiring only in `backend/src/main.ts` and `frontend/src/config/container.ts`.
-
-Spec: [docs/superpowers/specs/2026-05-28-dashboard-auth-design.md](docs/superpowers/specs/2026-05-28-dashboard-auth-design.md)

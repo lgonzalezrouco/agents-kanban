@@ -6,5 +6,5 @@ if (!baseURL) {
   throw new Error('VITE_API_URL must be set');
 }
 
-export const authClient = createAuthClient({ baseURL });
+const authClient = createAuthClient({ baseURL });
 export const { signIn, signOut, useSession } = authClient;

@@ -19,7 +19,7 @@ if (!apiUrl) {
 
 export const jobsApi = createJobsApiClient(apiUrl);
 export const repositoriesApi = createRepositoriesApiClient(apiUrl);
-export const jobEventStream = createSseJobEventStream(apiUrl);
+const jobEventStream = createSseJobEventStream(apiUrl);
 
 export const jobsStore = createJobsStore();
 
