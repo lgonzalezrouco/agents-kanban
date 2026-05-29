@@ -95,7 +95,9 @@ Target repository comes from `POST /jobs` body (`RepositoryUrl`), not from env.
 
 GitHub OAuth via [`infrastructure/auth/createAuth.ts`](src/infrastructure/auth/createAuth.ts). Sessions are httpOnly cookies; the Postgres pool lives in [`createAuthPool.ts`](src/infrastructure/auth/createAuthPool.ts) (`prepare: false` for Supabase transaction pooler).
 
-Schema migrations: `pnpm db:migrate` at repo root ([`scripts/run-auth-migrate.ts`](../scripts/run-auth-migrate.ts) via `getMigrations`; uses `DATABASE_URL_MIGRATE`). Railway runs the same via `preDeployCommand`. Local Postgres: `postgres:18-alpine` in `docker-compose.yml`. CI job `db-migrate` applies migrations against ephemeral Postgres 18.
+Schema migrations: `pnpm db:migrate` at repo root (compiles then runs [`scripts/run-auth-migrate.ts`](../scripts/run-auth-migrate.ts) via `getMigrations`; uses `DATABASE_URL_MIGRATE`). Railway `preDeployCommand` runs `db:migrate:run` against compiled `dist/` (image already built). Local Postgres: `postgres:18-alpine` in `docker-compose.yml`. CI job `db-migrate` applies migrations against ephemeral Postgres 18.
+
+Production: `pnpm --filter backend build` (`tsc` + `tsc-alias` → `dist/`), `start` runs `node dist/src/main.js`. Dev uses `tsx watch src/main.ts`.
 
 After migrate, Postgres holds Better Auth tables including:
 

@@ -8,10 +8,10 @@ Cloud-hosted dashboard for running Cursor SDK agents through a Plan → Human Ga
 
 ## Packages
 
-| Package     | Stack                 | Deploy  |
-| ----------- | --------------------- | ------- |
-| `backend/`  | Express + tsx + zod   | Railway |
-| `frontend/` | Vite + React + shadcn | Vercel  |
+| Package     | Stack                                 | Deploy  |
+| ----------- | ------------------------------------- | ------- |
+| `backend/`  | Express + TypeScript (compiled) + zod | Railway |
+| `frontend/` | Vite + React + shadcn                 | Vercel  |
 
 ## Prerequisites
 
@@ -59,7 +59,7 @@ pnpm dev
 | `pnpm test`         | Vitest (both packages)                            |
 | `pnpm format`       | Prettier (write)                                  |
 | `pnpm format:check` | Prettier (CI check)                               |
-| `pnpm build`        | Production frontend build                         |
+| `pnpm build`        | Compile backend + production frontend build       |
 
 Git hooks run `prettier --write` on staged files before each commit (same rules as CI).
 
@@ -88,8 +88,9 @@ Do **not** put Supabase anon/service keys or dashboard secrets in the frontend b
 1. Service root: `backend/` (config: `backend/railway.toml`)
 2. Set auth env vars + `CORS_ORIGIN` (exact Vercel origin, no trailing slash)
 3. `DATABASE_URL` = Supabase transaction pooler (`*.pooler.supabase.com:6543`); `DATABASE_URL_MIGRATE` = session pooler (`*.pooler.supabase.com:5432`) — **not** `db.*.supabase.co` (IPv6-only; deploy migrate fails with `ENETUNREACH` on Railway)
-4. Each deploy runs `pnpm --filter backend db:migrate` (`preDeployCommand` in `railway.toml`)
-5. Health check: `/health`; start: `pnpm start`
+4. Docker build compiles backend to `backend/dist/`; start runs `node dist/src/main.js`
+5. Each deploy runs `pnpm --filter backend db:migrate:run` (`preDeployCommand` in `railway.toml`)
+6. Health check: `/health`; env from Railway service variables (not `../.env` in the image)
 
 **Railway URL:** <!-- RAILWAY_URL -->
 
