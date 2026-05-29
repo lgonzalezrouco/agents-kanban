@@ -5,7 +5,8 @@ WORKDIR /app
 # Install pnpm without Corepack (Corepack + Node 24 breaks on Railway/Nixpacks).
 RUN npm install -g pnpm@11.1.1
 
-# Root prepare runs husky; skip in images (no .git, devDeps omitted in runner).
+# Root prepare is "husky || true" so prod installs without devDeps still succeed.
+# HUSKY=0 skips hook installation when husky is present (e.g. builder dev install).
 ENV HUSKY=0
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .nvmrc .npmrc ./
