@@ -4,6 +4,8 @@
 
 Cloud-hosted dashboard for running Cursor SDK agents through a Plan → Human Gate → Implement → Review pipeline.
 
+**Product brief:** [agent-dashboard-v2-brief.html](agent-dashboard-v2-brief.html) (v2 workflow editor scope, PR slices, v3 preview).
+
 ## Packages
 
 | Package     | Stack                 | Deploy  |
@@ -33,7 +35,7 @@ pnpm db:up
 pnpm db:migrate
 ```
 
-`db:migrate` runs Better Auth schema against `DATABASE_URL_MIGRATE` (see `backend/scripts/run-auth-migrate.ts`). Use the same URL as `DATABASE_URL` locally; in production use Supabase **direct** (5432) for migrate and the **transaction pooler** (6543) for runtime.
+`db:migrate` runs Better Auth schema against `DATABASE_URL_MIGRATE` (see `backend/scripts/run-auth-migrate.ts`). Use the same URL as `DATABASE_URL` locally. In production on Railway: **transaction pooler** (6543) for `DATABASE_URL`, **session pooler** (5432, `*.pooler.supabase.com`) for `DATABASE_URL_MIGRATE` — not `db.*.supabase.co` (IPv6-only; Railway cannot reach it).
 
 Run both packages:
 
@@ -70,7 +72,7 @@ See [.env.example](.env.example). Auth design: [docs/superpowers/specs/2026-05-2
 | `BETTER_AUTH_SECRET`             | backend  | Min 32 chars; session encryption                            |
 | `BETTER_AUTH_URL`                | backend  | Public Railway URL (no trailing slash)                      |
 | `DATABASE_URL`                   | backend  | Supabase **transaction** pooler (port 6543)                 |
-| `DATABASE_URL_MIGRATE`           | backend  | Supabase **direct** URL for `db:migrate` script only        |
+| `DATABASE_URL_MIGRATE`           | backend  | Supabase **session** pooler (`:5432`) for `db:migrate` only |
 | `GITHUB_CLIENT_ID` / `SECRET`    | backend  | GitHub OAuth App                                            |
 | `AUTH_ALLOWED_GITHUB_LOGINS`     | backend  | Comma-separated allowlist                                   |
 | `CORS_ORIGIN`                    | backend  | Exact Vercel origin in production                           |
@@ -85,7 +87,7 @@ Do **not** put Supabase anon/service keys or dashboard secrets in the frontend b
 
 1. Service root: `backend/` (config: `backend/railway.toml`)
 2. Set auth env vars + `CORS_ORIGIN` (exact Vercel origin, no trailing slash)
-3. `DATABASE_URL` = Supabase transaction pooler; `DATABASE_URL_MIGRATE` = direct URL
+3. `DATABASE_URL` = Supabase transaction pooler (`*.pooler.supabase.com:6543`); `DATABASE_URL_MIGRATE` = session pooler (`*.pooler.supabase.com:5432`) — **not** `db.*.supabase.co` (IPv6-only; deploy migrate fails with `ENETUNREACH` on Railway)
 4. Each deploy runs `pnpm --filter backend db:migrate` (`preDeployCommand` in `railway.toml`)
 5. Health check: `/health`; start: `pnpm start`
 

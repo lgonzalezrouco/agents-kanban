@@ -85,7 +85,7 @@ Validated by zod in `backend/src/config/env.ts`:
 - `GITHUB_TOKEN` — scopes `repo` + `read:user`
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` — Better Auth
 - `DATABASE_URL` — Supabase transaction pooler (runtime)
-- `DATABASE_URL_MIGRATE` — direct URL for `better-auth` CLI migrate only
+- `DATABASE_URL_MIGRATE` — Supabase session pooler (`:5432`) for `db:migrate`; not `db.*.supabase.co` on Railway (IPv6-only)
 - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — GitHub OAuth
 - `AUTH_ALLOWED_GITHUB_LOGINS` — comma-separated allowlist
 - `CORS_ORIGIN` — exact frontend origin (cookies)

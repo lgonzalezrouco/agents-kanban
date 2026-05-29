@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Dashboard v2 — Workflow Editor Brief</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0c0f;
+      --surface: #111318;
+      --border: #1e2028;
+      --accent: #5b6af7;
+      --accent2: #2dd4bf;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --text: #e8eaf0;
+      --muted: #5a5f72;
+      --code-bg: #0d1117;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 72px 48px 56px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 50%, rgba(91, 106, 247, .18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 10% 80%, rgba(45, 212, 191, .10) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      border: 1px solid rgba(45, 212, 191, .35);
+      border-radius: 4px;
+      padding: 4px 10px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      max-width: 720px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 620px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 32px;
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .badge.blue {
+      border-color: rgba(91, 106, 247, .5);
+      color: #8b97ff;
+      background: rgba(91, 106, 247, .08);
+    }
+
+    .badge.teal {
+      border-color: rgba(45, 212, 191, .5);
+      color: var(--accent2);
+      background: rgba(45, 212, 191, .08);
+    }
+
+    .badge.amber {
+      border-color: rgba(245, 158, 11, .4);
+      color: #fbbf24;
+      background: rgba(245, 158, 11, .08);
+    }
+
+    .badge.rose {
+      border-color: rgba(244, 63, 94, .4);
+      color: #fb7185;
+      background: rgba(244, 63, 94, .08);
+    }
+
+    .content {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    .section {
+      margin-top: 56px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      border: 1px solid rgba(91, 106, 247, .4);
+      border-radius: 4px;
+      padding: 2px 8px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 16px;
+      transition: border-color .2s;
+    }
+
+    .card:hover {
+      border-color: rgba(91, 106, 247, .4);
+    }
+
+    .card-title {
+      font-size: .85rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .card p strong,
+    .card li strong {
+      color: var(--text);
+    }
+
+    .card ul {
+      margin-top: 10px;
+      padding-left: 20px;
+    }
+
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .stack-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .stack-layer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stack-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stack-desc {
+      font-size: .82rem;
+      color: var(--muted);
+    }
+
+    .stack-card.accent-blue {
+      border-color: rgba(91, 106, 247, .35);
+    }
+
+    .stack-card.accent-teal {
+      border-color: rgba(45, 212, 191, .35);
+    }
+
+    .stack-card.accent-amber {
+      border-color: rgba(245, 158, 11, .35);
+    }
+
+    .stack-card.accent-rose {
+      border-color: rgba(244, 63, 94, .35);
+    }
+
+    .stack-card.accent-blue .stack-name {
+      color: #8b97ff;
+    }
+
+    .stack-card.accent-teal .stack-name {
+      color: var(--accent2);
+    }
+
+    .stack-card.accent-amber .stack-name {
+      color: #fbbf24;
+    }
+
+    .stack-card.accent-rose .stack-name {
+      color: #fb7185;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem;
+      line-height: 1.7;
+      color: #c9d1d9;
+      margin: 12px 0;
+    }
+
+    .kw {
+      color: #ff7b72;
+    }
+
+    .str {
+      color: #a5d6ff;
+    }
+
+    .cm {
+      color: #8b949e;
+      font-style: italic;
+    }
+
+    .fn {
+      color: #d2a8ff;
+    }
+
+    .tree {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem;
+      line-height: 2;
+      color: #c9d1d9;
+    }
+
+    .tree .dir {
+      color: #8b97ff;
+    }
+
+    .tree .file {
+      color: #a5d6ff;
+    }
+
+    .tree .cm {
+      color: #8b949e;
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+
+    .checklist li strong {
+      color: var(--text);
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .tl-item {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 24px;
+      padding-bottom: 24px;
+      position: relative;
+    }
+
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: 118px;
+      top: 10px;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .tl-item:last-child::before {
+      display: none;
+    }
+
+    .tl-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--accent);
+      padding-top: 2px;
+      text-align: right;
+    }
+
+    .tl-body h4 {
+      font-size: .95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .tl-body p {
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .tl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      left: 115px;
+      top: 5px;
+    }
+
+    .slice-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slice-list li {
+      font-size: .82rem;
+      color: var(--muted);
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.55;
+    }
+
+    .slice-list li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .slice-list li strong {
+      color: var(--text);
+    }
+
+    .slice-outcome {
+      font-size: .82rem;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-left: 2px solid var(--accent2);
+      background: rgba(45, 212, 191, .06);
+      color: #c9d1d9;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .slice-outcome strong {
+      color: var(--accent2);
+    }
+
+    .slice-demo {
+      font-size: .78rem;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-left: 2px solid var(--accent);
+      background: rgba(91, 106, 247, .06);
+      color: #c9d1d9;
+      border-radius: 0 6px 6px 0;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .slice-demo strong {
+      color: #8b97ff;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .tl-item.slice .tl-time {
+      color: var(--accent2);
+      font-weight: 700;
+    }
+
+    .env-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .env-table th,
+    .env-table td {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: .85rem;
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .env-table th {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .env-table td:first-child {
+      color: #fbbf24;
+    }
+
+    .env-table td:last-child {
+      color: var(--muted);
+    }
+
+    .env-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .prompt-box {
+      background: var(--code-bg);
+      border: 1px solid rgba(45, 212, 191, .3);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+
+    .prompt-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 12px;
+    }
+
+    .prompt-box p {
+      font-size: .88rem;
+      color: #c9d1d9;
+      line-height: 1.8;
+    }
+
+    .exclude-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exclude-list li {
+      font-size: .88rem;
+      color: var(--muted);
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .exclude-list li::before {
+      content: '✕';
+      position: absolute;
+      left: 0;
+      color: var(--danger);
+      font-size: .75rem;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 48px 24px 40px;
+      }
+
+      .content {
+        padding: 0 20px 60px;
+      }
+
+      .tl-item {
+        grid-template-columns: 80px 1fr;
+      }
+
+      .tl-item::before {
+        left: 87px;
+      }
+
+      .tl-dot {
+        left: 84px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="hero">
+    <div class="hero-tag">Project Brief · v2 · Cursor SDK</div>
+    <h1>Agent Dashboard <span>v2</span><br />Workflow Editor</h1>
+    <p class="hero-sub">Compose arbitrary agent pipelines on a React Flow canvas, send the graph with every job, and run
+      all eight node types — while the Kanban board stays the live progress surface.</p>
+    <div class="badge-row">
+      <span class="badge teal">React Flow</span>
+      <span class="badge blue">Custom pipelines</span>
+      <span class="badge amber">8 node types</span>
+      <span class="badge rose">Condition branching</span>
+      <span class="badge blue">TypeScript strict</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- 01 v1 baseline -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">01</span>
+        <h2 class="section-title">v1 shipped baseline</h2>
+      </div>
+      <div class="card">
+        <div class="card-title">Already in production code</div>
+        <p>v1 is done. The repo ships a working dashboard without a visual workflow editor:</p>
+        <ul>
+          <li><strong>Kanban</strong> — Pending / Running / Waiting Approval / Done (+ failed filter); SSE log tail,
+            plan markdown, PR link, review markdown, Approve / Cancel.</li>
+          <li><strong>Preset pipeline</strong> — <code>buildPresetPipeline</code>: Plan → optional Human Gate →
+            Implement → optional Review, driven by form toggles on <code>POST /jobs</code>.</li>
+          <li><strong>Runners (4)</strong> — <code>plan</code>, <code>implement</code>, <code>review</code>,
+            <code>humanGate</code> registered in <code>main.ts</code>.</li>
+          <li><strong>Cursor + GitHub</strong> — Cloud agent for plan/implement (shared session); Anthropic reviewer;
+            repo search; non-fatal <code>review.failed</code>.</li>
+          <li><strong>Auth</strong> — Better Auth + GitHub OAuth + session cookies (not the original shared-secret
+            design).</li>
+          <li><strong>Jobs</strong> — <code>InMemoryJobRepository</code> (lost on restart).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Explicitly not v1 (do not re-scope into v2)</div>
+        <ul class="exclude-list">
+          <li>React Flow editor or per-job custom graphs</li>
+          <li>Runners for <code>tests</code>, <code>docs</code>, <code>condition</code>, <code>customPrompt</code></li>
+          <li>Condition-aware graph traversal (today: single topological order)</li>
+          <li>Global default workflow / Settings page (deferred to <strong>v3</strong>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 02 v2 goal -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">02</span>
+        <h2 class="section-title">v2 goal</h2>
+      </div>
+      <div class="card">
+        <div class="card-title">What v2 adds</div>
+        <p>Replace preset toggles with a <strong>pipeline graph</strong> on every job. Users build (or start from a
+          default graph) in a <strong>React Flow</strong> editor embedded in New Task. The backend walks the graph,
+          delegates to one <code>NodeRunner</code> per <code>NodeType</code>, and supports <strong>branching</strong> at
+          <code>condition</code> nodes. The Kanban UI is unchanged in role — it still reflects job status and SSE
+          events.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">v2 non-goals (see v3)</div>
+        <ul class="exclude-list">
+          <li>Settings page or <code>GET/PUT /workflows/default</code></li>
+          <li>Postgres-backed job history or per-user saved templates</li>
+          <li>Posting reviewer output as a GitHub PR comment</li>
+          <li>Orphaned-agent recovery after backend restart</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 03 workflow editor -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">03</span>
+        <h2 class="section-title">Visual workflow editor</h2>
+      </div>
+      <div class="card">
+        <div class="card-title">How it works</div>
+        <p>A node-based canvas (<strong>@xyflow/react</strong>) where you build the <strong>Pipeline</strong> for a
+          single job. Each node is a step; edges define execution order. There is <strong>no</strong> global default
+          workflow in v2 — every New Task starts from a <strong>default graph constant</strong> (Plan → Human Gate →
+          Implement) that the user may edit before submit.</p>
+      </div>
+
+      <div
+        style="margin-top: 20px; margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        Built-in node types</div>
+      <div class="stack-grid">
+        <div class="stack-card accent-blue">
+          <div class="stack-layer">Locked</div>
+          <div class="stack-name">Plan</div>
+          <div class="stack-desc">Structured implementation plan. Cannot be removed from the graph.</div>
+        </div>
+        <div class="stack-card accent-blue">
+          <div class="stack-layer">Locked</div>
+          <div class="stack-name">Implement</div>
+          <div class="stack-desc">Executes the plan, pushes branch, opens PR. Cannot be removed.</div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Optional</div>
+          <div class="stack-name">Review</div>
+          <div class="stack-desc">Second model critiques PR diff. Model lives on the node <code>config</code> in v2.
+          </div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Optional</div>
+          <div class="stack-name">Tests</div>
+          <div class="stack-desc">Agent generates and runs unit tests in the Cursor sandbox.</div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Optional</div>
+          <div class="stack-name">Docs</div>
+          <div class="stack-desc">Agent updates TSDoc / README for the changes.</div>
+        </div>
+        <div class="stack-card accent-amber">
+          <div class="stack-layer">Control</div>
+          <div class="stack-name">Human gate</div>
+          <div class="stack-desc">Pauses until <code>POST /jobs/:id/approve</code>. Usually after Plan.</div>
+        </div>
+        <div class="stack-card accent-amber">
+          <div class="stack-layer">Control</div>
+          <div class="stack-name">Condition</div>
+          <div class="stack-desc">Evaluates a sandboxed expression; follows exactly one outgoing edge.</div>
+        </div>
+        <div class="stack-card accent-rose">
+          <div class="stack-layer">Custom</div>
+          <div class="stack-name">Custom prompt</div>
+          <div class="stack-desc">User-written prompt executed as a Cursor step.</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;" class="card">
+        <div class="card-title">Editor UX (v2)</div>
+        <ul class="slice-list">
+          <li><strong>Palette</strong> — drag node types onto the canvas.</li>
+          <li><strong>Connect / delete</strong> — edges between nodes; delete any node except Plan and Implement.</li>
+          <li><strong>Cycle prevention</strong> — client-side validation before submit (mirror <code>Pipeline</code>
+            rules).</li>
+          <li><strong>Serialization</strong> — <code>workflowToDto.ts</code> (React Flow → API JSON),
+            <code>dtoToWorkflow.ts</code> (API JSON → React Flow).</li>
+          <li><strong>Config panel</strong> (v2-PR7) — per-node settings: review model, condition expression, custom
+            prompt text.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 04 execution -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">04</span>
+        <h2 class="section-title">Execution model</h2>
+      </div>
+      <div class="card">
+        <div class="card-title">Graph walk (replaces linear topo-only run)</div>
+        <p>v1 runs every node in a single topological order. v2 <strong>traverses</strong> from entry nodes (in-degree
+          0), following edges. At a <code>condition</code> node, <code>ConditionRunner</code> evaluates
+          <code>config.expression</code> in a restricted sandbox and selects <strong>one</strong> outgoing edge (by
+          <code>config.branchKey</code> or edge id). Skipped branches never execute.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Condition sandbox</div>
+        <ul class="slice-list">
+          <li>No <code>require</code>, <code>import</code>, or network access.</li>
+          <li>Hard timeout (e.g. 50ms).</li>
+          <li>Allowlisted context only: e.g. <code>job</code> (task, status), <code>previousOutput</code> (string from
+            last node).</li>
+          <li>Expression must return boolean.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Shared Cursor agent</div>
+        <p><code>plan</code> and <code>implement</code> share <strong>one</strong> cloud agent per job so implement sees
+          plan conversation history. <code>tests</code>, <code>docs</code>, and <code>customPrompt</code> reuse the same
+          session where they generate code. Review uses Anthropic + GitHub diff, not Cursor.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Runner registry rule</div>
+        <p>New node behaviour = new file under <code>backend/src/infrastructure/runners/</code> + register in
+          <code>main.ts</code>. <strong>Never edit</strong> <code>PipelineRunner</code> when adding a node type (v2-PR2
+          is the one exception: branching traversal belongs in the model walker).</p>
+      </div>
+    </div>
+
+    <!-- 05 API -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">05</span>
+        <h2 class="section-title">API contract</h2>
+      </div>
+      <div class="card">
+        <div class="card-title">POST /jobs (v2)</div>
+        <p>Authenticated with session cookie (<code>credentials: 'include'</code>). Body:</p>
+        <pre>{
+  <span class="str">"task"</span>: <span class="str">"Add retry logic to the webhook handler"</span>,
+  <span class="str">"repository"</span>: <span class="str">"https://github.com/org/repo"</span>,
+  <span class="str">"pipeline"</span>: {
+    <span class="str">"nodes"</span>: [
+      { <span class="str">"id"</span>: <span class="str">"plan"</span>, <span class="str">"type"</span>: <span class="str">"plan"</span> },
+      { <span class="str">"id"</span>: <span class="str">"humanGate"</span>, <span class="str">"type"</span>: <span class="str">"humanGate"</span> },
+      { <span class="str">"id"</span>: <span class="str">"implement"</span>, <span class="str">"type"</span>: <span class="str">"implement"</span> }
+    ],
+    <span class="str">"edges"</span>: [
+      [<span class="str">"plan"</span>, <span class="str">"humanGate"</span>],
+      [<span class="str">"humanGate"</span>, <span class="str">"implement"</span>]
+    ]
+  }
+}</pre>
+        <p><strong>Removed:</strong> <code>options.humanGate</code> and <code>options.reviewer</code>. Human gate and
+          review are represented only as nodes in <code>pipeline</code>.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Default pipeline constant</div>
+        <p>Matches today's default UX: Plan → Human Gate → Implement, no Review. Frontend and backend share the same
+          shape via <code>buildDefaultPipeline()</code> (replaces <code>buildPresetPipeline(options)</code>).</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Example: Review on the node</div>
+        <pre>{
+  <span class="str">"id"</span>: <span class="str">"review"</span>,
+  <span class="str">"type"</span>: <span class="str">"review"</span>,
+  <span class="str">"config"</span>: { <span class="str">"model"</span>: <span class="str">"sonnet-4.6"</span> }
+}</pre>
+        <p>Allowed models: <code>opus-4.7</code> | <code>sonnet-4.6</code> | <code>haiku-4.5</code>.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Example: Condition with two branches</div>
+        <pre>{
+  <span class="str">"id"</span>: <span class="str">"cond"</span>,
+  <span class="str">"type"</span>: <span class="str">"condition"</span>,
+  <span class="str">"config"</span>: {
+    <span class="str">"expression"</span>: <span class="str">"previousOutput.includes('test')"</span>,
+    <span class="str">"trueBranch"</span>: <span class="str">"tests"</span>,
+    <span class="str">"falseBranch"</span>: <span class="str">"implement"</span>
+  }
+}</pre>
+      </div>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="card-title" style="padding: 20px 28px 0;">HTTP surface (unchanged routes)</div>
+        <table class="env-table">
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>GET /api/auth/*</td>
+              <td>Better Auth (OAuth, session)</td>
+            </tr>
+            <tr>
+              <td>GET /repositories</td>
+              <td>GitHub repo search</td>
+            </tr>
+            <tr>
+              <td>POST /jobs</td>
+              <td>Create job + pipeline</td>
+            </tr>
+            <tr>
+              <td>GET /jobs, GET /jobs/:id</td>
+              <td>List / detail</td>
+            </tr>
+            <tr>
+              <td>GET /jobs/:id/stream</td>
+              <td>SSE (+ Last-Event-ID)</td>
+            </tr>
+            <tr>
+              <td>POST /jobs/:id/approve</td>
+              <td>Resume human gate</td>
+            </tr>
+            <tr>
+              <td>POST /jobs/:id/cancel</td>
+              <td>Cancel running job</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 06 architecture -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">06</span>
+        <h2 class="section-title">Architecture (actual repo)</h2>
+      </div>
+      <div class="card">
+        <div class="card-title">Backend — four layers</div>
+        <p>UI → Application (use cases in <code>model/job/services/</code>) → Model → Infrastructure. Wiring only in
+          <code>backend/src/main.ts</code>. See <code>backend/ARCHITECTURE.md</code>.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Frontend — no application layer</div>
+        <p><code>board/</code> feature + <code>api/</code> + <code>model/</code> + <code>config/container.ts</code>.
+          Hooks call API clients directly. Do <strong>not</strong> add a mirror of backend use-case classes. See
+          <code>frontend/ARCHITECTURE.md</code>.</p>
+      </div>
+      <div
+        style="margin-top: 16px; margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        v2 frontend additions</div>
+      <div class="tree">
+        <span class="dir">frontend/src/board/</span><br />
+        ├── <span class="file">WorkflowEditorPage.tsx</span> <span class="cm"># or route under app/</span><br />
+        ├── <span class="dir">components/workflow/</span><br />
+        │ ├── <span class="file">WorkflowEditor.tsx</span><br />
+        │ ├── <span class="file">workflowToDto.ts</span><br />
+        │ ├── <span class="file">dtoToWorkflow.ts</span><br />
+        │ ├── <span class="file">defaultPipeline.ts</span> <span class="cm"># shared default graph</span><br />
+        │ └── <span class="dir">nodes/</span> <span class="cm"># PlanNode, ImplementNode, …</span><br />
+        └── <span class="dir">components/forms/</span> <span class="cm"># New Task embeds editor; toggles removed</span>
+      </div>
+      <div
+        style="margin-top: 16px; margin-bottom: 8px; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">
+        v2 backend additions</div>
+      <div class="tree">
+        <span class="dir">backend/src/</span><br />
+        ├── <span class="dir">ui/http/dto/</span> <span class="cm"># PipelineDto + zod on POST /jobs</span><br />
+        ├── <span class="file">model/pipeline/buildDefaultPipeline.ts</span><br />
+        ├── <span class="file">model/runner/PipelineRunner.ts</span> <span class="cm"># graph traversal (PR2)</span><br />
+        └── <span class="dir">infrastructure/runners/</span><br />
+          ├── <span class="file">ConditionRunner.ts</span><br />
+          ├── <span class="file">TestsRunner.ts</span><br />
+          ├── <span class="file">DocsRunner.ts</span><br />
+          └── <span class="file">CustomPromptRunner.ts</span>
+      </div>
+    </div>
+
+    <!-- 07 PR slices -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">07</span>
+        <h2 class="section-title">v2 — PR slices</h2>
+      </div>
+      <div class="card">
+        <div class="card-title">How to read this</div>
+        <p>Each slice is one pull request, <strong>strictly vertical</strong>: backend + frontend when needed, ending
+          in something observable (curl, UI, or test). Merge in order unless noted. CI must stay green:
+          <code>pnpm typecheck</code>, <code>pnpm lint</code>, <code>pnpm test</code>.</p>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-title">Dependency order</div>
+        <p style="font-size: .88rem; color: var(--muted);">v2-PR1 → PR2 → PR3 → PR4 → PR5 → PR6 → PR7. PR5 can start
+          after PR1 (needs DTO shape only). PR6 requires PR5 + PR4.</p>
+      </div>
+
+      <div class="timeline" style="margin-top: 24px;">
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v2-PR1</div>
+          <div class="tl-body">
+            <h4>Pipeline on the wire (remove preset toggles)</h4>
+            <p>Backend + frontend. Establish the v2 API contract.</p>
+            <ul class="slice-list">
+              <li>Zod <code>pipeline</code> schema → <code>Pipeline.create(...)</code>.</li>
+              <li><code>POST /jobs</code>: require <code>pipeline</code>; remove <code>options</code>.</li>
+              <li><code>buildDefaultPipeline()</code> — Plan → Human Gate → Implement.</li>
+              <li>Simplify <code>JobConfig</code> (drop flags duplicated by the graph).</li>
+              <li>Frontend: remove human-gate / reviewer switches; send default pipeline JSON on create.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> UI or curl creates a job with explicit pipeline JSON;
+              existing four runners still run the default graph.</div>
+            <div class="slice-demo"><strong>Demo — curl</strong>
+POST /jobs (session cookie)
+Body: task + repository + default pipeline JSON
+Expect: 201, job runs plan → gate → implement</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v2-PR2</div>
+          <div class="tl-body">
+            <h4>Branching execution + Condition runner</h4>
+            <p>Model + infrastructure only. No UI changes.</p>
+            <ul class="slice-list">
+              <li>Replace linear topo-only execution in <code>PipelineRunner</code> with graph traversal.</li>
+              <li><code>ConditionRunner</code> + sandboxed <code>config.expression</code>.</li>
+              <li>Vitest: branch taken / skipped; cycles and locked nodes still rejected.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> Integration test proves nodes on the skipped branch
+              never execute.</div>
+            <div class="slice-demo"><strong>Demo — test</strong>
+pnpm --filter backend test
+Pipeline: plan → condition → (tests | implement)
+Assert: only one branch ran</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v2-PR3</div>
+          <div class="tl-body">
+            <h4>Cursor auxiliary runners (Tests, Docs, Custom prompt)</h4>
+            <p>Three runners, one PR; shared Cursor session pattern.</p>
+            <ul class="slice-list">
+              <li><code>TestsRunner</code>, <code>DocsRunner</code>, <code>CustomPromptRunner</code>.</li>
+              <li>Register in <code>main.ts</code>; fakes in <code>tests/application/buildRunner.ts</code>.</li>
+              <li>SSE stage events for new node types.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> Curl pipeline containing all three types completes
+              with streamed logs.</div>
+            <div class="slice-demo"><strong>Demo — curl + SSE</strong>
+POST /jobs with linear graph: plan → implement → tests → docs → customPrompt
+GET /jobs/:id/stream — verify stage events</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v2-PR4</div>
+          <div class="tl-body">
+            <h4>Review configuration on the node</h4>
+            <p>Move reviewer model from job-level config to review node <code>config</code>.</p>
+            <ul class="slice-list">
+              <li><code>VendorReviewRunner</code> reads <code>config.model</code>.</li>
+              <li>Remove redundant reviewer fields from <code>JobConfig</code> / DTOs.</li>
+              <li>Non-fatal <code>review.failed</code> unchanged.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> Pipeline with review node + model reaches Reviewing
+              → Done.</div>
+            <div class="slice-demo"><strong>Demo — curl</strong>
+Graph: plan → humanGate → implement → review (config.model: haiku-4.5)
+Expect: ReviewCompleted or review.failed; job Done</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v2-PR5</div>
+          <div class="tl-body">
+            <h4>React Flow editor (full canvas)</h4>
+            <p>Frontend only. <code>pnpm add --filter frontend @xyflow/react</code>.</p>
+            <ul class="slice-list">
+              <li><code>WorkflowEditorPage</code> + palette, connect, delete non-locked nodes.</li>
+              <li>Custom nodes for all eight types.</li>
+              <li><code>workflowToDto</code> / <code>dtoToWorkflow</code>; client-side cycle check.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> Build a graph in the browser; exported JSON validates
+              against API schema (dev panel or console).</div>
+            <div class="slice-demo"><strong>Demo — UI</strong>
+Open /workflow (or editor route)
+Add Review + Tests nodes, connect edges
+Export JSON — matches POST /jobs pipeline shape</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v2-PR6</div>
+          <div class="tl-body">
+            <h4>New Task uses the editor</h4>
+            <p>Wire editor → API; complete v2 UX.</p>
+            <ul class="slice-list">
+              <li>New Task: task + repo + embedded editor (no toggles).</li>
+              <li>Submit sends edited <code>pipeline</code> (clone of default graph).</li>
+              <li>Stage badges / SSE mapping for all node types if not already generic.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> End-to-end manual smoke on a throwaway repo.</div>
+            <div class="slice-demo"><strong>Demo — UI smoke</strong>
+New Task → edit graph (add Review) → Create
+Kanban: Running → Waiting Approval → Approve → Done
+PR link on card</div>
+          </div>
+        </div>
+
+        <div class="tl-item slice">
+          <div class="tl-dot"></div>
+          <div class="tl-time">v2-PR7</div>
+          <div class="tl-body">
+            <h4>Node config side panels</h4>
+            <p>Polish; can ship after PR6 if PR5 used placeholder configs.</p>
+            <ul class="slice-list">
+              <li>Side panel: review model select, condition expression, custom prompt textarea.</li>
+              <li>Validate config before submit.</li>
+            </ul>
+            <div class="slice-outcome"><strong>After this:</strong> Change review model on node; job uses that model.
+            </div>
+            <div class="slice-demo"><strong>Demo — UI</strong>
+Select Review node → pick opus-4.7 → Create job
+Backend logs / test assert model id</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <div class="card-title">If a PR is too large</div>
+        <p>Split only when review demands it: <strong>PR3a</strong> Tests + Docs, <strong>PR3b</strong> Custom prompt;
+          <strong>PR5a</strong> read-only canvas + serialization, <strong>PR5b</strong> palette + connect + delete.
+          Default remains seven PRs above.</p>
+      </div>
+    </div>
+
+    <!-- 08 v3 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">08</span>
+        <h2 class="section-title">v3 — Persistence &amp; multi-user</h2>
+      </div>
+      <div class="card">
+        <div class="card-title">What v3 adds (after v2 ships)</div>
+        <p>v3 is <strong>ownership and durability</strong> of jobs and workflows — not more editor features.</p>
+      </div>
+      <div class="stack-grid" style="margin-top: 14px;">
+        <div class="stack-card accent-blue">
+          <div class="stack-layer">Storage</div>
+          <div class="stack-name">Postgres jobs</div>
+          <div class="stack-desc"><code>JobRepository</code> backed by Postgres. History survives restarts.</div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Workflows</div>
+          <div class="stack-name">Global default</div>
+          <div class="stack-desc">Settings page + <code>GET/PUT /workflows/default</code>. Deferred from v2.</div>
+        </div>
+        <div class="stack-card accent-teal">
+          <div class="stack-layer">Workflows</div>
+          <div class="stack-name">Per-user templates</div>
+          <div class="stack-desc">Saved graphs tied to the authenticated user.</div>
+        </div>
+        <div class="stack-card accent-amber">
+          <div class="stack-layer">GitHub</div>
+          <div class="stack-name">Per-user token</div>
+          <div class="stack-desc">OAuth today logs users in; v3 completes BYO token for repo/PR operations per user.</div>
+        </div>
+        <div class="stack-card accent-rose">
+          <div class="stack-layer">Review</div>
+          <div class="stack-name">PR comments</div>
+          <div class="stack-desc">Post reviewer markdown as a GitHub PR comment.</div>
+        </div>
+        <div class="stack-card accent-rose">
+          <div class="stack-layer">Reliability</div>
+          <div class="stack-name">Orphan recovery</div>
+          <div class="stack-desc">Reconcile in-flight Cursor agents after backend restart.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 09 later -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">09</span>
+        <h2 class="section-title">Later (beyond v3)</h2>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">later</div>
+          <div class="tl-body">
+            <h4>Beyond v3</h4>
+            <p>Multi-model reviewer (OpenAI, Gemini), deeper sandbox test execution, scheduled / triggered jobs (e.g.
+              nightly maintenance), team workspaces, audit log, billing.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 bootstrap prompt -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">10</span>
+        <h2 class="section-title">v2 bootstrap prompt for Cursor Agent</h2>
+      </div>
+      <div class="prompt-box">
+        <div class="prompt-label">Paste to implement the next v2 PR slice</div>
+        <p>
+          You are implementing <strong>Agent Dashboard v2</strong> in an existing monorepo (<code>backend/</code> +
+          <code>frontend/</code>). v1 is shipped: Kanban, SSE, Better Auth, four runners, preset pipeline via form toggles.<br /><br />
+          Your slice is defined in <strong>agent-dashboard-v2-brief.html</strong> (section 07). Implement exactly one PR
+          (e.g. v2-PR1) unless told otherwise.<br /><br />
+          <strong>Rules:</strong> TypeScript strict, no <code>any</code>, no <code>as</code>. Vocabulary: Job, Pipeline,
+          Node, Plan, Implement, Review, Human Gate, Pull Request, Repository — no synonyms. New node type = new
+          <code>NodeRunner</code> file + register in <code>main.ts</code>; do not edit <code>PipelineRunner</code> except
+          v2-PR2 branching work. <code>Job</code> is the only entry point for state changes. Fallible ops use
+          <code>Result&lt;T,E&gt;</code>. Env only in <code>config/env.ts</code>. Dependencies via pnpm
+          (<code>pnpm add --filter …</code>), never hand-edit lockfile.<br /><br />
+          <strong>v2 API:</strong> <code>POST /jobs</code> body is <code>{ task, repository, pipeline }</code> — no
+          <code>options</code>. Default graph: Plan → Human Gate → Implement.<br /><br />
+          <strong>Frontend:</strong> Follow <code>frontend/ARCHITECTURE.md</code> — no application layer; use
+          <code>board/</code>, <code>api/</code>, <code>config/container.ts</code>. v2 adds React Flow under
+          <code>board/components/workflow/</code>.<br /><br />
+          <strong>Do not build v3:</strong> no Postgres job store, no Settings / global workflow API, no PR comments.<br /><br />
+          Before finishing: <code>pnpm typecheck</code>, <code>pnpm lint</code>, <code>pnpm test</code>. Provide the
+          slice demo from the brief (curl or UI steps).
+        </p>
+      </div>
+    </div>
+
+    <!-- 11 checklist -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-number">11</span>
+        <h2 class="section-title">Before you start</h2>
+      </div>
+      <ul class="checklist">
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Read agent-dashboard-v2-brief.html §07</strong> — know which PR slice you are on</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>backend/ARCHITECTURE.md</strong> and <strong>frontend/ARCHITECTURE.md</strong></div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Cursor API key</strong> — for runner integration tests</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Anthropic API key</strong> — review node (v2-PR4+)</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>GitHub token / OAuth</strong> — repo search and PR diff</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>React Flow docs</strong> — <a href="https://reactflow.dev"
+              style="color: var(--accent2);">reactflow.dev</a> — custom nodes, controlled edges</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Test GitHub repo</strong> — throwaway target for smoke tests</div>
+        </li>
+        <li>
+          <div class="check-box"></div>
+          <div><strong>Node 24 + pnpm 11</strong> — <code>pnpm dev</code> for local full stack</div>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</body>
+
+</html>
