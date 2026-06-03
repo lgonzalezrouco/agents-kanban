@@ -17,8 +17,8 @@
     "lint:fix": "eslint src tests --fix"
   },
   "dependencies": {
-    "@cursor/sdk": "^1.0.13",
-    "better-auth": "^1.6.11",
+    "@cursor/sdk": "^1.0.17",
+    "better-auth": "^1.6.14",
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "pg": "^8.21.0",
