@@ -16,11 +16,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
-    "build": "pnpm --filter frontend run build",
+    "build": "pnpm --filter backend --filter frontend run build",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter backend run db:migrate",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "lint-staged": {
     "*": "prettier --write --ignore-unknown",

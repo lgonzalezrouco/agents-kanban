@@ -7,9 +7,11 @@
   },
   "scripts": {
     "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "dev": "tsx watch --env-file=../.env src/main.ts",
-    "start": "tsx --env-file=../.env src/main.ts",
-    "db:migrate": "tsx --env-file-if-exists=../.env scripts/run-auth-migrate.ts",
+    "start": "node --env-file-if-exists=../.env dist/src/main.js",
+    "db:migrate": "pnpm run build && pnpm run db:migrate:run",
+    "db:migrate:run": "node --env-file-if-exists=../.env dist/scripts/run-auth-migrate.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests",
     "lint:fix": "eslint src tests --fix"
@@ -35,6 +37,7 @@
     "eslint-plugin-boundaries": "catalog:",
     "globals": "catalog:",
     "supertest": "^7.2.2",
+    "tsc-alias": "^1.8.17",
     "tsx": "^4.22.3",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",

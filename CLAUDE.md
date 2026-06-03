@@ -29,7 +29,7 @@ A cloud-hosted dashboard ("Agent Dashboard") that launches Cursor SDK cloud agen
 
 Two packages, deployed independently:
 
-- `backend/` — Node + Express + TypeScript, run via `tsx`, deployed to **Railway**. Architecture: [`backend/ARCHITECTURE.md`](backend/ARCHITECTURE.md).
+- `backend/` — Node + Express + TypeScript (compiled to `dist/`, `node` in production; `tsx` for dev), deployed to **Railway**. Architecture: [`backend/ARCHITECTURE.md`](backend/ARCHITECTURE.md).
 - `frontend/` — Vite + React + TypeScript, deployed to **Vercel**. Architecture: [`frontend/ARCHITECTURE.md`](frontend/ARCHITECTURE.md).
 
 Read the package **ARCHITECTURE.md** before changing layout, layers, or wiring in that package. Backend and frontend use different structures; do not mirror backend use-case classes in the SPA.
@@ -85,7 +85,7 @@ Validated by zod in `backend/src/config/env.ts`:
 - `GITHUB_TOKEN` — scopes `repo` + `read:user`
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` — Better Auth
 - `DATABASE_URL` — Supabase transaction pooler (runtime)
-- `DATABASE_URL_MIGRATE` — direct URL for `better-auth` CLI migrate only
+- `DATABASE_URL_MIGRATE` — Supabase session pooler (`:5432`) for `db:migrate`; not `db.*.supabase.co` on Railway (IPv6-only)
 - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — GitHub OAuth
 - `AUTH_ALLOWED_GITHUB_LOGINS` — comma-separated allowlist
 - `CORS_ORIGIN` — exact frontend origin (cookies)
@@ -101,7 +101,7 @@ From repo root (Node 24, pnpm 11):
 - `pnpm lint` — ESLint + `eslint-plugin-boundaries`
 - `pnpm test` — Vitest
 - `pnpm format:check` / `pnpm format` — Prettier
-- `pnpm build` — production frontend build
+- `pnpm build` — compile backend + production frontend build
 - `pnpm dev` — both packages in parallel
 
 Check each package’s `package.json` before assuming scripts exist.

@@ -6,6 +6,7 @@ frontend/src
 frontend/dist
 frontend/node_modules
 backend/node_modules
+backend/dist
 docs
 *.md
 .env

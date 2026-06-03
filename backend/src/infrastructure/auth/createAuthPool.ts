@@ -1,5 +1,6 @@
 import pg from 'pg';
 import type { AuthEnv } from '@/infrastructure/auth/AuthEnv.js';
+import { resolveAuthPoolSsl } from '@/infrastructure/auth/resolveAuthPoolSsl.js';
 
 let pool: pg.Pool | undefined;
 
@@ -11,7 +12,7 @@ export function getAuthPool(env: AuthEnv): pg.Pool {
   if (!pool) {
     const poolConfig: AuthPoolConfig = {
       connectionString: env.DATABASE_URL,
-      ssl: env.DATABASE_URL.includes('localhost') ? undefined : { rejectUnauthorized: true },
+      ssl: resolveAuthPoolSsl(env.DATABASE_URL),
       max: 5,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
