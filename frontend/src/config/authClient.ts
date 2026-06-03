@@ -6,5 +6,10 @@ if (!baseURL) {
   throw new Error('VITE_API_URL must be set');
 }
 
-const authClient = createAuthClient({ baseURL });
+const authClient = createAuthClient({
+  baseURL,
+  fetchOptions: {
+    credentials: 'include',
+  },
+});
 export const { signIn, signOut, useSession } = authClient;

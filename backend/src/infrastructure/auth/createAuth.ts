@@ -38,8 +38,11 @@ export function createAuth(env: AuthEnv) {
       useSecureCookies: env.NODE_ENV === 'production',
       // Vercel (frontend) and Railway (backend) are different sites; Lax cookies are not
       // sent on cross-site XHR, so the session must use SameSite=None in production.
+      // Do not set partitioned: OAuth state cookies are written during a cross-site sign-in
+      // fetch (top-level = Vercel) but read on a top-level Railway callback from GitHub;
+      // CHIPS partitions do not match, causing state_security_mismatch.
       ...(env.NODE_ENV === 'production'
-        ? { defaultCookieAttributes: { sameSite: 'none', secure: true, partitioned: true } }
+        ? { defaultCookieAttributes: { sameSite: 'none', secure: true } }
         : {}),
     },
     rateLimit: {
