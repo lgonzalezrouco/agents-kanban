@@ -62,7 +62,8 @@ flowchart TB
 ## Pipeline and node types
 
 - Default pipeline from `buildDefaultPipeline` (plan → human gate → implement). Clients send the graph on `POST /jobs` as `{ task, repository, pipeline }`.
-- **`PipelineRunner`** walks the graph; add behavior by adding a **`NodeRunner`** under `infrastructure/runners/` and registering it in `main.ts` — do not modify `PipelineRunner`.
+- **`PipelineRunner`** traverses the graph with in-degree scheduling; at **`condition`** nodes it follows exactly one branch (`trueBranch` / `falseBranch` target ids). Add behavior by adding a **`NodeRunner`** under `infrastructure/runners/` and registering it in `main.ts` — do not modify `PipelineRunner` except for graph-walk fixes.
+- **`ConditionRunner`** evaluates `config.expression` in a sandboxed `node:vm` context (`previousOutput`, `job.task`, `job.status`); outcomes persist on **`Job`** for resume.
 - Plan and Implement share one Cursor cloud agent (`CursorAgentSessionRegistry`) so plan context is available when implementing.
 
 `NodeType`: `'plan' | 'implement' | 'review' | 'tests' | 'docs' | 'humanGate' | 'condition' | 'customPrompt'`.

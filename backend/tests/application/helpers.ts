@@ -40,6 +40,26 @@ export function buildPipelineNoGate(): Pipeline {
   );
 }
 
+export function buildBranchingPipeline(): Pipeline {
+  return Pipeline.create(
+    [
+      new PipelineNode('plan-1', 'plan'),
+      new PipelineNode('cond', 'condition', {
+        expression: 'true',
+        trueBranch: 'review-1',
+        falseBranch: 'impl-1',
+      }),
+      new PipelineNode('review-1', 'review', { model: 'opus-4.7' }),
+      new PipelineNode('impl-1', 'implement'),
+    ],
+    [
+      ['plan-1', 'cond'],
+      ['cond', 'review-1'],
+      ['cond', 'impl-1'],
+    ],
+  );
+}
+
 export function buildPipelineWithReview(): Pipeline {
   return Pipeline.create(
     [

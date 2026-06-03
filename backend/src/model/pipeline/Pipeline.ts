@@ -3,6 +3,7 @@ import { ValueObject } from '@/model/entity/ValueObject.js';
 import { ExecutionPlan } from '@/model/pipeline/ExecutionPlan.js';
 import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
 import { isLockedNodeType, type NodeType } from '@/model/pipeline/NodeType.js';
+import { validateConditionNodes } from '@/model/pipeline/validateConditionNodes.js';
 
 export class Pipeline extends ValueObject<Pipeline> {
   private constructor(
@@ -40,6 +41,8 @@ export class Pipeline extends ValueObject<Pipeline> {
     if (this.hasCycle()) {
       throw new DomainError('Pipeline contains a cycle');
     }
+
+    validateConditionNodes(this.nodes, this.edges);
   }
 
   private hasCycle(): boolean {

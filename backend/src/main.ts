@@ -17,6 +17,7 @@ import { StreamJobEventsUseCaseImpl } from '@/application/StreamJobEventsUseCase
 import { RunJobUseCaseImpl } from '@/application/RunJobUseCaseImpl.js';
 import { PipelineRunner } from '@/model/runner/PipelineRunner.js';
 import { HumanGateRunner } from '@/infrastructure/runners/HumanGateRunner.js';
+import { ConditionRunner } from '@/infrastructure/runners/ConditionRunner.js';
 import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
 import { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
 import { CursorPlanRunner } from '@/infrastructure/runners/CursorPlanRunner.js';
@@ -71,6 +72,7 @@ const runners = new Map<NodeType, NodeRunner>([
   ['implement', implementRunner],
   ['review', reviewRunner],
   ['humanGate', humanGateRunner],
+  ['condition', new ConditionRunner()],
 ]);
 
 const pipelineRunner = new PipelineRunner(runners);

@@ -34,17 +34,30 @@ describe('pipelineFromDto', () => {
     expect(reviewNode?.config).toEqual({ model: 'opus-4.7' });
   });
 
-  it('rejects condition node type at zod layer', () => {
-    const badBody = {
+  it('maps condition node with branch config', () => {
+    const dto = pipelineDtoSchema.parse({
       nodes: [
+        { id: 'plan', type: 'plan' },
         {
-          id: 'c',
+          id: 'cond',
           type: 'condition',
-          config: { expression: 'true', trueBranch: 'a', falseBranch: 'b' },
+          config: { expression: 'true', trueBranch: 'implement', falseBranch: 'review' },
         },
+        { id: 'implement', type: 'implement' },
+        { id: 'review', type: 'review', config: { model: 'opus-4.7' } },
       ],
-      edges: [] as [string, string][],
-    };
-    expect(() => pipelineDtoSchema.parse(badBody)).toThrow();
+      edges: [
+        ['plan', 'cond'],
+        ['cond', 'implement'],
+        ['cond', 'review'],
+      ],
+    });
+    const pipeline = pipelineFromDto(dto);
+    const cond = pipeline.nodes.find((n) => n.id === 'cond');
+    expect(cond?.config).toEqual({
+      expression: 'true',
+      trueBranch: 'implement',
+      falseBranch: 'review',
+    });
   });
 });
