@@ -12,11 +12,22 @@ const reviewNodeSchema = z.object({
   config: z.object({ model: reviewerModelSchema }),
 });
 
+const conditionNodeSchema = z.object({
+  id: z.string().min(1),
+  type: z.literal('condition'),
+  config: z.object({
+    expression: z.string().min(1),
+    trueBranch: z.string().min(1),
+    falseBranch: z.string().min(1),
+  }),
+});
+
 export const pipelineNodeDtoSchema = z.discriminatedUnion('type', [
   planNodeSchema,
   implementNodeSchema,
   humanGateNodeSchema,
   reviewNodeSchema,
+  conditionNodeSchema,
 ]);
 
 export const pipelineDtoSchema = z.object({

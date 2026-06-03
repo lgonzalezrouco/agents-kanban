@@ -7,6 +7,13 @@ export function pipelineFromDto(dto: PipelineDto): Pipeline {
     if (n.type === 'review') {
       return new PipelineNode(n.id, n.type, { model: n.config.model });
     }
+    if (n.type === 'condition') {
+      return new PipelineNode(n.id, n.type, {
+        expression: n.config.expression,
+        trueBranch: n.config.trueBranch,
+        falseBranch: n.config.falseBranch,
+      });
+    }
     return new PipelineNode(n.id, n.type);
   });
   return Pipeline.create(nodes, [...dto.edges]);

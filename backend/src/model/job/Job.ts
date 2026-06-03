@@ -25,6 +25,7 @@ export class Job extends AggregateRoot<JobId> {
   private _review: Review | null = null;
   private _error: JobError | null = null;
   private _humanGateApproved = false;
+  private readonly _conditionOutcomes = new Map<string, string>();
 
   private constructor(
     id: JobId,
@@ -65,6 +66,20 @@ export class Job extends AggregateRoot<JobId> {
 
   get humanGateApproved(): boolean {
     return this._humanGateApproved;
+  }
+
+  recordConditionOutcome(nodeId: string, targetNodeId: string): void {
+    if (!this.pipeline.nodes.some((n) => n.id === nodeId)) {
+      throw new DomainError(`Unknown condition node id: "${nodeId}"`);
+    }
+    if (!this.pipeline.nodes.some((n) => n.id === targetNodeId)) {
+      throw new DomainError(`Unknown branch target node id: "${targetNodeId}"`);
+    }
+    this._conditionOutcomes.set(nodeId, targetNodeId);
+  }
+
+  conditionOutcome(nodeId: string): string | undefined {
+    return this._conditionOutcomes.get(nodeId);
   }
 
   start(): void {
