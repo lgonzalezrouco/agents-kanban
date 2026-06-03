@@ -2,8 +2,6 @@ import { DomainError } from '@/model/error/DomainError.js';
 import { AggregateRoot } from '@/model/entity/AggregateRoot.js';
 import { JobId } from '@/model/job/JobId.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
-import type { JobConfig } from '@/model/job/JobConfig.js';
-import { DEFAULT_JOB_CONFIG } from '@/model/job/JobConfig.js';
 import type { JobError } from '@/model/job/JobError.js';
 import type { Pipeline } from '@/model/pipeline/Pipeline.js';
 import type { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
@@ -33,20 +31,14 @@ export class Job extends AggregateRoot<JobId> {
     readonly task: string,
     readonly repository: RepositoryUrl,
     readonly pipeline: Pipeline,
-    readonly config: JobConfig,
     status: JobStatus,
   ) {
     super(id);
     this._status = status;
   }
 
-  static create(
-    task: string,
-    repository: RepositoryUrl,
-    pipeline: Pipeline,
-    config: JobConfig = DEFAULT_JOB_CONFIG,
-  ): Job {
-    const job = new Job(JobId.generate(), task, repository, pipeline, config, JobStatus.Pending);
+  static create(task: string, repository: RepositoryUrl, pipeline: Pipeline): Job {
+    const job = new Job(JobId.generate(), task, repository, pipeline, JobStatus.Pending);
     job.record(new JobCreated(job.id));
     return job;
   }
@@ -88,8 +80,8 @@ export class Job extends AggregateRoot<JobId> {
   }
 
   requestApproval(): void {
-    if (!this.config.humanGateAfterPlan) {
-      throw new DomainError('humanGateAfterPlan is disabled for this job');
+    if (!this.pipeline.hasNodeType('humanGate')) {
+      throw new DomainError('Pipeline has no human gate node');
     }
     this.transition(JobStatus.WaitingApproval);
     this.record(new HumanApprovalRequested(this.id));
@@ -112,8 +104,8 @@ export class Job extends AggregateRoot<JobId> {
   }
 
   startReview(): void {
-    if (this.config.reviewer === null) {
-      throw new DomainError('Reviewer is not configured for this job');
+    if (!this.pipeline.hasNodeType('review')) {
+      throw new DomainError('Pipeline has no review node');
     }
     this.transition(JobStatus.Reviewing);
   }

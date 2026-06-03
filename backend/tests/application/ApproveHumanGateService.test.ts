@@ -6,7 +6,6 @@ import { ApproveHumanGateUseCaseImpl } from '@/application/ApproveHumanGateUseCa
 import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobId } from '@/model/job/JobId.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
-import type { JobConfig } from '@/model/job/JobConfig.js';
 import type { DomainEvent } from '@/model/entity/DomainEvent.js';
 import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
@@ -17,9 +16,6 @@ import { buildRunner } from './buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
-
-const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
-const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
 
 class RejectingEventPublisher extends FakeEventPublisher {
   async dispatch(_jobId: JobId, _events: readonly DomainEvent[]): Promise<void> {
@@ -59,7 +55,6 @@ describe('ApproveHumanGateUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipeline(),
-      config: withGate,
     });
 
     await runJobService.execute({ jobId: job.id }); // → WaitingApproval
@@ -74,7 +69,6 @@ describe('ApproveHumanGateUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     // Job is in Pending state (not yet run)
@@ -91,7 +85,6 @@ describe('ApproveHumanGateUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     // Manually start the job to get it to Running
@@ -114,7 +107,6 @@ describe('ApproveHumanGateUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     await runJobService.execute({ jobId: job.id }); // → Done
@@ -132,7 +124,6 @@ describe('ApproveHumanGateUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipeline(),
-      config: withGate,
     });
     await runJobService.execute({ jobId: job.id });
     publisher = new RejectingEventPublisher();

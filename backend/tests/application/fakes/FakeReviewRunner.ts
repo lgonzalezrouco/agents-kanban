@@ -17,7 +17,7 @@ export class FakeReviewRunner implements ReviewRunner {
   }
 
   async run(job: Job, _node: PipelineNode): Promise<void> {
-    if (job.config.reviewer === null) return;
+    if (!job.pipeline.hasNodeType('review')) return;
     if (job.review !== null) return;
     if (job.pullRequest === null) return;
     job.startReview();

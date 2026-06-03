@@ -10,7 +10,7 @@ export class CreateJobUseCaseImpl implements CreateJobUseCase {
   ) {}
 
   async execute(command: CreateJobCommand): Promise<Job> {
-    const job = Job.create(command.task, command.repository, command.pipeline, command.config);
+    const job = Job.create(command.task, command.repository, command.pipeline);
     await this.dispatcher.dispatch(job);
     this.launcher.launch(job.id);
     return job;

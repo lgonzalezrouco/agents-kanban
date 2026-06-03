@@ -10,7 +10,6 @@ import { Plan } from '@/model/plan/Plan.js';
 import { PullRequest } from '@/model/source/PullRequest.js';
 import { Branch } from '@/model/source/Branch.js';
 import { Review } from '@/model/review/Review.js';
-import type { JobConfig } from '@/model/job/JobConfig.js';
 import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
@@ -45,14 +44,11 @@ describe('full-flow smoke test', () => {
     const approveLauncher = new BackgroundJobLauncher(runJobService);
     const approveService = new ApproveHumanGateUseCaseImpl(jobs, dispatcher, approveLauncher);
 
-    const config: JobConfig = { humanGateAfterPlan: true, reviewer: { model: 'opus-4.7' } };
-
     // Step 1: Create job with full pipeline (plan → humanGate → implement → review)
     const job = await createJobService.execute({
       task: 'implement full flow feature',
       repository: repo,
       pipeline: buildPipeline(true),
-      config,
     });
 
     // Step 2: Run → WaitingApproval (plan produced, gate triggered)

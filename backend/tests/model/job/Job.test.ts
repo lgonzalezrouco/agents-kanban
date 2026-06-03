@@ -4,12 +4,12 @@ import { JobStatus } from '@/model/job/JobStatus.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import { Pipeline } from '@/model/pipeline/Pipeline.js';
 import { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import { buildDefaultPipeline } from '@/model/pipeline/buildDefaultPipeline.js';
 import { Plan } from '@/model/plan/Plan.js';
 import { Review } from '@/model/review/Review.js';
 import { PullRequest } from '@/model/source/PullRequest.js';
 import { Branch } from '@/model/source/Branch.js';
 import { DomainError } from '@/model/error/DomainError.js';
-import type { JobConfig } from '@/model/job/JobConfig.js';
 import { JobCreated } from '@/model/job/events/JobCreated.js';
 import { PlanProduced } from '@/model/job/events/PlanProduced.js';
 import { HumanApprovalRequested } from '@/model/job/events/HumanApprovalRequested.js';
@@ -19,6 +19,7 @@ import { ReviewCompleted } from '@/model/job/events/ReviewCompleted.js';
 import { JobCompleted } from '@/model/job/events/JobCompleted.js';
 import { JobFailed } from '@/model/job/events/JobFailed.js';
 import { ReviewFailed } from '@/model/job/events/ReviewFailed.js';
+import { buildPipelineNoGate } from '../../application/helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
 
@@ -27,6 +28,36 @@ function makePipeline(): Pipeline {
     new PipelineNode('plan-1', 'plan'),
     new PipelineNode('impl-1', 'implement'),
   ]);
+}
+
+function makePipelineWithReview(): Pipeline {
+  return Pipeline.create(
+    [
+      new PipelineNode('plan-1', 'plan'),
+      new PipelineNode('impl-1', 'implement'),
+      new PipelineNode('review-1', 'review', { model: 'opus-4.7' }),
+    ],
+    [
+      ['plan-1', 'impl-1'],
+      ['impl-1', 'review-1'],
+    ],
+  );
+}
+
+function makePipelineGateAndReview(): Pipeline {
+  return Pipeline.create(
+    [
+      new PipelineNode('plan-1', 'plan'),
+      new PipelineNode('gate-1', 'humanGate'),
+      new PipelineNode('impl-1', 'implement'),
+      new PipelineNode('review-1', 'review', { model: 'opus-4.7' }),
+    ],
+    [
+      ['plan-1', 'gate-1'],
+      ['gate-1', 'impl-1'],
+      ['impl-1', 'review-1'],
+    ],
+  );
 }
 
 function makePlan(): Plan {
@@ -40,14 +71,6 @@ function makePR(): PullRequest {
 function makeReview(): Review {
   return new Review('LGTM', 'opus-4.7', new Date());
 }
-
-const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
-const withReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: { model: 'opus-4.7' } };
-const withGateAndReviewer: JobConfig = {
-  humanGateAfterPlan: true,
-  reviewer: { model: 'opus-4.7' },
-};
-const noGateNoReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: null };
 
 describe('Job', () => {
   describe('create()', () => {
@@ -112,7 +135,7 @@ describe('Job', () => {
 
   describe('requestApproval()', () => {
     it('Running → WaitingApproval, emits HumanApprovalRequested', () => {
-      const job = Job.create('task', repo, makePipeline(), withGate);
+      const job = Job.create('task', repo, buildDefaultPipeline());
       job.start();
       job.pullEvents();
       job.requestApproval();
@@ -122,8 +145,8 @@ describe('Job', () => {
       expect(events[0]).toBeInstanceOf(HumanApprovalRequested);
     });
 
-    it('throws when humanGateAfterPlan is false', () => {
-      const job = Job.create('task', repo, makePipeline(), noGateNoReviewer);
+    it('throws when pipeline has no humanGate node', () => {
+      const job = Job.create('task', repo, buildPipelineNoGate());
       job.start();
       expect(() => job.requestApproval()).toThrow(DomainError);
     });
@@ -131,7 +154,7 @@ describe('Job', () => {
 
   describe('approve()', () => {
     it('WaitingApproval → Running, emits JobApproved', () => {
-      const job = Job.create('task', repo, makePipeline(), withGate);
+      const job = Job.create('task', repo, buildDefaultPipeline());
       job.start();
       job.requestApproval();
       job.pullEvents();
@@ -163,7 +186,7 @@ describe('Job', () => {
     });
 
     it('throws when not Running', () => {
-      const job = Job.create('task', repo, makePipeline(), withGate);
+      const job = Job.create('task', repo, buildDefaultPipeline());
       job.start();
       job.requestApproval();
       expect(() => job.recordPullRequest(makePR())).toThrow(DomainError);
@@ -171,15 +194,15 @@ describe('Job', () => {
   });
 
   describe('startReview()', () => {
-    it('Running → Reviewing when reviewer configured', () => {
-      const job = Job.create('task', repo, makePipeline(), withReviewer);
+    it('Running → Reviewing when pipeline has review node', () => {
+      const job = Job.create('task', repo, makePipelineWithReview());
       job.start();
       job.startReview();
       expect(job.status.equals(JobStatus.Reviewing)).toBe(true);
     });
 
-    it('throws when reviewer is null', () => {
-      const job = Job.create('task', repo, makePipeline(), noGateNoReviewer);
+    it('throws when pipeline has no review node', () => {
+      const job = Job.create('task', repo, buildPipelineNoGate());
       job.start();
       expect(() => job.startReview()).toThrow(DomainError);
     });
@@ -187,7 +210,7 @@ describe('Job', () => {
 
   describe('recordReview()', () => {
     it('emits ReviewCompleted and stores review', () => {
-      const job = Job.create('task', repo, makePipeline(), withReviewer);
+      const job = Job.create('task', repo, makePipelineWithReview());
       job.start();
       job.startReview();
       job.pullEvents();
@@ -208,7 +231,7 @@ describe('Job', () => {
 
   describe('recordReviewFailure()', () => {
     it('emits ReviewFailed but does NOT change status (non-fatal)', () => {
-      const job = Job.create('task', repo, makePipeline(), withReviewer);
+      const job = Job.create('task', repo, makePipelineWithReview());
       job.start();
       job.startReview();
       job.pullEvents();
@@ -241,7 +264,7 @@ describe('Job', () => {
     });
 
     it('Reviewing → Done after review failure (non-fatal reviewer)', () => {
-      const job = Job.create('task', repo, makePipeline(), withReviewer);
+      const job = Job.create('task', repo, makePipelineWithReview());
       job.start();
       job.startReview();
       job.recordReviewFailure({ message: 'x', code: 'ReviewerFailed' });
@@ -286,7 +309,7 @@ describe('Job', () => {
     });
 
     it('can fail from WaitingApproval', () => {
-      const job = Job.create('task', repo, makePipeline(), withGate);
+      const job = Job.create('task', repo, buildDefaultPipeline());
       job.start();
       job.requestApproval();
       job.fail({ message: 'x', code: 'Unknown' });
@@ -316,7 +339,7 @@ describe('Job', () => {
 
   describe('full Plan → Gate → Implement → Review → Done flow', () => {
     it('emits events in order across the flow', () => {
-      const job = Job.create('task', repo, makePipeline(), withGateAndReviewer);
+      const job = Job.create('task', repo, makePipelineGateAndReview());
       job.start();
       job.recordPlan(makePlan());
       job.requestApproval();

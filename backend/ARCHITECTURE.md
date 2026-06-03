@@ -13,7 +13,7 @@ src/
     env.ts                only file that reads process.env (zod-validated)
   model/                  pure domain: entities, value objects, events, ports, PipelineRunner
     job/                  Job aggregate, JobStatus, JobRepository port, use-case interfaces
-    pipeline/             Pipeline, NodeType, buildPresetPipeline
+    pipeline/             Pipeline, NodeType, buildDefaultPipeline
     runner/               NodeRunner, PlanRunner, ImplementRunner, PipelineRunner
     plan/ implement/ review/ source/ …
   application/            use-case implementations (*UseCaseImpl); coordinates model, no business rules
@@ -61,7 +61,7 @@ flowchart TB
 
 ## Pipeline and node types
 
-- Default pipeline from `buildPresetPipeline` (plan, optional human gate, implement, optional review).
+- Default pipeline from `buildDefaultPipeline` (plan → human gate → implement). Clients send the graph on `POST /jobs` as `{ task, repository, pipeline }`.
 - **`PipelineRunner`** walks the graph; add behavior by adding a **`NodeRunner`** under `infrastructure/runners/` and registering it in `main.ts` — do not modify `PipelineRunner`.
 - Plan and Implement share one Cursor cloud agent (`CursorAgentSessionRegistry`) so plan context is available when implementing.
 

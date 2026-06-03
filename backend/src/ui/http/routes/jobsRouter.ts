@@ -7,8 +7,7 @@ import { notFound, conflict } from '@/ui/http/dto/errors.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import { JobId } from '@/model/job/JobId.js';
 import { DomainError } from '@/model/error/DomainError.js';
-import { buildPresetPipeline } from '@/model/pipeline/buildPresetPipeline.js';
-import type { JobConfig } from '@/model/job/JobConfig.js';
+import { pipelineFromDto } from '@/ui/http/dto/pipelineFromDto.js';
 import type { CreateJobUseCase } from '@/model/job/services/CreateJobUseCase.js';
 import type { GetJobUseCase } from '@/model/job/services/GetJobUseCase.js';
 import type { ListJobsUseCase } from '@/model/job/services/ListJobsUseCase.js';
@@ -45,18 +44,12 @@ export function createJobsRouter(deps: JobsRouterDeps): Router {
     const repoResult = RepositoryUrl.parse(body.repository);
     if (!repoResult.ok) throw repoResult.error;
 
-    const pipeline = buildPresetPipeline(body.options);
-
-    const config: JobConfig = {
-      humanGateAfterPlan: body.options.humanGate,
-      reviewer: body.options.reviewer,
-    };
+    const pipeline = pipelineFromDto(body.pipeline);
 
     const job = await deps.createJob.execute({
       task: body.task,
       repository: repoResult.value,
       pipeline,
-      config,
     });
 
     res.status(201).json(toJobResponseDto(job));

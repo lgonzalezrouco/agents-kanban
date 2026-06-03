@@ -4,7 +4,6 @@ import { Job } from '@/model/job/Job.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
 import { DomainError } from '@/model/error/DomainError.js';
-import type { JobConfig } from '@/model/job/JobConfig.js';
 import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
@@ -12,9 +11,6 @@ import { buildRunner } from '../../application/buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from '../../application/helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
-
-const noGateNoReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: null };
-const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
 
 describe('PipelineRunner', () => {
   let planRunner: FakePlanRunner;
@@ -32,7 +28,7 @@ describe('PipelineRunner', () => {
   });
 
   it('walks nodes in execution-plan order: plan → implement', async () => {
-    const job = Job.create('task', repo, buildPipelineNoGate(), noGateNoReviewer);
+    const job = Job.create('task', repo, buildPipelineNoGate());
     job.start();
 
     await runner.run(job);
@@ -46,14 +42,14 @@ describe('PipelineRunner', () => {
   it('throws DomainError when a node type has no registered runner', async () => {
     // Build a runner with no runners registered
     const emptyRunner = new PipelineRunner(new Map());
-    const job = Job.create('task', repo, buildPipelineNoGate(), noGateNoReviewer);
+    const job = Job.create('task', repo, buildPipelineNoGate());
     job.start();
 
     await expect(emptyRunner.run(job)).rejects.toThrow(DomainError);
   });
 
   it('exits early when job enters WaitingApproval after plan + gate', async () => {
-    const job = Job.create('task', repo, buildPipeline(), withGate);
+    const job = Job.create('task', repo, buildPipeline());
     job.start();
 
     await runner.run(job);
@@ -64,7 +60,7 @@ describe('PipelineRunner', () => {
   });
 
   it('exits early when job is already Failed before running', async () => {
-    const job = Job.create('task', repo, buildPipelineNoGate(), noGateNoReviewer);
+    const job = Job.create('task', repo, buildPipelineNoGate());
     job.fail({ message: 'pre-failed', code: 'Unknown' });
 
     // Should not throw, just exit early

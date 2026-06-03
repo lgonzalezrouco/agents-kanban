@@ -6,7 +6,6 @@ import { ApproveHumanGateUseCaseImpl } from '@/application/ApproveHumanGateUseCa
 import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
-import type { JobConfig } from '@/model/job/JobConfig.js';
 import type { PullRequest } from '@/model/source/PullRequest.js';
 import type { DomainEvent } from '@/model/entity/DomainEvent.js';
 import type { JobId } from '@/model/job/JobId.js';
@@ -21,7 +20,14 @@ import { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLau
 import { FakeEventPublisher } from './fakes/FakeEventPublisher.js';
 import { FakeJobLauncher } from './fakes/FakeJobLauncher.js';
 import { buildRunner } from './buildRunner.js';
-import { buildPipeline, buildPipelineNoGate, makePlan, makePR, makeReview } from './helpers.js';
+import {
+  buildPipeline,
+  buildPipelineNoGate,
+  buildPipelineWithReview,
+  makePlan,
+  makePR,
+  makeReview,
+} from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
 
@@ -101,13 +107,11 @@ describe('RunJobUseCaseImpl — golden path', () => {
     createJobService = new CreateJobUseCaseImpl(dispatcher, launcher);
   });
 
-  it('transitions Pending → Running → WaitingApproval when humanGateAfterPlan is true', async () => {
-    const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
+  it('transitions Pending → Running → WaitingApproval when pipeline has human gate', async () => {
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,
       pipeline: buildPipeline(),
-      config: withGate,
     });
 
     await runJobService.execute({ jobId: job.id });
@@ -123,12 +127,10 @@ describe('RunJobUseCaseImpl — golden path', () => {
   });
 
   it('resumes Running → Done after ApproveHumanGateService', async () => {
-    const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,
       pipeline: buildPipeline(),
-      config: withGate,
     });
 
     await runJobService.execute({ jobId: job.id });
@@ -151,13 +153,11 @@ describe('RunJobUseCaseImpl — golden path', () => {
     expect(types).toContain('JobCompleted');
   });
 
-  it('runs straight through to Done when humanGateAfterPlan: false', async () => {
-    const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
+  it('runs straight through to Done when pipeline has no human gate', async () => {
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     await runJobService.execute({ jobId: job.id });
@@ -170,12 +170,10 @@ describe('RunJobUseCaseImpl — golden path', () => {
     const deferredImpl = new DeferredImplementRunner();
     const runner = buildRunner(planRunner, deferredImpl, reviewRunner);
     runJobService = new RunJobUseCaseImpl(jobs, runner, new JobEventDispatcher(jobs, publisher));
-    const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     const runPromise = runJobService.execute({ jobId: job.id });
@@ -196,12 +194,10 @@ describe('RunJobUseCaseImpl — golden path', () => {
       new JobEventDispatcher(jobs, publisher),
     );
     createJobService = new CreateJobUseCaseImpl(new JobEventDispatcher(jobs, publisher), launcher);
-    const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     await expect(runJobService.execute({ jobId: job.id })).rejects.toThrow(
@@ -221,12 +217,10 @@ describe('RunJobUseCaseImpl — golden path', () => {
       new JobEventDispatcher(jobs, publisher),
     );
     createJobService = new CreateJobUseCaseImpl(new JobEventDispatcher(jobs, publisher), launcher);
-    const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     await expect(runJobService.execute({ jobId: job.id })).rejects.toThrow(
@@ -246,12 +240,10 @@ describe('RunJobUseCaseImpl — golden path', () => {
   it('handles reviewer flow: PlanProduced, PullRequestOpened, ReviewCompleted, JobCompleted', async () => {
     const review = makeReview();
     reviewRunner.setResult(review);
-    const withReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: { model: 'opus-4.7' } };
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,
-      pipeline: buildPipeline(true),
-      config: withReviewer,
+      pipeline: buildPipelineWithReview(),
     });
 
     await runJobService.execute({ jobId: job.id });
@@ -268,12 +260,10 @@ describe('RunJobUseCaseImpl — golden path', () => {
 
   it('non-fatal reviewer failure: ReviewFailed event emitted, job still reaches Done', async () => {
     reviewRunner.setShouldThrow(true);
-    const withReviewer: JobConfig = { humanGateAfterPlan: false, reviewer: { model: 'opus-4.7' } };
     const job = await createJobService.execute({
       task: 'implement feature',
       repository: repo,
-      pipeline: buildPipeline(true),
-      config: withReviewer,
+      pipeline: buildPipelineWithReview(),
     });
 
     await runJobService.execute({ jobId: job.id });

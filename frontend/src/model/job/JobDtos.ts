@@ -1,3 +1,5 @@
+import type { PipelineDto, PipelineResponseDto } from '@/model/pipeline/pipelineDto.js';
+
 export type JobSummaryDto = {
   id: string;
   task: string;
@@ -15,14 +17,7 @@ export type JobResponseDto = {
   task: string;
   repository: string;
   status: string;
-  pipeline: {
-    nodes: { id: string; type: string }[];
-    edges: [string, string][];
-  };
-  config: {
-    humanGateAfterPlan: boolean;
-    reviewer: { model: string } | null;
-  };
+  pipeline: PipelineResponseDto;
   humanGateApproved: boolean;
   plan: PlanDto | null;
   pullRequest: PullRequestDto | null;
@@ -33,10 +28,5 @@ export type JobResponseDto = {
 export type CreateJobRequestDto = {
   task: string;
   repository: string;
-  options: {
-    humanGate: boolean;
-    reviewer: { model: 'opus-4.7' | 'sonnet-4.6' | 'haiku-4.5' } | null;
-  };
+  pipeline: PipelineDto;
 };
-
-export type ReviewerModel = NonNullable<CreateJobRequestDto['options']['reviewer']>['model'];

@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import { buildTestApp } from './buildTestApp.js';
+import { defaultPipelineDto } from './pipelineBodies.js';
 import type { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
 
 describe('Job lifecycle', () => {
@@ -13,13 +14,11 @@ describe('Job lifecycle', () => {
   });
 
   it('POST /jobs returns 201 with a job id', async () => {
-    const res = await request(app)
-      .post('/jobs')
-      .send({
-        task: 'add feature',
-        repository: 'owner/repo',
-        options: { humanGate: true, reviewer: null },
-      });
+    const res = await request(app).post('/jobs').send({
+      task: 'add feature',
+      repository: 'owner/repo',
+      pipeline: defaultPipelineDto(),
+    });
     expect(res.status).toBe(201);
     // The background launcher fires immediately; status may already be Running.
     // We only assert that the response is well-formed.
@@ -29,13 +28,11 @@ describe('Job lifecycle', () => {
   });
 
   it('job reaches WaitingApproval after run with humanGate', async () => {
-    const createRes = await request(app)
-      .post('/jobs')
-      .send({
-        task: 'my task',
-        repository: 'owner/repo',
-        options: { humanGate: true, reviewer: null },
-      });
+    const createRes = await request(app).post('/jobs').send({
+      task: 'my task',
+      repository: 'owner/repo',
+      pipeline: defaultPipelineDto(),
+    });
     const { id } = createRes.body as { id: string };
 
     await launcher.awaitAll();
@@ -47,13 +44,11 @@ describe('Job lifecycle', () => {
   });
 
   it('approve resumes job and it reaches Done', async () => {
-    const createRes = await request(app)
-      .post('/jobs')
-      .send({
-        task: 'my task',
-        repository: 'owner/repo',
-        options: { humanGate: true, reviewer: null },
-      });
+    const createRes = await request(app).post('/jobs').send({
+      task: 'my task',
+      repository: 'owner/repo',
+      pipeline: defaultPipelineDto(),
+    });
     const { id } = createRes.body as { id: string };
     await launcher.awaitAll();
 
@@ -69,13 +64,11 @@ describe('Job lifecycle', () => {
   });
 
   it('cancel sets status to Failed', async () => {
-    const createRes = await request(app)
-      .post('/jobs')
-      .send({
-        task: 'my task',
-        repository: 'owner/repo',
-        options: { humanGate: true, reviewer: null },
-      });
+    const createRes = await request(app).post('/jobs').send({
+      task: 'my task',
+      repository: 'owner/repo',
+      pipeline: defaultPipelineDto(),
+    });
     const { id } = createRes.body as { id: string };
     await launcher.awaitAll();
 
@@ -86,8 +79,13 @@ describe('Job lifecycle', () => {
   });
 
   it('GET /jobs returns all created jobs', async () => {
-    await request(app).post('/jobs').send({ task: 'job one', repository: 'owner/repo' });
-    await request(app).post('/jobs').send({ task: 'job two', repository: 'owner/repo' });
+    const body = { repository: 'owner/repo', pipeline: defaultPipelineDto() };
+    await request(app)
+      .post('/jobs')
+      .send({ task: 'job one', ...body });
+    await request(app)
+      .post('/jobs')
+      .send({ task: 'job two', ...body });
     await launcher.awaitAll();
 
     const listRes = await request(app).get('/jobs');

@@ -5,7 +5,6 @@ import { RunJobUseCaseImpl } from '@/application/RunJobUseCaseImpl.js';
 import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
-import type { JobConfig } from '@/model/job/JobConfig.js';
 import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
 import { FakeReviewRunner } from '@/infrastructure/runners/fakes/FakeReviewRunner.js';
@@ -15,8 +14,6 @@ import { buildRunner } from './buildRunner.js';
 import { buildPipelineNoGate, makePlan, makePR } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
-
-const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
 
 describe('RunJobUseCaseImpl — failure branches', () => {
   let jobs: InMemoryJobRepository;
@@ -48,7 +45,6 @@ describe('RunJobUseCaseImpl — failure branches', () => {
       task: 'implement feature',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     await runJobService.execute({ jobId: job.id });
@@ -66,7 +62,6 @@ describe('RunJobUseCaseImpl — failure branches', () => {
       task: 'implement feature',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     await runJobService.execute({ jobId: job.id });
@@ -83,7 +78,6 @@ describe('RunJobUseCaseImpl — failure branches', () => {
       task: 'implement feature',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     const result = await runJobService.execute({ jobId: job.id });

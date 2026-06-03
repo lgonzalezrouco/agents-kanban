@@ -8,6 +8,7 @@ import { JobId } from '@/model/job/JobId.js';
 import { makeTestAppOptions } from '../helpers/makeTestDeps.js';
 import { buildTestApp } from './buildTestApp.js';
 import { collectSseFrames } from './sseClient.js';
+import { defaultPipelineDto, pipelineNoGateDto } from './pipelineBodies.js';
 import type { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
 
 describe('SSE stream', () => {
@@ -26,13 +27,11 @@ describe('SSE stream', () => {
   });
 
   it('streams JobCreated event when job is created', async () => {
-    const createRes = await request(app)
-      .post('/jobs')
-      .send({
-        task: 'task',
-        repository: 'owner/repo',
-        options: { humanGate: false, reviewer: null },
-      });
+    const createRes = await request(app).post('/jobs').send({
+      task: 'task',
+      repository: 'owner/repo',
+      pipeline: pipelineNoGateDto(),
+    });
     const { id } = createRes.body as { id: string };
 
     const framesPromise = collectSseFrames(server, `/jobs/${id}/stream`, {}, 1);
@@ -43,13 +42,11 @@ describe('SSE stream', () => {
   });
 
   it('Last-Event-ID replay delivers only events after the given id', async () => {
-    const createRes = await request(app)
-      .post('/jobs')
-      .send({
-        task: 'task',
-        repository: 'owner/repo',
-        options: { humanGate: true, reviewer: null },
-      });
+    const createRes = await request(app).post('/jobs').send({
+      task: 'task',
+      repository: 'owner/repo',
+      pipeline: defaultPipelineDto(),
+    });
     const { id } = createRes.body as { id: string };
     await launcher.awaitAll();
 
@@ -66,13 +63,11 @@ describe('SSE stream', () => {
   });
 
   it('stream closes after JobCompleted', async () => {
-    const createRes = await request(app)
-      .post('/jobs')
-      .send({
-        task: 'task',
-        repository: 'owner/repo',
-        options: { humanGate: false, reviewer: null },
-      });
+    const createRes = await request(app).post('/jobs').send({
+      task: 'task',
+      repository: 'owner/repo',
+      pipeline: pipelineNoGateDto(),
+    });
     const { id } = createRes.body as { id: string };
 
     // Start collecting frames (will get events as they come).

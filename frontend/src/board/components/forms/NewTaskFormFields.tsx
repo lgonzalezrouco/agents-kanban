@@ -1,19 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import type { ReviewerModel } from '@/model/job/JobDtos.js';
-import {
-  REVIEWER_MODELS,
-  type NewTaskFormFieldsProps,
-} from '@/board/components/forms/newTaskFormState.js';
+import type { NewTaskFormFieldsProps } from '@/board/components/forms/newTaskFormState.js';
 
 export function NewTaskFormFields({
   form,
@@ -86,51 +74,6 @@ export function NewTaskFormFields({
           </p>
         ) : null}
       </div>
-
-      <div className="flex items-center justify-between gap-4">
-        <Label htmlFor="new-task-human-gate" className="flex-1">
-          Pause for plan review
-        </Label>
-        <Switch
-          id="new-task-human-gate"
-          checked={form.humanGate}
-          onCheckedChange={(enabled) => dispatch({ type: 'set_human_gate', enabled })}
-        />
-      </div>
-
-      <div className="flex items-center justify-between gap-4">
-        <Label htmlFor="new-task-reviewer" className="flex-1">
-          Run reviewer
-        </Label>
-        <Switch
-          id="new-task-reviewer"
-          checked={form.runReviewer}
-          onCheckedChange={(enabled) => dispatch({ type: 'set_run_reviewer', enabled })}
-        />
-      </div>
-
-      {form.runReviewer ? (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="new-task-reviewer-model">Reviewer model</Label>
-          <Select
-            value={form.reviewerModel}
-            onValueChange={(value) =>
-              dispatch({ type: 'set_reviewer_model', model: value as ReviewerModel })
-            }
-          >
-            <SelectTrigger id="new-task-reviewer-model" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {REVIEWER_MODELS.map((model) => (
-                <SelectItem key={model} value={model}>
-                  {model}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      ) : null}
 
       {form.submitError ? <p className="text-sm text-destructive">{form.submitError}</p> : null}
     </div>

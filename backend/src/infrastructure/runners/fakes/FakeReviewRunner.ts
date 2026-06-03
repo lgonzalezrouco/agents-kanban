@@ -1,5 +1,6 @@
 import type { Job } from '@/model/job/Job.js';
 import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import { parseReviewNodeConfig } from '@/model/review/parseReviewNodeConfig.js';
 import type { Review } from '@/model/review/Review.js';
 import type { ReviewRunner } from '@/model/runner/ReviewRunner.js';
 
@@ -16,8 +17,9 @@ export class FakeReviewRunner implements ReviewRunner {
     this._shouldThrow = value;
   }
 
-  run(job: Job, _node: PipelineNode): Promise<void> {
-    if (job.config.reviewer === null) return Promise.resolve();
+  run(job: Job, node: PipelineNode): Promise<void> {
+    const configResult = parseReviewNodeConfig(node);
+    if (!configResult.ok) return Promise.resolve();
     if (job.review !== null) return Promise.resolve();
     if (job.pullRequest === null) return Promise.resolve();
     job.startReview();
