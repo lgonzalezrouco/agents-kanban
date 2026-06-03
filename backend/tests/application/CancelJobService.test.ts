@@ -7,7 +7,6 @@ import { JobEventDispatcher } from '@/application/JobEventDispatcher.js';
 import { JobStatus } from '@/model/job/JobStatus.js';
 import { JobId } from '@/model/job/JobId.js';
 import { RepositoryUrl } from '@/model/source/RepositoryUrl.js';
-import type { JobConfig } from '@/model/job/JobConfig.js';
 import type { DomainEvent } from '@/model/entity/DomainEvent.js';
 import { FakePlanRunner } from '@/infrastructure/runners/fakes/FakePlanRunner.js';
 import { FakeImplementRunner } from '@/infrastructure/runners/fakes/FakeImplementRunner.js';
@@ -18,9 +17,6 @@ import { buildRunner } from './buildRunner.js';
 import { buildPipeline, buildPipelineNoGate, makePlan, makePR } from './helpers.js';
 
 const repo = RepositoryUrl.from('owner', 'repo');
-
-const withGate: JobConfig = { humanGateAfterPlan: true, reviewer: null };
-const noGate: JobConfig = { humanGateAfterPlan: false, reviewer: null };
 
 class RejectingEventPublisher extends FakeEventPublisher {
   async dispatch(_jobId: JobId, _events: readonly DomainEvent[]): Promise<void> {
@@ -60,7 +56,6 @@ describe('CancelJobUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     const result = await cancelJobService.execute({ jobId: job.id });
@@ -78,7 +73,6 @@ describe('CancelJobUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipeline(),
-      config: withGate,
     });
 
     await runJobService.execute({ jobId: job.id }); // runs to WaitingApproval
@@ -95,7 +89,6 @@ describe('CancelJobUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     await runJobService.execute({ jobId: job.id }); // runs to Done
@@ -114,7 +107,6 @@ describe('CancelJobUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     await runJobService.execute({ jobId: job.id }); // fails from plan throw
@@ -132,7 +124,6 @@ describe('CancelJobUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     await cancelJobService.execute({ jobId: job.id });
@@ -149,7 +140,6 @@ describe('CancelJobUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
     publisher = new RejectingEventPublisher();
     cancelJobService = new CancelJobUseCaseImpl(
@@ -171,7 +161,6 @@ describe('CancelJobUseCaseImpl', () => {
       task: 'task',
       repository: repo,
       pipeline: buildPipelineNoGate(),
-      config: noGate,
     });
 
     // Manually advance to Running

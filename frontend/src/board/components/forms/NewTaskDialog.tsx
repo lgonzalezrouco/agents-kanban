@@ -15,6 +15,7 @@ import {
 } from '@/board/components/forms/newTaskFormState.js';
 import { useJobActions } from '@/board/hooks/useJobActions.js';
 import { useRepositorySearch } from '@/board/hooks/useRepositorySearch.js';
+import { buildDefaultPipeline } from '@/model/pipeline/buildDefaultPipeline.js';
 
 type NewTaskDialogProps = {
   open: boolean;
@@ -50,10 +51,7 @@ export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
       await createJob({
         task: trimmedTask,
         repository: form.selectedRepository,
-        options: {
-          humanGate: form.humanGate,
-          reviewer: form.runReviewer ? { model: form.reviewerModel } : null,
-        },
+        pipeline: buildDefaultPipeline(),
       });
       handleOpenChange(false);
     } catch (err) {
@@ -73,7 +71,8 @@ export function NewTaskDialog({ open, onOpenChange }: NewTaskDialogProps) {
           <DialogHeader>
             <DialogTitle>New task</DialogTitle>
             <DialogDescription>
-              Launch a Cursor agent on a repository with optional plan review and reviewer.
+              Launch a Cursor agent on a repository. The default workflow plans the work, pauses for
+              your plan review, then implements.
             </DialogDescription>
           </DialogHeader>
 

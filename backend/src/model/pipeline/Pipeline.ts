@@ -2,7 +2,7 @@ import { DomainError } from '@/model/error/DomainError.js';
 import { ValueObject } from '@/model/entity/ValueObject.js';
 import { ExecutionPlan } from '@/model/pipeline/ExecutionPlan.js';
 import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
-import { isLockedNodeType } from '@/model/pipeline/NodeType.js';
+import { isLockedNodeType, type NodeType } from '@/model/pipeline/NodeType.js';
 
 export class Pipeline extends ValueObject<Pipeline> {
   private constructor(
@@ -71,6 +71,10 @@ export class Pipeline extends ValueObject<Pipeline> {
 
   executionPlan(): ExecutionPlan {
     return ExecutionPlan.fromTopologicalSort(this.nodes, this.edges);
+  }
+
+  hasNodeType(type: NodeType): boolean {
+    return this.nodes.some((n) => n.type === type);
   }
 
   equals(other: Pipeline): boolean {

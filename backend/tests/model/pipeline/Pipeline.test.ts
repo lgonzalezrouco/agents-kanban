@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Pipeline } from '@/model/pipeline/Pipeline.js';
 import { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import { buildDefaultPipeline } from '@/model/pipeline/buildDefaultPipeline.js';
 import { DomainError } from '@/model/error/DomainError.js';
 
 function planNode(id = 'plan-1'): PipelineNode {
@@ -117,6 +118,14 @@ describe('Pipeline', () => {
       const c = new PipelineNode('n1', 'implement', { model: 'a' });
       expect(a.equals(b)).toBe(true);
       expect(a.equals(c)).toBe(false);
+    });
+  });
+
+  describe('hasNodeType', () => {
+    it('hasNodeType returns true when type present', () => {
+      const pipeline = buildDefaultPipeline();
+      expect(pipeline.hasNodeType('humanGate')).toBe(true);
+      expect(pipeline.hasNodeType('review')).toBe(false);
     });
   });
 

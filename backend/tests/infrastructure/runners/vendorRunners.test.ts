@@ -52,10 +52,7 @@ describe('vendor runner adapters', () => {
   });
 
   it('VendorReviewRunner (Anthropic callback) records review through the ReviewRunner port', async () => {
-    const job = Job.create('task', repo, buildPipeline(true), {
-      humanGateAfterPlan: false,
-      reviewer: { model: 'opus-4.7' },
-    });
+    const job = Job.create('task', repo, buildPipeline(true));
     job.start();
     job.recordPlan(new Plan('## Plan', new Date()));
     job.recordPullRequest(
@@ -63,17 +60,14 @@ describe('vendor runner adapters', () => {
     );
 
     const runner = new VendorReviewRunner(async () => new Review('LGTM', 'opus-4.7', new Date()));
-    await runner.run(job, requiredNode(job.pipeline.executionPlan().order(), 2));
+    await runner.run(job, requiredNode(job.pipeline.executionPlan().order(), 3));
 
     expect(job.review?.markdown).toBe('LGTM');
     expect(job.status.equals(JobStatus.Reviewing)).toBe(true);
   });
 
   it('VendorReviewRunner (OpenAI callback) records review through the ReviewRunner port', async () => {
-    const job = Job.create('task', repo, buildPipeline(true), {
-      humanGateAfterPlan: false,
-      reviewer: { model: 'opus-4.7' },
-    });
+    const job = Job.create('task', repo, buildPipeline(true));
     job.start();
     job.recordPlan(new Plan('## Plan', new Date()));
     job.recordPullRequest(
@@ -81,7 +75,7 @@ describe('vendor runner adapters', () => {
     );
 
     const runner = new VendorReviewRunner(async () => new Review('OK', 'sonnet-4.6', new Date()));
-    await runner.run(job, requiredNode(job.pipeline.executionPlan().order(), 2));
+    await runner.run(job, requiredNode(job.pipeline.executionPlan().order(), 3));
 
     expect(job.review?.markdown).toBe('OK');
     expect(job.status.equals(JobStatus.Reviewing)).toBe(true);

@@ -1,12 +1,13 @@
 import type { Job } from '@/model/job/Job.js';
 
-export interface PipelineNodeDto {
+export interface PipelineNodeResponseDto {
   id: string;
   type: string;
+  config?: Record<string, unknown>;
 }
 
-export interface PipelineDto {
-  nodes: PipelineNodeDto[];
+export interface PipelineResponseDto {
+  nodes: PipelineNodeResponseDto[];
   edges: [string, string][];
 }
 
@@ -37,11 +38,7 @@ export interface JobResponseDto {
   task: string;
   repository: string;
   status: string;
-  pipeline: PipelineDto;
-  config: {
-    humanGateAfterPlan: boolean;
-    reviewer: { model: string } | null;
-  };
+  pipeline: PipelineResponseDto;
   humanGateApproved: boolean;
   plan: PlanDto | null;
   pullRequest: PullRequestDto | null;
@@ -56,12 +53,14 @@ export function toJobResponseDto(job: Job): JobResponseDto {
     repository: job.repository.toString(),
     status: job.status.toString(),
     pipeline: {
-      nodes: job.pipeline.nodes.map((n) => ({ id: n.id, type: n.type })),
+      nodes: job.pipeline.nodes.map((n) => {
+        const base = { id: n.id, type: n.type };
+        if (n.config !== undefined && Object.keys(n.config).length > 0) {
+          return { ...base, config: { ...n.config } };
+        }
+        return base;
+      }),
       edges: [...job.pipeline.edges],
-    },
-    config: {
-      humanGateAfterPlan: job.config.humanGateAfterPlan,
-      reviewer: job.config.reviewer,
     },
     humanGateApproved: job.humanGateApproved,
     plan:

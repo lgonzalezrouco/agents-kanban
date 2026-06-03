@@ -1,12 +1,14 @@
 import type { Job } from '@/model/job/Job.js';
+import type { ReviewerConfig } from '@/model/job/ReviewerConfig.js';
 import type { PipelineNode } from '@/model/pipeline/PipelineNode.js';
+import { parseReviewNodeConfig } from '@/model/review/parseReviewNodeConfig.js';
 import type { Review } from '@/model/review/Review.js';
 import type { ReviewRunner } from '@/model/runner/ReviewRunner.js';
 
 type ReviewPullRequest = (
   pullRequest: NonNullable<Job['pullRequest']>,
   repository: Job['repository'],
-  reviewer: NonNullable<Job['config']['reviewer']>,
+  reviewer: ReviewerConfig,
 ) => Promise<Review>;
 
 export class VendorReviewRunner implements ReviewRunner {
@@ -14,8 +16,9 @@ export class VendorReviewRunner implements ReviewRunner {
 
   constructor(private readonly reviewPullRequest: ReviewPullRequest) {}
 
-  async run(job: Job, _node: PipelineNode): Promise<void> {
-    if (job.config.reviewer === null) return;
+  async run(job: Job, node: PipelineNode): Promise<void> {
+    const configResult = parseReviewNodeConfig(node);
+    if (!configResult.ok) return;
     if (job.review !== null) return;
     if (job.pullRequest === null) return;
     job.startReview();
@@ -23,7 +26,7 @@ export class VendorReviewRunner implements ReviewRunner {
       const review = await this.reviewPullRequest(
         job.pullRequest,
         job.repository,
-        job.config.reviewer,
+        configResult.value,
       );
       job.recordReview(review);
     } catch (cause: unknown) {

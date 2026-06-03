@@ -6,7 +6,6 @@ export class HumanGateRunner implements NodeRunner {
   readonly nodeType = 'humanGate' as const;
 
   run(job: Job, _node: PipelineNode): Promise<void> {
-    if (!job.config.humanGateAfterPlan) return Promise.resolve();
     if (job.plan === null) return Promise.resolve();
     if (job.pullRequest !== null) return Promise.resolve();
     if (job.humanGateApproved) return Promise.resolve();

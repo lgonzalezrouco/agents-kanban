@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import { buildTestApp } from './buildTestApp.js';
+import { defaultPipelineDto, pipelineNoGateDto } from './pipelineBodies.js';
 import type { BackgroundJobLauncher } from '@/infrastructure/runtime/BackgroundJobLauncher.js';
 
 describe('Input validation', () => {
@@ -13,7 +14,9 @@ describe('Input validation', () => {
   });
 
   it('POST /jobs with empty task returns 400', async () => {
-    const res = await request(app).post('/jobs').send({ task: '', repository: 'owner/repo' });
+    const res = await request(app)
+      .post('/jobs')
+      .send({ task: '', repository: 'owner/repo', pipeline: defaultPipelineDto() });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('validation');
   });
@@ -21,7 +24,7 @@ describe('Input validation', () => {
   it('POST /jobs with malformed repository returns 400', async () => {
     const res = await request(app)
       .post('/jobs')
-      .send({ task: 'my task', repository: 'not-a-valid-repo!!!' });
+      .send({ task: 'my task', repository: 'not-a-valid-repo!!!', pipeline: defaultPipelineDto() });
     expect(res.status).toBe(400);
   });
 
@@ -31,13 +34,11 @@ describe('Input validation', () => {
   });
 
   it('POST /jobs/:id/approve on a Pending job returns 409', async () => {
-    const createRes = await request(app)
-      .post('/jobs')
-      .send({
-        task: 'test task',
-        repository: 'owner/repo',
-        options: { humanGate: false, reviewer: null },
-      });
+    const createRes = await request(app).post('/jobs').send({
+      task: 'test task',
+      repository: 'owner/repo',
+      pipeline: pipelineNoGateDto(),
+    });
     expect(createRes.status).toBe(201);
     const { id } = createRes.body as { id: string };
 

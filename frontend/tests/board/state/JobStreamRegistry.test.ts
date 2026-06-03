@@ -47,7 +47,6 @@ describe('JobStreamRegistry', () => {
         repository: 'o/r',
         status: 'Done',
         pipeline: { nodes: [], edges: [] },
-        config: { humanGateAfterPlan: true, reviewer: null },
         humanGateApproved: true,
         plan: null,
         pullRequest: { number: 1, url: 'https://github.com/o/r/pull/1', branch: 'feat' },

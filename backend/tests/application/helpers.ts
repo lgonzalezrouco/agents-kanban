@@ -24,7 +24,7 @@ export function buildPipeline(includeReview = false): Pipeline {
     new PipelineNode('impl-1', 'implement'),
   ];
   if (includeReview) {
-    nodes.push(new PipelineNode('review-1', 'review'));
+    nodes.push(new PipelineNode('review-1', 'review', { model: 'opus-4.7' }));
   }
   return Pipeline.create(nodes, [
     ['plan-1', 'gate-1'],
@@ -37,5 +37,19 @@ export function buildPipelineNoGate(): Pipeline {
   return Pipeline.create(
     [new PipelineNode('plan-1', 'plan'), new PipelineNode('impl-1', 'implement')],
     [['plan-1', 'impl-1']],
+  );
+}
+
+export function buildPipelineWithReview(): Pipeline {
+  return Pipeline.create(
+    [
+      new PipelineNode('plan-1', 'plan'),
+      new PipelineNode('impl-1', 'implement'),
+      new PipelineNode('review-1', 'review', { model: 'opus-4.7' }),
+    ],
+    [
+      ['plan-1', 'impl-1'],
+      ['impl-1', 'review-1'],
+    ],
   );
 }
