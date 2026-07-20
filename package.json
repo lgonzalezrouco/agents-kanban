@@ -34,9 +34,9 @@
     "eslint-import-resolver-typescript": "catalog:",
     "eslint-plugin-boundaries": "catalog:",
     "husky": "^9.1.7",
-    "lint-staged": "^17.0.7",
-    "prettier": "^3.8.3",
-    "react-doctor": "^0.2.16",
+    "lint-staged": "^17.1.0",
+    "prettier": "^3.9.5",
+    "react-doctor": "^0.8.1",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:"
   }
